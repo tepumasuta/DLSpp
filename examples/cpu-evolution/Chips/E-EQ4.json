@@ -1,0 +1,605 @@
+{
+  "Name": "E-EQ4",
+  "ShortName": "EQ4",
+  "Description": "Four-bit equality comparator",
+  "MathModel": "EQ = &_{i=0..3} ~(A[i]^B[i])",
+  "NameLocation": 0,
+  "Size": {
+    "x": 2.5,
+    "y": 1.8
+  },
+  "Colour": {
+    "r": 0.2,
+    "g": 0.43,
+    "b": 0.46,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "A",
+      "ID": 100001143,
+      "Position": {
+        "x": -8,
+        "y": 1
+      },
+      "BitCount": 4,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "B",
+      "ID": 100001144,
+      "Position": {
+        "x": -8,
+        "y": -1
+      },
+      "BitCount": 4,
+      "Colour": 3,
+      "ValueDisplayMode": 1
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "EQ",
+      "ID": 100001145,
+      "Position": {
+        "x": 8,
+        "y": 0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "4-1BIT",
+      "ID": 100001146,
+      "Label": "A SPLIT",
+      "Position": {
+        "x": -4,
+        "y": 1.4
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 1
+        },
+        {
+          "PinColour": 7,
+          "PinID": 2
+        },
+        {
+          "PinColour": 7,
+          "PinID": 3
+        },
+        {
+          "PinColour": 7,
+          "PinID": 4
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "4-1BIT",
+      "ID": 100001147,
+      "Label": "B SPLIT",
+      "Position": {
+        "x": -4,
+        "y": -1.4
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 1
+        },
+        {
+          "PinColour": 7,
+          "PinID": 2
+        },
+        {
+          "PinColour": 7,
+          "PinID": 3
+        },
+        {
+          "PinColour": 7,
+          "PinID": 4
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-AND4",
+      "ID": 100001148,
+      "Label": "ALL BITS",
+      "Position": {
+        "x": 4,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100000046
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-EQ1",
+      "ID": 100001149,
+      "Label": "BIT 0",
+      "Position": {
+        "x": 0,
+        "y": 2.4
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100001140
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-EQ1",
+      "ID": 100001150,
+      "Label": "BIT 1",
+      "Position": {
+        "x": 0,
+        "y": 0.7999999999999998
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100001140
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-EQ1",
+      "ID": 100001151,
+      "Label": "BIT 2",
+      "Position": {
+        "x": 0,
+        "y": -0.8000000000000003
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100001140
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-EQ1",
+      "ID": 100001152,
+      "Label": "BIT 3",
+      "Position": {
+        "x": 0,
+        "y": -2.400000000000001
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100001140
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001143
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001146
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -8.0,
+          "y": 1.0
+        },
+        {
+          "x": -4.8,
+          "y": 1.0
+        },
+        {
+          "x": -4.8,
+          "y": 1.4
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001144
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001147
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -8.0,
+          "y": -1.0
+        },
+        {
+          "x": -4.8,
+          "y": -1.0
+        },
+        {
+          "x": -4.8,
+          "y": -1.4
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 4,
+        "PinOwnerID": 100001146
+      },
+      "TargetPinAddress": {
+        "PinID": 100001138,
+        "PinOwnerID": 100001149
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": 1.01
+        },
+        {
+          "x": -3.2,
+          "y": 2.765
+        },
+        {
+          "x": -0.9,
+          "y": 2.765
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 4,
+        "PinOwnerID": 100001147
+      },
+      "TargetPinAddress": {
+        "PinID": 100001139,
+        "PinOwnerID": 100001149
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": -1.79
+        },
+        {
+          "x": -1.18,
+          "y": -1.79
+        },
+        {
+          "x": -1.18,
+          "y": 2.035
+        },
+        {
+          "x": -0.9,
+          "y": 2.035
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100001140,
+        "PinOwnerID": 100001149
+      },
+      "TargetPinAddress": {
+        "PinID": 100000042,
+        "PinOwnerID": 100001148
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.9,
+          "y": 2.4
+        },
+        {
+          "x": 3.3,
+          "y": 2.4
+        },
+        {
+          "x": 3.3,
+          "y": 0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 3,
+        "PinOwnerID": 100001146
+      },
+      "TargetPinAddress": {
+        "PinID": 100001138,
+        "PinOwnerID": 100001150
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": 1.27
+        },
+        {
+          "x": -0.9,
+          "y": 1.27
+        },
+        {
+          "x": -0.9,
+          "y": 1.165
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 3,
+        "PinOwnerID": 100001147
+      },
+      "TargetPinAddress": {
+        "PinID": 100001139,
+        "PinOwnerID": 100001150
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": -1.53
+        },
+        {
+          "x": -3.2,
+          "y": 0.435
+        },
+        {
+          "x": -0.9,
+          "y": 0.435
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100001140,
+        "PinOwnerID": 100001150
+      },
+      "TargetPinAddress": {
+        "PinID": 100000043,
+        "PinOwnerID": 100001148
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.9,
+          "y": 0.8
+        },
+        {
+          "x": 3.3,
+          "y": 0.8
+        },
+        {
+          "x": 3.3,
+          "y": 0.096667
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 100001146
+      },
+      "TargetPinAddress": {
+        "PinID": 100001138,
+        "PinOwnerID": 100001151
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": 1.53
+        },
+        {
+          "x": -3.2,
+          "y": -0.435
+        },
+        {
+          "x": -0.9,
+          "y": -0.435
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 100001147
+      },
+      "TargetPinAddress": {
+        "PinID": 100001139,
+        "PinOwnerID": 100001151
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": -1.27
+        },
+        {
+          "x": -0.9,
+          "y": -1.27
+        },
+        {
+          "x": -0.9,
+          "y": -1.165
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100001140,
+        "PinOwnerID": 100001151
+      },
+      "TargetPinAddress": {
+        "PinID": 100000044,
+        "PinOwnerID": 100001148
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.9,
+          "y": -0.8
+        },
+        {
+          "x": 3.3,
+          "y": -0.8
+        },
+        {
+          "x": 3.3,
+          "y": -0.096667
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 1,
+        "PinOwnerID": 100001146
+      },
+      "TargetPinAddress": {
+        "PinID": 100001138,
+        "PinOwnerID": 100001152
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": 1.79
+        },
+        {
+          "x": -1.18,
+          "y": 1.79
+        },
+        {
+          "x": -1.18,
+          "y": -2.035
+        },
+        {
+          "x": -0.9,
+          "y": -2.035
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 1,
+        "PinOwnerID": 100001147
+      },
+      "TargetPinAddress": {
+        "PinID": 100001139,
+        "PinOwnerID": 100001152
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -3.2,
+          "y": -1.01
+        },
+        {
+          "x": -3.2,
+          "y": -2.765
+        },
+        {
+          "x": -0.9,
+          "y": -2.765
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100001140,
+        "PinOwnerID": 100001152
+      },
+      "TargetPinAddress": {
+        "PinID": 100000045,
+        "PinOwnerID": 100001148
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.9,
+          "y": -2.4
+        },
+        {
+          "x": 3.3,
+          "y": -2.4
+        },
+        {
+          "x": 3.3,
+          "y": -0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000046,
+        "PinOwnerID": 100001148
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001145
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 4.7,
+          "y": 0.0
+        },
+        {
+          "x": 8.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}
