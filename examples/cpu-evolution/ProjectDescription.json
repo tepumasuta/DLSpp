@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-12T18:36:32.000+03:00",
+  "LastSaveTime": "2026-08-12T18:39:17.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -18,6 +18,7 @@
     "E-AND",
     "E-DEC16",
     "E-DEC2",
+    "E-DFF",
     "E-DLATCH",
     "E-EQ1",
     "E-EQ4",
@@ -45,7 +46,8 @@
     "FOUNDATION-12-ADD4",
     "FOUNDATION-13-ADD8",
     "FOUNDATION-14-INC4",
-    "FOUNDATION-15-DLATCH"
+    "FOUNDATION-15-DLATCH",
+    "FOUNDATION-16-DFF"
   ],
   "StarredList": [
     {
@@ -77,7 +79,8 @@
         "FOUNDATION-12-ADD4",
         "FOUNDATION-13-ADD8",
         "FOUNDATION-14-INC4",
-        "FOUNDATION-15-DLATCH"
+        "FOUNDATION-15-DLATCH",
+        "FOUNDATION-16-DFF"
       ]
     },
     {
@@ -95,7 +98,8 @@
     },
     {
       "Chips": [
-        "E-DLATCH"
+        "E-DLATCH",
+        "E-DFF"
       ],
       "IsToggledOpen": false,
       "Name": "EVO STORAGE"
