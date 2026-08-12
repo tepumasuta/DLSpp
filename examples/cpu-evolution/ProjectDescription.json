@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-12T18:12:17.000+03:00",
+  "LastSaveTime": "2026-08-12T18:15:57.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -16,10 +16,12 @@
     "E-AND",
     "E-NOT",
     "E-OR",
+    "E-XOR",
     "FOUNDATION-00-NAND",
     "FOUNDATION-01-NOT",
     "FOUNDATION-02-AND",
-    "FOUNDATION-03-OR"
+    "FOUNDATION-03-OR",
+    "FOUNDATION-04-XOR"
   ],
   "StarredList": [
     {
@@ -39,7 +41,8 @@
         "FOUNDATION-00-NAND",
         "FOUNDATION-01-NOT",
         "FOUNDATION-02-AND",
-        "FOUNDATION-03-OR"
+        "FOUNDATION-03-OR",
+        "FOUNDATION-04-XOR"
       ]
     },
     {
@@ -47,7 +50,8 @@
         "NAND",
         "E-NOT",
         "E-AND",
-        "E-OR"
+        "E-OR",
+        "E-XOR"
       ],
       "IsToggledOpen": false,
       "Name": "EVO GATES"
