@@ -1,0 +1,199 @@
+{
+  "Name": "FOUNDATION-15-DLATCH",
+  "ShortName": "15 DLATCH",
+  "Description": "Foundation 15: DLATCH",
+  "MathModel": "Q+ = EN?D:Q",
+  "NameLocation": 0,
+  "Size": {
+    "x": 3.4,
+    "y": 2.5
+  },
+  "Colour": {
+    "r": 0.12,
+    "g": 0.17,
+    "b": 0.23,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "D",
+      "ID": 100001308,
+      "Position": {
+        "x": -7,
+        "y": 1.0
+      },
+      "BitCount": 1,
+      "Colour": 4,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "EN",
+      "ID": 100001309,
+      "Position": {
+        "x": -7,
+        "y": -1.0
+      },
+      "BitCount": 1,
+      "Colour": 1,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "Q",
+      "ID": 100001310,
+      "Position": {
+        "x": 7,
+        "y": 1.0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "QB",
+      "ID": 100001311,
+      "Position": {
+        "x": 7,
+        "y": -1.0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-DLATCH",
+      "ID": 100001307,
+      "Label": "DLATCH",
+      "Position": {
+        "x": 0,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100000075
+        },
+        {
+          "PinColour": 7,
+          "PinID": 100000076
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001308
+      },
+      "TargetPinAddress": {
+        "PinID": 100000073,
+        "PinOwnerID": 100001307
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": 1.0
+        },
+        {
+          "x": -1.1,
+          "y": 1.0
+        },
+        {
+          "x": -1.1,
+          "y": 0.54
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001309
+      },
+      "TargetPinAddress": {
+        "PinID": 100000074,
+        "PinOwnerID": 100001307
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": -1.0
+        },
+        {
+          "x": -1.1,
+          "y": -1.0
+        },
+        {
+          "x": -1.1,
+          "y": -0.54
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000075,
+        "PinOwnerID": 100001307
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001310
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.1,
+          "y": 0.54
+        },
+        {
+          "x": 7.0,
+          "y": 0.54
+        },
+        {
+          "x": 7.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000076,
+        "PinOwnerID": 100001307
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001311
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.1,
+          "y": -0.54
+        },
+        {
+          "x": 7.0,
+          "y": -0.54
+        },
+        {
+          "x": 7.0,
+          "y": -1.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}
