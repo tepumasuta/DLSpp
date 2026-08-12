@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-12T18:23:15.000+03:00",
+  "LastSaveTime": "2026-08-12T18:25:15.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -14,6 +14,8 @@
   "Prefs_SimStepsPerClockTick": 16,
   "AllCustomChipNames": [
     "E-AND",
+    "E-DEC16",
+    "E-DEC2",
     "E-EQ1",
     "E-EQ4",
     "E-MUX1",
@@ -30,7 +32,8 @@
     "FOUNDATION-05-MUX",
     "FOUNDATION-06-MUX4",
     "FOUNDATION-07-EQ",
-    "FOUNDATION-08-EQ4"
+    "FOUNDATION-08-EQ4",
+    "FOUNDATION-09-DEC2"
   ],
   "StarredList": [
     {
@@ -55,7 +58,8 @@
         "FOUNDATION-05-MUX",
         "FOUNDATION-06-MUX4",
         "FOUNDATION-07-EQ",
-        "FOUNDATION-08-EQ4"
+        "FOUNDATION-08-EQ4",
+        "FOUNDATION-09-DEC2"
       ]
     },
     {
