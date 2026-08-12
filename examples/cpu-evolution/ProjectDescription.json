@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-12T19:04:39.000+03:00",
+  "LastSaveTime": "2026-08-12T19:09:21.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -37,6 +37,8 @@
     "E-XOR",
     "E-CAPCELL1",
     "E-CAPWORD4",
+    "E-CAPBYTE8",
+    "E-CAPROW16X8",
     "FOUNDATION-00-NAND",
     "FOUNDATION-01-NOT",
     "FOUNDATION-02-AND",
@@ -117,7 +119,9 @@
         "E-REG8",
         "E-CAPCELL1",
         "E-CAPWORD4",
-        "E-RAM4X4"
+        "E-RAM4X4",
+        "E-CAPBYTE8",
+        "E-CAPROW16X8"
       ],
       "IsToggledOpen": false,
       "Name": "EVO STORAGE"
