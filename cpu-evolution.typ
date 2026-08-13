@@ -769,3 +769,87 @@ $ X'(x,y)=cases(1 "if" D_r != 0, 0 "otherwise"). $
 `HALT` sets $H'=1$ and holds the program counter at the address of the halt instruction.
 
 This explicit transition relation is the architectural contract for the four CPU architectures built so far.
+
+= Architecture evolution
+
+The current ladder contains architectures 1 through 4. Each section records the hardware organization that exists at this point in the project.
+
+The ladder is cumulative except where a section explicitly describes a replacement. The ISA-visible program interface and the two external memories remain fixed. Every current board has the same external shape
+
+```text
+CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
+```
+
+and the data RAM is the same one-port 256 x 8 capacitor store. Every physical data-memory read or write occupies six fixed service cycles.
+
+== Architecture 1: literal Fetch / Decode / Execute
+
+=== Architectural problem and new structure
+
+Let the control state be
+
+$P = {F,D,E}$
+
+with
+
+$delta(F)=D, delta(D)=E, delta(E)=F.$
+
+Characteristic control signals are
+
+$"FETCH" = cases(1 "if" p=F, 0 "otherwise"),$
+
+$"DECODE" = cases(1 "if" p=D, 0 "otherwise"),$
+
+$"EXECUTE" = cases(1 "if" p=E, 0 "otherwise").$
+
+At this level the textbook phrase is almost literal: the whole CPU is in one global phase at a time.
+
+== Architecture 2: multicycle decomposition
+
+=== Architectural problem and new structure
+
+A memory operation cannot generally be reduced to a single primitive transformation. A load can be decomposed as
+
+$"MAR" arrow.l A,$
+
+$"MDR" arrow.l M["MAR"],$
+
+$R arrow.l "MDR".$
+
+Likewise instruction fetch may become
+
+$F_0 : "MAR" arrow.l "PC",$
+
+$F_1 : "MDR" arrow.l I["MAR"], "PC" arrow.l "PC"+1,$
+
+$F_2 : "IR" arrow.l "MDR".$
+
+Thus the coarse phase $E$ is replaced by an instruction-dependent path through a finite control graph.
+
+== Architecture 3: hardwired control
+
+=== Architectural problem and new structure
+
+Let $o$ be opcode bits and $q$ control-state bits. The control word is a Boolean function
+
+$C = f(o,q).$
+
+Every output bit of $C$ can be represented in disjunctive normal form and therefore as an AND/OR network or PLA. A transition such as
+
+$"next"_("LD"_1) = "LD"_0$
+
+is literally a Boolean equation implemented by gates.
+
+== Architecture 4: microcoded control
+
+=== Architectural problem and new structure
+
+Instead of implementing $f$ as a large custom gate network, store control words in a control memory. Introduce the microprogram counter $mu "PC"$:
+
+$mu I = "ROM"_mu[mu "PC"].$
+
+A microinstruction contains datapath control plus next-$mu "PC"$ information. An ISA instruction therefore selects an entry point into a microprogram
+
+$I arrow.r (mu I_0, mu I_1, ..., mu I_k).$
+
+Fetch/decode/execute now names groups of microinstructions rather than indivisible hardware actions.
