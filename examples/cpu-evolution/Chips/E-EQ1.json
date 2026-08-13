@@ -1,0 +1,192 @@
+{
+  "Name": "E-EQ1",
+  "ShortName": "EQ",
+  "Description": "One-bit equality comparator",
+  "MathModel": "EQ = ~(A ^ B)",
+  "NameLocation": 0,
+  "Size": {
+    "x": 1.8,
+    "y": 1.15
+  },
+  "Colour": {
+    "r": 0.2,
+    "g": 0.43,
+    "b": 0.46,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "A",
+      "ID": 100001138,
+      "Position": {
+        "x": -5,
+        "y": 1
+      },
+      "BitCount": 1,
+      "Colour": 4,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "B",
+      "ID": 100001139,
+      "Position": {
+        "x": -5,
+        "y": -1
+      },
+      "BitCount": 1,
+      "Colour": 3,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "EQ",
+      "ID": 100001140,
+      "Position": {
+        "x": 5,
+        "y": 0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-XOR",
+      "ID": 100001141,
+      "Label": "XOR",
+      "Position": {
+        "x": -1,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100000017
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-NOT",
+      "ID": 100001142,
+      "Label": "NOT",
+      "Position": {
+        "x": 1.3,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100000002
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001138
+      },
+      "TargetPinAddress": {
+        "PinID": 100000015,
+        "PinOwnerID": 100001141
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": 1.0
+        },
+        {
+          "x": -1.9,
+          "y": 1.0
+        },
+        {
+          "x": -1.9,
+          "y": 0.39
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001139
+      },
+      "TargetPinAddress": {
+        "PinID": 100000016,
+        "PinOwnerID": 100001141
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": -1.0
+        },
+        {
+          "x": -1.9,
+          "y": -1.0
+        },
+        {
+          "x": -1.9,
+          "y": -0.39
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000017,
+        "PinOwnerID": 100001141
+      },
+      "TargetPinAddress": {
+        "PinID": 100000001,
+        "PinOwnerID": 100001142
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -0.1,
+          "y": 0.0
+        },
+        {
+          "x": 0.65,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000002,
+        "PinOwnerID": 100001142
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001140
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.95,
+          "y": 0.0
+        },
+        {
+          "x": 5.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}

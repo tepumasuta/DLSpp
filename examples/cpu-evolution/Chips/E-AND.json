@@ -1,0 +1,192 @@
+{
+  "Name": "E-AND",
+  "NameLocation": 0,
+  "Size": {
+    "x": 1.4,
+    "y": 1.0
+  },
+  "Colour": {
+    "r": 0.24,
+    "g": 0.42,
+    "b": 0.29,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "A",
+      "ID": 100000004,
+      "Position": {
+        "x": -4.0,
+        "y": 0.5
+      },
+      "BitCount": 1,
+      "Colour": 4,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "B",
+      "ID": 100000005,
+      "Position": {
+        "x": -4.0,
+        "y": -0.5
+      },
+      "BitCount": 1,
+      "Colour": 3,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "Y",
+      "ID": 100000006,
+      "Position": {
+        "x": 4.0,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "NAND",
+      "ID": 100000007,
+      "Label": null,
+      "Position": {
+        "x": -1.0,
+        "y": 0.0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 0,
+          "PinID": 2
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-NOT",
+      "ID": 100000008,
+      "Label": null,
+      "Position": {
+        "x": 1.5,
+        "y": 0.0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 0,
+          "PinID": 100000002
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000004
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000007
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -4.0,
+          "y": 0.5
+        },
+        {
+          "x": -1.7,
+          "y": 0.5
+        },
+        {
+          "x": -1.7,
+          "y": 0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000005
+      },
+      "TargetPinAddress": {
+        "PinID": 1,
+        "PinOwnerID": 100000007
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -4.0,
+          "y": -0.5
+        },
+        {
+          "x": -1.7,
+          "y": -0.5
+        },
+        {
+          "x": -1.7,
+          "y": -0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 100000007
+      },
+      "TargetPinAddress": {
+        "PinID": 100000001,
+        "PinOwnerID": 100000008
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -0.3,
+          "y": 0.0
+        },
+        {
+          "x": 0.85,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000002,
+        "PinOwnerID": 100000008
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000006
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 2.15,
+          "y": 0.0
+        },
+        {
+          "x": 4.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0,
+  "ShortName": "AND",
+  "Description": "Two-input conjunction",
+  "MathModel": "Y = A & B"
+}
