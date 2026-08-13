@@ -550,3 +550,222 @@ Each ISA instruction denotes a partial/total transition
 $T_I : S arrow.r S.$
 
 The four current implementations are intended to realize the same ISA-visible transition relation over $S$, while differing in how control and datapath work are organized internally.
+
+= Instruction set architecture
+
+The compact architectural state above is extended below to a complete ISA-visible state for the four CPU architectures built so far.
+
+== Complete architectural state
+
+Let
+
+$ "Byte" = {0,1,...,255} $
+
+and
+
+$ "Word" = {0,1,...,65535}. $
+
+The complete ISA-visible state is
+
+$ S = ("PC", "IR", A, B, "MAR", D_r, Z, N, C, H, M, X), $
+
+where
+
+- $"PC" in "Byte"$ is the program counter;
+- $"IR" in "Word"$ is the most recently architecturally processed instruction word;
+- $A,B,"MAR",D_r in "Byte"$ are the two data registers, the data-memory address register, and the display-data register;
+- $Z,N,C,H in cal(B)$ are zero, negative, carry/borrow, and halt state;
+- $M : "Byte" arrow.r "Byte"$ is the 256-byte data memory;
+- $X : {0,...,15} times {0,...,15} arrow.r cal(B)$ is the 16 by 16 display.
+
+Program memory is a separate read-only architectural image during execution,
+
+$ P : "Byte" arrow.r "Word". $
+
+The fixed capacitor program store described above realizes this read-only image at board level; $P$ is the ISA-level mapping.
+
+The instruction encoding is exactly
+
+$ I = 2^8 o + a, $
+
+where $o in "Byte"$ is the opcode and $a in "Byte"$ is the operand. Thus the upper eight bits select the operation and the lower eight bits are the immediate/target operand.
+
+Every instruction starts with the sequential successor
+
+$ "next" = ("PC" + 1) mod 256 $
+
+and may replace it for control flow.
+
+== Assembly spelling and canonical operation names
+
+Assembly source may use concise aliases. The assembler canonicalizes case and treats hyphens as underscores before lookup. The aliases used by the demonstration correspond to the operation names above as follows:
+
+```text
+LDI / LDI_A       -> LDI A
+LDI_B             -> LDI B
+MAR_I             -> LDI MAR
+ST_I              -> I>RAM
+RAM>A / LD_A      -> RAM>A
+RAM>B / LD_B      -> RAM>B
+A>RAM / ST_A      -> A>RAM
+B>RAM / ST_B      -> B>RAM
+A>MAR / MAR_A     -> A>MAR
+A>B / MOV_A_B     -> A>B
+B>A / MOV_B_A     -> B>A
+A>DISP / DISP_A   -> A>DISP
+B>DISP / DISP_B   -> B>DISP
+```
+
+The assembler also accepts long underscore-separated names such as `JUMP_IF_ZERO`, `BITWISE_AND_CONST`, and `A_TO_RAM_ADDRESS`. These are source-language aliases only; they encode the same ISA operations specified below.
+
+== Flag function
+
+For an integer-wide intermediate $w$ and its low byte
+
+$ r = w mod 256, $
+
+the specification uses
+
+$ Z(r) = cases(1 "if" r=0, 0 "otherwise"), $
+
+$ N(r) = cases(1 "if" (r and 128) != 0, 0 "otherwise"). $
+
+For addition and left shift,
+
+$ C(w) = cases(1 "if" w >= 256, 0 "otherwise"). $
+
+Subtraction is defined over the unsigned byte operands before reduction to a byte. Consequently the carry bit acts as a borrow indication:
+
+$ C_("sub")(x,y) = cases(1 "if" x<y, 0 "otherwise"). $
+
+The compare instructions update $Z,N,C$ from the subtraction result but do not write $A$.
+
+== Complete instruction transition relation
+
+The following cases define the operations accepted by the ISA and assembler. In every case, state components not explicitly mentioned remain unchanged.
+
+=== Arithmetic and comparison
+
+`ADD` reads $A,B$ and computes
+
+$ w=A+B, quad A' = w mod 256, quad (Z',N',C')=(Z(A'),N(A'),C(w)). $
+
+`ADDI a` reads $A$ and computes the same equations with $B$ replaced by the immediate $a$.
+
+`SUB` reads $A,B$ and computes
+
+$ A'=(A-B) mod 256, $
+
+$ Z'=cases(1 "if" A'=0, 0 "otherwise"), $
+
+$ N'=cases(1 "if" (A' and 128)!=0, 0 "otherwise"), $
+
+$ C'=cases(1 "if" A<B, 0 "otherwise"). $
+
+`SUBI a` replaces $B$ by $a$ in those equations.
+
+`CMP` leaves $A$ unchanged and sets the flags from
+
+$ r=(A-B) mod 256, $
+
+$ Z'=cases(1 "if" r=0, 0 "otherwise"), quad
+  N'=cases(1 "if" (r and 128)!=0, 0 "otherwise"), quad
+  C'=cases(1 "if" A<B, 0 "otherwise"). $
+
+`CMPI a` replaces $B$ by $a$.
+
+`SHL` computes
+
+$ w=2A, quad A'=w mod 256, $
+
+$ (Z',N')=(Z(A'),N(A')), quad C'=cases(1 "if" A>=128, 0 "otherwise"). $
+
+=== Bitwise operations
+
+`AND` computes
+
+$ A'=A and B $
+
+and sets $Z,N$ from $A'$ with $C'=0$.
+
+`ANDI a` computes $A'=A and a$ with the same flag rule.
+
+`OR` computes
+
+$ A'=A or B $
+
+and sets $Z,N$ from $A'$ with $C'=0$.
+
+`ORI a` computes $A'=A or a$ with the same flag rule.
+
+=== Control flow
+
+`JMP a` sets
+
+$ "PC"'=a. $
+
+`JZ a` sets
+
+$ "PC"'=cases(a "if" Z=1, ("PC"+1) mod 256 "otherwise"). $
+
+`JNZ a` sets
+
+$ "PC"'=cases(a "if" Z=0, ("PC"+1) mod 256 "otherwise"). $
+
+=== Register transfers
+
+`LDI A, a` sets $A'=a$.
+
+`B>A` sets $A'=B$.
+
+`LDI B, a` sets $B'=a$.
+
+`A>B` sets $B'=A$.
+
+`A>MAR` sets $"MAR"'=A$.
+
+`LDI MAR, a` sets $"MAR"'=a$.
+
+`A>DISP` sets $D_r'=A$.
+
+`B>DISP` sets $D_r'=B$.
+
+These transfer instructions do not update the arithmetic flags.
+
+=== Data-memory operations
+
+`RAM>A` reads the current address register and produces
+
+$ A'=M["MAR"]. $
+
+`RAM>B` produces
+
+$ B'=M["MAR"]. $
+
+`I>RAM a` stores the immediate value:
+
+$ M'["MAR"] = a. $
+
+`A>RAM` stores
+
+$ M'["MAR"] = A, $
+
+and `B>RAM` stores
+
+$ M'["MAR"] = B. $
+
+Only the selected byte changes; for $j!="MAR"$, $M'[j]=M[j]$.
+
+=== Display and halt
+
+`PIXEL` addresses the display with the low nibbles of $A$ and $B$:
+
+$ x=A mod 16, quad y=B mod 16, $
+
+and writes
+
+$ X'(x,y)=cases(1 "if" D_r != 0, 0 "otherwise"). $
+
+`HALT` sets $H'=1$ and holds the program counter at the address of the halt instruction.
+
+This explicit transition relation is the architectural contract for the four CPU architectures built so far.
