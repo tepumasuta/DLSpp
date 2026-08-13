@@ -1,0 +1,231 @@
+{
+  "Name": "E-AND3",
+  "NameLocation": 0,
+  "Size": {
+    "x": 1.4,
+    "y": 1.0
+  },
+  "Colour": {
+    "r": 0.3,
+    "g": 0.5,
+    "b": 0.6,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "I0",
+      "ID": 100000036,
+      "Position": {
+        "x": -5.0,
+        "y": 1.0
+      },
+      "BitCount": 1,
+      "Colour": 5,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "I1",
+      "ID": 100000037,
+      "Position": {
+        "x": -5.0,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 5,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "I2",
+      "ID": 100000038,
+      "Position": {
+        "x": -5.0,
+        "y": -1.0
+      },
+      "BitCount": 1,
+      "Colour": 5,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "Y",
+      "ID": 100000039,
+      "Position": {
+        "x": 5.0,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-AND",
+      "ID": 100000040,
+      "Label": null,
+      "Position": {
+        "x": -0.925,
+        "y": 0.0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 0,
+          "PinID": 100000006
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-AND",
+      "ID": 100000041,
+      "Label": null,
+      "Position": {
+        "x": 0.925,
+        "y": 0.0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 0,
+          "PinID": 100000006
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000036
+      },
+      "TargetPinAddress": {
+        "PinID": 100000004,
+        "PinOwnerID": 100000040
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": 1.0
+        },
+        {
+          "x": -1.625,
+          "y": 1.0
+        },
+        {
+          "x": -1.625,
+          "y": 0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000005,
+        "PinOwnerID": 100000040
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": 0.0
+        },
+        {
+          "x": -1.625,
+          "y": 0.0
+        },
+        {
+          "x": -1.625,
+          "y": -0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000006,
+        "PinOwnerID": 100000040
+      },
+      "TargetPinAddress": {
+        "PinID": 100000004,
+        "PinOwnerID": 100000041
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -0.225,
+          "y": 0.0
+        },
+        {
+          "x": 0.225,
+          "y": 0.0
+        },
+        {
+          "x": 0.225,
+          "y": 0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000038
+      },
+      "TargetPinAddress": {
+        "PinID": 100000005,
+        "PinOwnerID": 100000041
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": -1.0
+        },
+        {
+          "x": 0.225,
+          "y": -1.0
+        },
+        {
+          "x": 0.225,
+          "y": -0.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000006,
+        "PinOwnerID": 100000041
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000039
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.625,
+          "y": 0.0
+        },
+        {
+          "x": 5.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}
