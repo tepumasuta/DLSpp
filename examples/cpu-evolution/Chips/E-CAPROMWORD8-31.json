@@ -1,0 +1,391 @@
+{
+  "Name": "E-CAPROMWORD8-31",
+  "ShortName": "ROM 31",
+  "Description": "Eight read-only execution bits stored as ideal capacitor charges; initial byte = 0x31. No CPU write path exists.",
+  "MathModel": "Q = 0x31; each Q_i is the retained charge of one CAPACITOR primitive",
+  "NameLocation": 0,
+  "Size": {
+    "x": 5.2,
+    "y": 4.4
+  },
+  "Colour": {
+    "r": 0.34,
+    "g": 0.3,
+    "b": 0.16,
+    "a": 1
+  },
+  "InputPins": [],
+  "OutputPins": [
+    {
+      "Name": "Q",
+      "ID": 212000149,
+      "Position": {
+        "x": 4.5,
+        "y": 0.0
+      },
+      "BitCount": 8,
+      "Colour": 7,
+      "ValueDisplayMode": 3
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001784,
+      "Label": "C7=0",
+      "Position": {
+        "x": -2.7,
+        "y": 6.2
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        0
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001785,
+      "Label": "C6=0",
+      "Position": {
+        "x": -2.7,
+        "y": 4.75
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        0
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001786,
+      "Label": "C5=1",
+      "Position": {
+        "x": -2.7,
+        "y": 3.3
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        1
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001787,
+      "Label": "C4=1",
+      "Position": {
+        "x": -2.7,
+        "y": 1.85
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        1
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001788,
+      "Label": "C3=0",
+      "Position": {
+        "x": -2.7,
+        "y": -1.85
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        0
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001789,
+      "Label": "C2=0",
+      "Position": {
+        "x": -2.7,
+        "y": -3.3
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        0
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001790,
+      "Label": "C1=0",
+      "Position": {
+        "x": -2.7,
+        "y": -4.75
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        0
+      ]
+    },
+    {
+      "Name": "CAPACITOR",
+      "ID": 212001791,
+      "Label": "C0=1",
+      "Position": {
+        "x": -2.7,
+        "y": -6.2
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": [
+        1
+      ]
+    },
+    {
+      "Name": "1-8BIT",
+      "ID": 212002049,
+      "Label": "WORD",
+      "Position": {
+        "x": 2.6,
+        "y": -0.0
+      },
+      "OutputPinColourInfo": [],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001784
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": 6.2
+        },
+        {
+          "x": 1.8,
+          "y": 6.2
+        },
+        {
+          "x": 1.8,
+          "y": 0.69
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001785
+      },
+      "TargetPinAddress": {
+        "PinID": 1,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": 4.75
+        },
+        {
+          "x": 1.8,
+          "y": 4.75
+        },
+        {
+          "x": 1.8,
+          "y": 0.492857
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001786
+      },
+      "TargetPinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": 3.3
+        },
+        {
+          "x": 1.8,
+          "y": 3.3
+        },
+        {
+          "x": 1.8,
+          "y": 0.295714
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001787
+      },
+      "TargetPinAddress": {
+        "PinID": 3,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": 1.85
+        },
+        {
+          "x": 1.8,
+          "y": 1.85
+        },
+        {
+          "x": 1.8,
+          "y": 0.098571
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001788
+      },
+      "TargetPinAddress": {
+        "PinID": 4,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": -1.85
+        },
+        {
+          "x": 1.8,
+          "y": -1.85
+        },
+        {
+          "x": 1.8,
+          "y": -0.098571
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001789
+      },
+      "TargetPinAddress": {
+        "PinID": 5,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": -3.3
+        },
+        {
+          "x": 1.8,
+          "y": -3.3
+        },
+        {
+          "x": 1.8,
+          "y": -0.295714
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001790
+      },
+      "TargetPinAddress": {
+        "PinID": 6,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": -4.75
+        },
+        {
+          "x": 1.8,
+          "y": -4.75
+        },
+        {
+          "x": 1.8,
+          "y": -0.492857
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 2,
+        "PinOwnerID": 212001791
+      },
+      "TargetPinAddress": {
+        "PinID": 7,
+        "PinOwnerID": 212002049
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -2.0,
+          "y": -6.2
+        },
+        {
+          "x": 1.8,
+          "y": -6.2
+        },
+        {
+          "x": 1.8,
+          "y": -0.69
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 8,
+        "PinOwnerID": 212002049
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 212000149
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 3.4,
+          "y": 0.0
+        },
+        {
+          "x": 4.5,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}
