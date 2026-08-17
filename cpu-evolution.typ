@@ -94,7 +94,7 @@
 ]
 
 #align(center)[
-  #text(size: 20pt, weight: "bold")[From NAND to Microcoded Control]
+  #text(size: 20pt, weight: "bold")[From NAND to Predicted Pipelines]
   #v(5pt)
   #text(size: 12pt)[A mathematical construction of the CPU sequence and its microarchitectures]
 ]
@@ -405,7 +405,7 @@ The register is the Cartesian product of $n$ one-bit storage elements sharing cl
 
 == Fixed capacitor RAM
 
-Data memory is fixed across the four CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
+Data memory is fixed across the nine CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
 
 The primitive storage element is an idealized charged capacitor. For one bit, let $q in cal(B)$ denote the stored charge and let $W$ be the write-select signal. Its idealized state law is
 
@@ -437,7 +437,7 @@ PRECHARGE -> WORDLINE / CHARGE SHARE -> SENSE -> RESTORE -> TRANSFER -> CLOSE
 
 There is one data-memory port. Repeating the same address is not a cache hit and is not a row-buffer hit; it costs the same six service cycles again. Keeping memory fixed separates changes in CPU organization from changes in the memory technology itself.
 
-Every `BOARD-01` through `BOARD-04` keeps data RAM outside the CPU and has the same three persistent top-level objects:
+Every `BOARD-01` through `BOARD-09` keeps data RAM outside the CPU and has the same three persistent top-level objects:
 
 ```text
 CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
@@ -453,7 +453,7 @@ CPU.RAM_RDATA  <-  CAP-RAM.DOUT
 BOARD.CLOCK    ->  CAP-RAM.CLK
 ```
 
-These buses are the saved board-level memory interface. Across `BOARD-01` through `BOARD-04`, the external memories stay in the same architectural role while the CPU organization changes.
+These buses are the saved board-level memory interface. Across `BOARD-01` through `BOARD-09`, the external memories stay in the same architectural role while the CPU organization changes.
 
 The assembler exposes data memory directly. A data object can be initialized with `.data`, and the ISA includes the address, load, and store operations used throughout the bundled programs:
 
@@ -494,9 +494,9 @@ ST_I 69       ; M[MAR] <- 69
 
 == Fixed capacitor program memory
 
-Instruction storage is kept fixed across the current four-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
+Instruction storage is kept fixed across the current nine-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
 
-At the board level every `BOARD-01` through `BOARD-04` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
+At the board level every `BOARD-01` through `BOARD-09` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
 
 ```text
 CPU.ROM_ADDR  ->  CAP-ROM.ADDR
@@ -508,7 +508,7 @@ The small explorable board ROM preserves the old 16-address by 8-bit demonstrati
 
 This component is called a ROM because the CPU interface is read-only while the program executes. Physically, capacitor charge is volatile storage rather than a nonvolatile mask-ROM cell. Leakage and refresh are omitted here; memory technology is kept fixed while Fetch/Decode/Execute changes.
 
-The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all four boards built so far.
+The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all nine boards built so far.
 
 = ALU
 
@@ -549,11 +549,11 @@ Each ISA instruction denotes a partial/total transition
 
 $T_I : S arrow.r S.$
 
-The four current implementations are intended to realize the same ISA-visible transition relation over $S$, while differing in how control and datapath work are organized internally.
+The correctness requirement applies to implementations 1--5 and 7--9. Architecture 6 is intentionally the raw five-stage pipeline without RAW-hazard handling, while the other current implementations are intended to realize the same ISA-visible transition relation over $S$.
 
 = Instruction set architecture
 
-The compact architectural state above is extended below to a complete ISA-visible state for the four CPU architectures built so far.
+The compact architectural state above is extended below to a complete ISA-visible state for the nine CPU architectures built so far.
 
 == Complete architectural state
 
@@ -768,11 +768,11 @@ $ X'(x,y)=cases(1 "if" D_r != 0, 0 "otherwise"). $
 
 `HALT` sets $H'=1$ and holds the program counter at the address of the halt instruction.
 
-This explicit transition relation is the architectural contract for the four CPU architectures built so far.
+This explicit transition relation is the architectural contract for the nine CPU architectures built so far.
 
 = Architecture evolution
 
-The current ladder contains architectures 1 through 4. Each section records the hardware organization that exists at this point in the project.
+The current ladder contains architectures 1 through 9. Each section records the hardware organization that exists at this point in the project.
 
 The ladder is cumulative except where a section explicitly describes a replacement. The ISA-visible program interface and the two external memories remain fixed. Every current board has the same external shape
 
@@ -853,3 +853,133 @@ A microinstruction contains datapath control plus next-$mu "PC"$ information. An
 $I arrow.r (mu I_0, mu I_1, ..., mu I_k).$
 
 Fetch/decode/execute now names groups of microinstructions rather than indivisible hardware actions.
+
+== Architecture 5: three-stage pipeline
+
+=== Architectural problem and new structure
+
+Insert registers between physical regions:
+
+$"IF" arrow.r "ID" arrow.r "EX".$
+
+At clock $t$, different instructions can occupy the three regions simultaneously. If $I_j$ denotes instruction $j$, a steady state resembles
+
+```text
+cycle   IF    ID    EX
+1       I0    -     -
+2       I1    I0    -
+3       I2    I1    I0
+```
+
+Latency has not vanished, but ideal throughput approaches one instruction per cycle after filling.
+
+== Architecture 6: five-stage pipeline without hazard handling
+
+=== Architectural problem and new structure
+
+The traditional split is
+
+$"IF" arrow.r "ID" arrow.r "EX" arrow.r "MEM" arrow.r "WB".$
+
+This makes data-memory access and architectural writeback explicit and provides the structure needed to discuss hazards precisely.
+
+
+
+#align(center)[
+#k-canvas(height: 48mm)[
+  #k-note(5mm, 2mm, [different instructions occupy all five stages], paint: k-blue, angle: -1deg)
+  #k-box(3mm, 12mm, 22mm, 16mm, [IF])
+  #k-box(35mm, 12mm, 22mm, 16mm, [ID])
+  #k-box(67mm, 12mm, 22mm, 16mm, [EX])
+  #k-box(99mm, 12mm, 22mm, 16mm, [MEM])
+  #k-box(131mm, 12mm, 22mm, 16mm, [WB])
+  #k-arrow(26mm, 20mm, 7mm, paint: k-blue)
+  #k-arrow(58mm, 20mm, 7mm, paint: k-blue)
+  #k-arrow(90mm, 20mm, 7mm, paint: k-blue)
+  #k-arrow(122mm, 20mm, 7mm, paint: k-blue)
+
+  #k-line(78mm, 37mm, 64mm, 0mm, paint: k-red)
+  #k-line(78mm, 37mm, 0mm, -9mm, paint: k-red)
+  #k-line(142mm, 37mm, 0mm, -9mm, paint: k-red)
+  #k-note(91mm, 39mm, [forward result before writeback], angle: 1deg)
+  #k-note(61mm, 31mm, [RAW], angle: -2deg, paint: k-red)
+]
+]
+
+== Architecture 7: RAW interlocks
+
+=== Architectural problem and new structure
+
+For an older instruction with destination $d$ and a younger instruction with sources $s_1,s_2$, a RAW dependency predicate is
+
+$"RAW" = "RegWrite"_"old" and ((d=s_1) or (d=s_2)).$
+
+Register equality is itself a gate network:
+
+$"eq"(d,s) = product_i not(d_i xor s_i).$
+
+If the needed value is not yet available,
+
+$"stall" = "RAW" and not "available",$
+
+and a pipeline register with enable $e$ obeys
+
+$Q^+ = cases(D "if" e=1, Q "if" e=0).$
+
+A stall is therefore implemented as ordinary mux/register control.
+
+== Architecture 8: forwarding / bypass
+
+=== Architectural problem and new structure
+
+Many RAW dependencies need not wait for writeback. Let an ALU operand multiplexer choose among register-file value, EX/MEM result, and MEM/WB result.
+
+A typical forwarding condition, where $w_E$ means that the older stage writes a register, $d_E$ is its destination, and $s_1$ is the younger source, is
+
+$F_"EX" = w_E and (d_E = s_1).$
+
+The forwarding network changes where operands come from, not the architectural semantics of the instruction.
+
+== Architecture 9: branch prediction and recovery
+
+=== Architectural problem and new structure
+
+The implemented predictor associates a two-bit saturating counter
+
+$c_p in {0,1,2,3}$
+
+with each branch PC $p$. Predict taken iff
+
+$c_p >= 2.$
+
+After actual resolution,
+
+$c_p^+ = cases(
+  min(3,c_p+1) "if the branch is taken",
+  max(0,c_p-1) "if the branch is not taken",
+)$
+
+The four predictor states can be read as strongly-not-taken, weakly-not-taken, weakly-taken, strongly-taken.
+
+
+#align(center)[
+#k-canvas(height: 43mm)[
+  #k-box(3mm, 12mm, 30mm, 17mm, [00 / SNT])
+  #k-box(43mm, 12mm, 30mm, 17mm, [01 / WNT])
+  #k-box(83mm, 12mm, 30mm, 17mm, [10 / WT])
+  #k-box(123mm, 12mm, 30mm, 17mm, [11 / ST])
+  #k-arrow(34mm, 20.5mm, 7mm, paint: k-blue)
+  #k-arrow(74mm, 20.5mm, 7mm, paint: k-blue)
+  #k-arrow(114mm, 20.5mm, 7mm, paint: k-blue)
+  #k-dashed(79mm, 7mm, 78mm, 27mm)
+  #k-note(89mm, 3mm, [MSB = prediction], angle: -1deg)
+  #k-note(3mm, 34mm, [not taken moves left], paint: k-blue, angle: -1deg)
+  #k-note(111mm, 34mm, [taken moves right], paint: k-blue, angle: 1deg)
+]
+]
+
+Let $p_n$ be predicted next PC and $a_n$ actual next PC. A misprediction is
+
+$m = cases(1 "if" p_n != a_n, 0 "otherwise").$
+
+If $m=1$, younger speculative pipeline state is invalidated and fetch restarts at $a_n$.
