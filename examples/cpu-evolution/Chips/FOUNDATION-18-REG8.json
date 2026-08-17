@@ -1,0 +1,187 @@
+{
+  "Name": "FOUNDATION-18-REG8",
+  "ShortName": "18 REG8",
+  "Description": "Foundation 18: REG8",
+  "MathModel": "Q+ = STORE?D:Q on CLK",
+  "NameLocation": 0,
+  "Size": {
+    "x": 3.4,
+    "y": 2.5
+  },
+  "Colour": {
+    "r": 0.12,
+    "g": 0.17,
+    "b": 0.23,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "D",
+      "ID": 100001322,
+      "Position": {
+        "x": -7,
+        "y": 2.0
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "STORE",
+      "ID": 100001323,
+      "Position": {
+        "x": -7,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 1,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "CLOCK",
+      "ID": 100001324,
+      "Position": {
+        "x": -7,
+        "y": -2.0
+      },
+      "BitCount": 1,
+      "Colour": 2,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "Q",
+      "ID": 100001325,
+      "Position": {
+        "x": 7,
+        "y": 0.0
+      },
+      "BitCount": 8,
+      "Colour": 7,
+      "ValueDisplayMode": 1
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-REG8",
+      "ID": 100001321,
+      "Label": "REG8",
+      "Position": {
+        "x": 0,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100000107
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001322
+      },
+      "TargetPinAddress": {
+        "PinID": 100000104,
+        "PinOwnerID": 100001321
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": 2.0
+        },
+        {
+          "x": -1.25,
+          "y": 2.0
+        },
+        {
+          "x": -1.25,
+          "y": 0.69
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001323
+      },
+      "TargetPinAddress": {
+        "PinID": 100000105,
+        "PinOwnerID": 100001321
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": 0.0
+        },
+        {
+          "x": -1.25,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001324
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 100001321
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": -2.0
+        },
+        {
+          "x": -1.25,
+          "y": -2.0
+        },
+        {
+          "x": -1.25,
+          "y": -0.69
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000107,
+        "PinOwnerID": 100001321
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001325
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.25,
+          "y": 0.0
+        },
+        {
+          "x": 7.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}

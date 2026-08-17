@@ -1,0 +1,187 @@
+{
+  "Name": "FOUNDATION-05-MUX",
+  "ShortName": "05 MUX",
+  "Description": "Foundation 5: MUX",
+  "MathModel": "Y = (~S&A) | (S&B)",
+  "NameLocation": 0,
+  "Size": {
+    "x": 3.4,
+    "y": 2.5
+  },
+  "Colour": {
+    "r": 0.12,
+    "g": 0.17,
+    "b": 0.23,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "A",
+      "ID": 100001260,
+      "Position": {
+        "x": -7,
+        "y": 2.0
+      },
+      "BitCount": 1,
+      "Colour": 4,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "B",
+      "ID": 100001261,
+      "Position": {
+        "x": -7,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 3,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "SEL",
+      "ID": 100001262,
+      "Position": {
+        "x": -7,
+        "y": -2.0
+      },
+      "BitCount": 1,
+      "Colour": 1,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "Y",
+      "ID": 100001263,
+      "Position": {
+        "x": 7,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-MUX1",
+      "ID": 100001259,
+      "Label": "MUX",
+      "Position": {
+        "x": 0,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100000025
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001260
+      },
+      "TargetPinAddress": {
+        "PinID": 100000022,
+        "PinOwnerID": 100001259
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": 2.0
+        },
+        {
+          "x": -0.9,
+          "y": 2.0
+        },
+        {
+          "x": -0.9,
+          "y": 0.44
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001261
+      },
+      "TargetPinAddress": {
+        "PinID": 100000023,
+        "PinOwnerID": 100001259
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": 0.0
+        },
+        {
+          "x": -0.9,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001262
+      },
+      "TargetPinAddress": {
+        "PinID": 100000024,
+        "PinOwnerID": 100001259
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": -2.0
+        },
+        {
+          "x": -0.9,
+          "y": -2.0
+        },
+        {
+          "x": -0.9,
+          "y": -0.44
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000025,
+        "PinOwnerID": 100001259
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001263
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.9,
+          "y": 0.0
+        },
+        {
+          "x": 7.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}

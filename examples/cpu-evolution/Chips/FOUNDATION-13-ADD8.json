@@ -1,0 +1,199 @@
+{
+  "Name": "FOUNDATION-13-ADD8",
+  "ShortName": "13 ADD8",
+  "Description": "Foundation 13: ADD8",
+  "MathModel": "S=(A+B) mod 256",
+  "NameLocation": 0,
+  "Size": {
+    "x": 3.4,
+    "y": 2.5
+  },
+  "Colour": {
+    "r": 0.12,
+    "g": 0.17,
+    "b": 0.23,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "A",
+      "ID": 100001300,
+      "Position": {
+        "x": -7,
+        "y": 1.0
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "B",
+      "ID": 100001301,
+      "Position": {
+        "x": -7,
+        "y": -1.0
+      },
+      "BitCount": 8,
+      "Colour": 3,
+      "ValueDisplayMode": 1
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "SUM",
+      "ID": 100001302,
+      "Position": {
+        "x": 7,
+        "y": 1.0
+      },
+      "BitCount": 8,
+      "Colour": 7,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "COUT",
+      "ID": 100001303,
+      "Position": {
+        "x": 7,
+        "y": -1.0
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-ADD8",
+      "ID": 100001299,
+      "Label": "ADD8",
+      "Position": {
+        "x": 0,
+        "y": 0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 7,
+          "PinID": 100001197
+        },
+        {
+          "PinColour": 7,
+          "PinID": 100001198
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001300
+      },
+      "TargetPinAddress": {
+        "PinID": 100001195,
+        "PinOwnerID": 100001299
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": 1.0
+        },
+        {
+          "x": -1.5,
+          "y": 1.0
+        },
+        {
+          "x": -1.5,
+          "y": 0.79
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001301
+      },
+      "TargetPinAddress": {
+        "PinID": 100001196,
+        "PinOwnerID": 100001299
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -7.0,
+          "y": -1.0
+        },
+        {
+          "x": -1.5,
+          "y": -1.0
+        },
+        {
+          "x": -1.5,
+          "y": -0.79
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100001197,
+        "PinOwnerID": 100001299
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001302
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.5,
+          "y": 0.79
+        },
+        {
+          "x": 7.0,
+          "y": 0.79
+        },
+        {
+          "x": 7.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100001198,
+        "PinOwnerID": 100001299
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001303
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 1.5,
+          "y": -0.79
+        },
+        {
+          "x": 7.0,
+          "y": -0.79
+        },
+        {
+          "x": 7.0,
+          "y": -1.0
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0
+}

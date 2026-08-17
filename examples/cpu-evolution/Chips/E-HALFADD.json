@@ -1,0 +1,265 @@
+{
+  "Name": "E-HALFADD",
+  "NameLocation": 0,
+  "Size": {
+    "x": 1.7,
+    "y": 1.2
+  },
+  "Colour": {
+    "r": 0.2,
+    "g": 0.48,
+    "b": 0.42,
+    "a": 1
+  },
+  "InputPins": [
+    {
+      "Name": "A",
+      "ID": 100000118,
+      "Position": {
+        "x": -5.0,
+        "y": 0.5
+      },
+      "BitCount": 1,
+      "Colour": 4,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "B",
+      "ID": 100000119,
+      "Position": {
+        "x": -5.0,
+        "y": -0.5
+      },
+      "BitCount": 1,
+      "Colour": 3,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "SUM",
+      "ID": 100000120,
+      "Position": {
+        "x": 5.0,
+        "y": 0.5
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "CARRY",
+      "ID": 100000121,
+      "Position": {
+        "x": 5.0,
+        "y": -0.5
+      },
+      "BitCount": 1,
+      "Colour": 7,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-XOR",
+      "ID": 100000122,
+      "Label": null,
+      "Position": {
+        "x": 0.0,
+        "y": 1.0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 0,
+          "PinID": 100000017
+        }
+      ],
+      "InternalData": null
+    },
+    {
+      "Name": "E-AND",
+      "ID": 100000123,
+      "Label": null,
+      "Position": {
+        "x": 0.0,
+        "y": -1.0
+      },
+      "OutputPinColourInfo": [
+        {
+          "PinColour": 0,
+          "PinID": 100000006
+        }
+      ],
+      "InternalData": null
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000118
+      },
+      "TargetPinAddress": {
+        "PinID": 100000015,
+        "PinOwnerID": 100000122
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": 0.5
+        },
+        {
+          "x": -0.9,
+          "y": 0.5
+        },
+        {
+          "x": -0.9,
+          "y": 1.39
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000119
+      },
+      "TargetPinAddress": {
+        "PinID": 100000016,
+        "PinOwnerID": 100000122
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": -0.5
+        },
+        {
+          "x": -5.0,
+          "y": 0.61
+        },
+        {
+          "x": -0.9,
+          "y": 0.61
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000017,
+        "PinOwnerID": 100000122
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000120
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.9,
+          "y": 1.0
+        },
+        {
+          "x": 5.0,
+          "y": 1.0
+        },
+        {
+          "x": 5.0,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000118
+      },
+      "TargetPinAddress": {
+        "PinID": 100000004,
+        "PinOwnerID": 100000123
+      },
+      "ConnectionType": 1,
+      "ConnectedWireIndex": 0,
+      "ConnectedWireSegmentIndex": 0,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": 0.5
+        },
+        {
+          "x": -5.0,
+          "y": -0.71
+        },
+        {
+          "x": -0.7,
+          "y": -0.71
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000119
+      },
+      "TargetPinAddress": {
+        "PinID": 100000005,
+        "PinOwnerID": 100000123
+      },
+      "ConnectionType": 1,
+      "ConnectedWireIndex": 1,
+      "ConnectedWireSegmentIndex": 0,
+      "Points": [
+        {
+          "x": -5.0,
+          "y": -0.5
+        },
+        {
+          "x": -0.7,
+          "y": -0.5
+        },
+        {
+          "x": -0.7,
+          "y": -1.29
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 100000006,
+        "PinOwnerID": 100000123
+      },
+      "TargetPinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100000121
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": 0.7,
+          "y": -1.0
+        },
+        {
+          "x": 5.0,
+          "y": -1.0
+        },
+        {
+          "x": 5.0,
+          "y": -0.5
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0,
+  "ShortName": "HADD",
+  "Description": "One-bit half adder",
+  "MathModel": "S=A^B; C=A&B"
+}
