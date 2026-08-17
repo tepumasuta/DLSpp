@@ -22,6 +22,7 @@ add_library(dls_render
     src/app/font.cpp
     src/app/renderer.cpp
     src/app/software_render_device.cpp
+    src/app/editor_layout.cpp
 )
 target_include_directories(dls_render PUBLIC src/app include)
 if(UNIX AND NOT APPLE)
