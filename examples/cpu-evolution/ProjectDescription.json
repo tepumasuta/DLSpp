@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-17T15:31:44.000+03:00",
+  "LastSaveTime": "2026-08-17T15:38:55.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -18,11 +18,13 @@
     "BOARD-03-HARDWIRED-CONTROL",
     "BOARD-04-MICROCODED",
     "BOARD-05-PIPELINE3",
+    "BOARD-06-PIPELINE5",
     "CPU-01-LITERAL-FDE",
     "CPU-02-MULTICYCLE",
     "CPU-03-HARDWIRED-CONTROL",
     "CPU-04-MICROCODED",
     "CPU-05-PIPELINE3",
+    "CPU-06-PIPELINE5",
     "E-ADD4",
     "E-ADD8",
     "E-ALU4",
@@ -206,7 +208,8 @@
         "BOARD-02-MULTICYCLE",
         "BOARD-03-HARDWIRED-CONTROL",
         "BOARD-04-MICROCODED",
-        "BOARD-05-PIPELINE3"
+        "BOARD-05-PIPELINE3",
+        "BOARD-06-PIPELINE5"
       ]
     },
     {
@@ -217,7 +220,8 @@
         "CPU-02-MULTICYCLE",
         "CPU-03-HARDWIRED-CONTROL",
         "CPU-04-MICROCODED",
-        "CPU-05-PIPELINE3"
+        "CPU-05-PIPELINE3",
+        "CPU-06-PIPELINE5"
       ]
     }
   ]
