@@ -1,0 +1,563 @@
+{
+  "Name": "CPU-08-FORWARDING",
+  "NameLocation": 0,
+  "Size": {
+    "x": 8.0,
+    "y": 11.35
+  },
+  "Colour": {
+    "r": 0.18,
+    "g": 0.3,
+    "b": 0.48,
+    "a": 1.0
+  },
+  "InputPins": [
+    {
+      "Name": "CLOCK",
+      "ID": 100001037,
+      "Position": {
+        "x": -16.0,
+        "y": 3.0
+      },
+      "BitCount": 1,
+      "Colour": 2,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "INSTR",
+      "ID": 212100080,
+      "Position": {
+        "x": -16.0,
+        "y": 1.5
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 3
+    },
+    {
+      "Name": "RAM_RDATA",
+      "ID": 213100128,
+      "Position": {
+        "x": -16.0,
+        "y": 0.0
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    }
+  ],
+  "OutputPins": [
+    {
+      "Name": "PC",
+      "ID": 100001374,
+      "Position": {
+        "x": 16.0,
+        "y": 4.8
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "A",
+      "ID": 100001375,
+      "Position": {
+        "x": 16.0,
+        "y": 3.6
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "B",
+      "ID": 100001376,
+      "Position": {
+        "x": 16.0,
+        "y": 2.4
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "MAR",
+      "ID": 100001377,
+      "Position": {
+        "x": 16.0,
+        "y": 1.2
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "HALT",
+      "ID": 100001378,
+      "Position": {
+        "x": 16.0,
+        "y": 0.0
+      },
+      "BitCount": 1,
+      "Colour": 1,
+      "ValueDisplayMode": 0
+    },
+    {
+      "Name": "ROM_ADDR",
+      "ID": 212100081,
+      "Position": {
+        "x": 16.0,
+        "y": -1.2
+      },
+      "BitCount": 4,
+      "Colour": 7,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "RAM_ADDR",
+      "ID": 213100129,
+      "Position": {
+        "x": 16.0,
+        "y": -2.4
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "RAM_WDATA",
+      "ID": 213100130,
+      "Position": {
+        "x": 16.0,
+        "y": -3.6
+      },
+      "BitCount": 8,
+      "Colour": 4,
+      "ValueDisplayMode": 1
+    },
+    {
+      "Name": "RAM_WE",
+      "ID": 213100131,
+      "Position": {
+        "x": 16.0,
+        "y": -4.8
+      },
+      "BitCount": 1,
+      "Colour": 5,
+      "ValueDisplayMode": 0
+    }
+  ],
+  "SubChips": [
+    {
+      "Name": "E-REG8",
+      "ID": 190008001,
+      "Label": "IF/ID",
+      "Position": {
+        "x": -12.75,
+        "y": -7.3
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "pipeline.if_id",
+      "ImplementationID": "E-REG8",
+      "Group": "FRONT END"
+    },
+    {
+      "Name": "E-REG8",
+      "ID": 190008002,
+      "Label": "ID/EX",
+      "Position": {
+        "x": -8.5,
+        "y": -0.45
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "pipeline.id_ex",
+      "ImplementationID": "E-REG8",
+      "Group": "DECODE / CONTROL"
+    },
+    {
+      "Name": "E-REG8",
+      "ID": 190008003,
+      "Label": "EX/MEM",
+      "Position": {
+        "x": 4.25,
+        "y": 2.475
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "pipeline.ex_mem",
+      "ImplementationID": "E-REG8",
+      "Group": "EXECUTE / BYPASS"
+    },
+    {
+      "Name": "E-REG8",
+      "ID": 190008004,
+      "Label": "MEM/WB",
+      "Position": {
+        "x": 8.5,
+        "y": 1.325
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "pipeline.mem_wb",
+      "ImplementationID": "E-REG8",
+      "Group": "MEMORY"
+    },
+    {
+      "Name": "E-OPDECODE",
+      "ID": 190008005,
+      "Label": "DECODE",
+      "Position": {
+        "x": -8.5,
+        "y": 10.35
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "decode.opcode",
+      "ImplementationID": "E-OPDECODE",
+      "Group": "DECODE / CONTROL"
+    },
+    {
+      "Name": "E-XOR",
+      "ID": 190008006,
+      "Label": "RAW CMP",
+      "Position": {
+        "x": 0.0,
+        "y": 3.125
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "hazard.compare",
+      "ImplementationID": "E-XOR",
+      "Group": "ISSUE / READ"
+    },
+    {
+      "Name": "E-NOT",
+      "ID": 190008007,
+      "Label": "RAW EQ",
+      "Position": {
+        "x": 0.0,
+        "y": -1.875
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "hazard.equal",
+      "ImplementationID": "E-NOT",
+      "Group": "ISSUE / READ"
+    },
+    {
+      "Name": "E-AND",
+      "ID": 190008008,
+      "Label": "STALL",
+      "Position": {
+        "x": 0.0,
+        "y": -3.825
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "hazard.stall",
+      "ImplementationID": "E-AND",
+      "Group": "ISSUE / READ"
+    },
+    {
+      "Name": "E-MUX8",
+      "ID": 190008009,
+      "Label": "HOLD",
+      "Position": {
+        "x": 0.0,
+        "y": -5.925
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "hazard.bubble",
+      "ImplementationID": "E-MUX8",
+      "Group": "ISSUE / READ"
+    },
+    {
+      "Name": "E-XOR",
+      "ID": 190008010,
+      "Label": "CMP A",
+      "Position": {
+        "x": 4.25,
+        "y": -1.725
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "forward.compare.a",
+      "ImplementationID": "E-XOR",
+      "Group": "EXECUTE / BYPASS"
+    },
+    {
+      "Name": "E-XOR",
+      "ID": 190008011,
+      "Label": "CMP B",
+      "Position": {
+        "x": 4.25,
+        "y": -3.775
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "forward.compare.b",
+      "ImplementationID": "E-XOR",
+      "Group": "EXECUTE / BYPASS"
+    },
+    {
+      "Name": "E-MUX8",
+      "ID": 190008012,
+      "Label": "BYP A",
+      "Position": {
+        "x": 4.25,
+        "y": -5.975
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "forward.bypass",
+      "ImplementationID": "E-MUX8",
+      "Group": "EXECUTE / BYPASS"
+    },
+    {
+      "Name": "E-MUX8",
+      "ID": 190008013,
+      "Label": "BYP B",
+      "Position": {
+        "x": 4.25,
+        "y": -8.325
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "forward.mux.b",
+      "ImplementationID": "E-MUX8",
+      "Group": "EXECUTE / BYPASS"
+    },
+    {
+      "Name": "E-ADD8",
+      "ID": 190008014,
+      "Label": "ALU 0",
+      "Position": {
+        "x": 4.25,
+        "y": 8.075
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "execute.alu0",
+      "ImplementationID": "E-ADD8",
+      "Group": "EXECUTE / BYPASS"
+    },
+    {
+      "Name": "E-REG8",
+      "ID": 190008015,
+      "Label": "PC",
+      "Position": {
+        "x": -12.75,
+        "y": 7.3
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "frontend.pc",
+      "ImplementationID": "E-REG8",
+      "Group": "FRONT END"
+    },
+    {
+      "Name": "E-REG8",
+      "ID": 190008016,
+      "Label": "ACC",
+      "Position": {
+        "x": 12.75,
+        "y": 2.25
+      },
+      "OutputPinColourInfo": null,
+      "InternalData": null,
+      "SemanticID": "state.a",
+      "ImplementationID": "E-REG8",
+      "Group": "COMMIT / STATE"
+    }
+  ],
+  "Wires": [
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 190008001
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -16.0,
+          "y": 3.0
+        },
+        {
+          "x": -14.0,
+          "y": 3.0
+        },
+        {
+          "x": -14.0,
+          "y": -7.99
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 190008002
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -16.0,
+          "y": 3.0
+        },
+        {
+          "x": -9.75,
+          "y": 3.0
+        },
+        {
+          "x": -9.75,
+          "y": -1.14
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 190008003
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -16.0,
+          "y": 3.0
+        },
+        {
+          "x": -16.0,
+          "y": 1.785
+        },
+        {
+          "x": 3.0,
+          "y": 1.785
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 190008004
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -16.0,
+          "y": 3.0
+        },
+        {
+          "x": -16.0,
+          "y": 0.73
+        },
+        {
+          "x": 7.25,
+          "y": 0.73
+        },
+        {
+          "x": 7.25,
+          "y": 0.635
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 190008015
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -16.0,
+          "y": 3.0
+        },
+        {
+          "x": -14.0,
+          "y": 3.0
+        },
+        {
+          "x": -14.0,
+          "y": 6.61
+        }
+      ]
+    },
+    {
+      "SourcePinAddress": {
+        "PinID": 0,
+        "PinOwnerID": 100001037
+      },
+      "TargetPinAddress": {
+        "PinID": 100000106,
+        "PinOwnerID": 190008016
+      },
+      "ConnectionType": 0,
+      "ConnectedWireIndex": -1,
+      "ConnectedWireSegmentIndex": -1,
+      "Points": [
+        {
+          "x": -16.0,
+          "y": 3.0
+        },
+        {
+          "x": -16.0,
+          "y": 4.005
+        },
+        {
+          "x": 11.5,
+          "y": 4.005
+        },
+        {
+          "x": 11.5,
+          "y": 1.56
+        }
+      ]
+    }
+  ],
+  "Displays": [],
+  "ChipType": 0,
+  "ShortName": "CPU08",
+  "Description": "Live block-level architecture view driven by the shared execution model. Open named blocks to inspect their construction where available.",
+  "MathModel": "same ISA state (PC,A,B,MAR,RAM,display); different internal scheduling/control organization",
+  "FunctionalGroupOrder": [
+    "FRONT END",
+    "DECODE / CONTROL",
+    "RENAME / DISPATCH",
+    "ISSUE / READ",
+    "EXECUTE / BYPASS",
+    "MEMORY",
+    "COMMIT / STATE"
+  ],
+  "LayoutModel": "stable-functional-slots-v8"
+}
