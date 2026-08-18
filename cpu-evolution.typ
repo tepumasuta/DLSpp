@@ -2221,3 +2221,65 @@ $ forall i,j in K_("correct"), quad "Ret"_i(P)="Ret"_j(P), $
 up to differences in microarchitectural timing. Architecture 6 is not a member of $K_("correct")$: dependent programs expose its missing interlocks.
 
 Cycle counts, queue occupancy, prediction statistics, and internal execution order may differ; architectural results must not.
+
+= What fetch-decode-execute means after the evolution
+
+The phrase can now be interpreted at several levels without contradiction.
+
+For the first CPU,
+
+$F arrow.r D arrow.r E$
+
+is literally the global control-state sequence.
+
+For a multicycle machine, each term names a set/path of smaller control states.
+
+For a microcoded machine, those paths are microprograms.
+
+For a pipeline, fetch/decode/execute name simultaneously active physical regions.
+
+For a speculative out-of-order processor, fetch/decode still consume the ISA stream, but execution consumes a dynamically scheduled graph of renamed micro-operations, and retirement reconstructs the ISA-visible sequential history.
+
+Hence fetch-decode-execute is not a lie. It is an architectural decomposition whose literal hardware interpretation changes as the implementation evolves.
+
+= Cumulative architectural mechanisms
+
+== Persistent CPU and external-memory boundary
+
+Let $B_k$ be the complete board for stage $k$. Every stage contains exactly the same three top-level semantic roles,
+
+$sigma_k[V_(B_k)] = {"cpu.core", "memory.program_rom", "memory.data_ram"}$
+
+for $1 <= k <= 15$.
+
+Only `cpu.core` evolves. Both external memories remain the same architectural environment with the same interfaces across all fifteen stages.
+
+The program-memory interface is always `ROM_ADDR/INSTR`. The data-memory interface is always `RAM_ADDR/RAM_WDATA/RAM_WE/RAM_RDATA` plus the board clock. Later CPUs expose those same pins and connect to the same board memories; the memory boundary therefore stays fixed while the CPU microarchitecture changes.
+
+== Cumulative hazard handling and prediction
+
+Let $H_k$ be the represented hazard-handling mechanisms. The corrected ladder satisfies
+
+$H_7 subset.eq H_8 subset.eq H_9.$
+
+Stage 7 introduces dependency detection and interlocking; stage 8 retains them and adds forwarding; stage 9 retains both and adds prediction plus recovery. Prediction attacks the control hazard and therefore does not erase forwarding, which attacks data hazards.
+
+Likewise, if $P_k$ is the represented speculative front-end mechanism set, then
+
+${"branch.predictor", "branch.target", "frontend.next_pc", "branch.recovery"} subset.eq P_k$
+
+for every $9 <= k <= 15$.
+
+Widening, micro-operation decomposition, renaming, out-of-order issue, additional execution units, and the reorder buffer are cumulative changes behind that speculative front end.
+
+== Intentional replacement at out-of-order issue
+
+The transition from stage 12 to stage 13 is not pure set growth. Let $q_"in-order"$ denote the in-order issue role and let $Q_"ooo"$ denote the set consisting of issue queue, wakeup, and select roles. Then
+
+$q_"in-order" in "Removed"_(12 arrow.r 13)$
+
+and
+
+$Q_"ooo" subset.eq "Added"_(12 arrow.r 13).$
+
+Renaming remains present. What changes is the policy and machinery that choose which ready operation may execute.
