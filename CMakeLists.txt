@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(DLS_BUILD_APP "Build the GLFW/OpenGL editor" ON)
+option(DLS_BUILD_TESTS "Build core tests" ON)
 option(DLS_FETCH_GLFW "Fetch GLFW if it is not installed" OFF)
 
 add_library(dls_core
@@ -67,4 +68,12 @@ if(DLS_BUILD_APP)
     if(UNIX AND NOT APPLE)
         target_link_libraries(dls PRIVATE dl)
     endif()
+endif()
+
+if(DLS_BUILD_TESTS)
+    enable_testing()
+    add_executable(dls_tests tests/tests.cpp)
+    target_link_libraries(dls_tests PRIVATE dls_core)
+    target_compile_definitions(dls_tests PRIVATE DLS_TEST_PROJECT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples/cpu-evolution")
+    add_test(NAME dls_tests COMMAND dls_tests)
 endif()
