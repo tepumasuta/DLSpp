@@ -474,6 +474,334 @@ void hierarchy_depth_test() {
     std::filesystem::remove_all(root);
 }
 
+void execution_test() {
+    auto run_to_halt=[](dls::ArchitectureKind kind, const dls::ProgramImage& program, int max_cycles=100000) {
+        dls::CpuExecution cpu(kind,program);
+        int guard=0;
+        while(!cpu.halted() && guard++<max_cycles) cpu.cycle();
+        return cpu;
+    };
+    auto expected_complete_cpu=[](int raw) { return raw!=static_cast<int>(dls::ArchitectureKind::Pipeline5); };
+
+    const auto program = dls::assemble_program(R"(
+        LDI 4
+        ADDI 10
+        LDI_B 7
+        SUB
+        MAR_I 6
+        A>RAM
+        RAM>A
+        HALT
+    )");
+    check(program.code[0] == dls::encode_instruction(dls::OpCode::ARegSetConstant, 4), "assembler encodes original 16-bit ISA");
+    check(program.code[1] == dls::encode_instruction(dls::OpCode::AddConst, 10), "assembler packs operand in low byte");
+    {
+        dls::CpuExecution cap_fetch(dls::ArchitectureKind::LiteralFde,program);
+        check(cap_fetch.program_memory_word(0)==program.code[0] && cap_fetch.program_memory_word(1)==program.code[1],
+              "ProgramImage programs the 256x16 capacitor instruction store at reset");
+        cap_fetch.cycle();
+        check(cap_fetch.program_memory_reads()==1,"instruction fetch reads capacitor program memory rather than a decorative board ROM");
+    }
+    {
+        auto data_image=dls::assemble_program(R"(
+            MAR_I 5
+            RAM>A
+            ADDI 1
+            A>RAM
+            HALT
+        )");
+        data_image.data[5]=41;
+        dls::CpuExecution cap_data(dls::ArchitectureKind::LiteralFde,data_image);
+        check(cap_data.data_memory_byte(5)==41 && cap_data.state().data[5]==41,
+              "ProgramImage initializes external data RAM capacitor charges and architectural mirror");
+        int guard=0; while(!cap_data.halted() && guard++<1000) cap_data.cycle();
+        check(cap_data.data_memory_byte(5)==42 && cap_data.state().data[5]==42,
+              "stores charge external data-memory capacitors and keep ISA-visible RAM mirror synchronized");
+    }
+    check(dls::disassemble_instruction(dls::encode_instruction(dls::OpCode::RamToA)) == "RAM>A", "disassembler decodes original transfer op");
+    auto assembly_rejected=[](std::string_view source) {
+        try { (void)dls::assemble_program(source); return false; }
+        catch (const std::exception&) { return true; }
+    };
+    check(assembly_rejected("LDI_A\nHALT\n"), "assembler rejects missing required operand");
+    check(assembly_rejected("HALT 42\n"), "assembler rejects operand on operandless instruction");
+    check(assembly_rejected("x:\nNOPISH:\nx:\nHALT\n"), "assembler rejects duplicate labels before opcode resolution");
+
+
+    // The data memory is deliberately fixed across the whole F/D/E ladder: one
+    // primitive single-port capacitor array, six service cycles per access.
+    // Repeating the same address is not a cache/row-buffer hit and costs the
+    // same again.
+    auto cap_program=dls::assemble_program(R"(
+        MAR_I 5
+        RAM>A
+        RAM>B
+        HALT
+    )");
+    cap_program.data[5]=42;
+    for(int raw=1;raw<=15;++raw) {
+        if(!expected_complete_cpu(raw)) continue;
+        const auto cpu=run_to_halt(static_cast<dls::ArchitectureKind>(raw),cap_program,200000);
+        check(cpu.halted() && cpu.state().a==42 && cpu.state().b==42,
+              "fixed capacitor RAM preserves repeated-read semantics on every complete architecture");
+        check(cpu.memory_wait_cycles()==12,
+              "two real RAM reads always consume two fixed six-cycle capacitor-memory services");
+    }
+
+    // Stage 6 is intentionally the unsafe half-step: simply slicing a correct
+    // three-stage machine into IF/ID/EX/MEM/WB does not preserve semantics until
+    // stage 7 adds interlocks. Every other numbered CPU is a complete machine.
+    for (int raw = 1; raw <= 15; ++raw) {
+        if(!expected_complete_cpu(raw)) continue;
+        const auto cpu=run_to_halt(static_cast<dls::ArchitectureKind>(raw),program);
+        check(cpu.halted(), "complete architecture halts shared original-ISA program");
+        check(cpu.state().a == 7, "complete architecture preserves A register result");
+        check(cpu.state().data[6] == 7, "complete architecture preserves RAM result");
+    }
+
+    // Control implementation alternatives are behaviorally distinct, not labels.
+    dls::CpuExecution hardwired(dls::ArchitectureKind::HardwiredControl,program);
+    hardwired.cycle();
+    check(hardwired.debug().phase.find("PLA")!=std::string::npos, "hardwired stage exposes decoded control word");
+    dls::CpuExecution microcoded(dls::ArchitectureKind::Microcoded,program);
+    microcoded.cycle();
+    check(microcoded.debug().phase.find("uPC")!=std::string::npos, "microcoded stage advances a microprogram counter");
+
+    const auto hazard_program=dls::assemble_program(R"(
+        LDI_A 1
+        ADDI 1
+        ADDI 1
+        ADDI 1
+        HALT
+    )");
+    const auto p5=run_to_halt(dls::ArchitectureKind::Pipeline3,hazard_program);
+    const auto p6=run_to_halt(dls::ArchitectureKind::Pipeline5,hazard_program);
+    const auto p7=run_to_halt(dls::ArchitectureKind::HazardDetection,hazard_program);
+    const auto p8=run_to_halt(dls::ArchitectureKind::Forwarding,hazard_program);
+    check(p5.state().a==4, "three-stage pipeline preserves dependency chain");
+    check(p6.state().a!=4, "naive five-stage split visibly demonstrates an unresolved RAW hazard");
+    check(p7.state().a==4 && p7.stalls()>0, "interlocks restore RAW correctness by stalling");
+    check(p8.state().a==4 && p8.forwarded_operands()>0, "forwarding restores values without waiting for WB");
+    check(p8.cycles()<p7.cycles(), "forwarding removes avoidable interlock cycles");
+
+    const auto branch_program=dls::assemble_program(R"(
+        LDI_A 0
+    loop:
+        ADDI 1
+        CMPI 12
+        JNZ loop
+        HALT
+    )");
+    const auto b8=run_to_halt(dls::ArchitectureKind::Forwarding,branch_program);
+    const auto b9=run_to_halt(dls::ArchitectureKind::BranchPrediction,branch_program);
+    check(b8.state().a==12 && b9.state().a==12, "prediction does not change branch semantics");
+    check(b9.branch_predictions()>0 && b9.branch_mispredictions()>0, "two-bit predictor sees warm-up and loop-exit misses");
+    check(b9.cycles()<b8.cycles(), "learned branch prediction reduces control-hazard cycles");
+
+    const auto wide_program=dls::assemble_program(R"(
+        LDI_A 1
+        LDI_B 101
+        LDI_A 2
+        LDI_B 102
+        LDI_A 3
+        LDI_B 103
+        LDI_A 4
+        LDI_B 104
+        LDI_A 5
+        LDI_B 105
+        LDI_A 6
+        LDI_B 106
+        LDI_A 7
+        LDI_B 107
+        LDI_A 8
+        LDI_B 108
+        HALT
+    )");
+    const auto w9=run_to_halt(dls::ArchitectureKind::BranchPrediction,wide_program);
+    const auto w10=run_to_halt(dls::ArchitectureKind::Superscalar2,wide_program);
+    check(w10.state().a==8 && w10.state().b==108, "two-wide stage preserves independent-lane results");
+    check(w10.cycles()<w9.cycles(), "two-wide in-order issue exploits independent instruction pairs");
+
+    const auto memory_uops=dls::assemble_program(R"(
+        LDI_A 42
+        MAR_I 6
+        A>RAM
+        RAM>A
+        HALT
+    )");
+    const auto u11=run_to_halt(dls::ArchitectureKind::MicroOps,memory_uops);
+    check(u11.state().a==42 && u11.state().data[6]==42, "micro-op expansion preserves macro-instruction semantics");
+    check(u11.issued_uops()>u11.retired(), "memory macro-instructions genuinely expand into multiple uops");
+
+    const auto r12=run_to_halt(dls::ArchitectureKind::RegisterRenaming,memory_uops);
+    check(r12.renamed_destinations()>0, "rename stage allocates fresh physical destinations");
+    check(r12.out_of_order_issues()==0, "rename stage remains in-order before wakeup/select is introduced");
+
+    const auto ooo_program=dls::assemble_program(R"(
+        MAR_I 6
+        RAM>A
+        ADDI 1
+        LDI_B 9
+        MAR_I 7
+        B>RAM
+        LDI_B 10
+        ADDI 2
+        HALT
+    )");
+    const auto o12=run_to_halt(dls::ArchitectureKind::RegisterRenaming,ooo_program);
+    const auto o13=run_to_halt(dls::ArchitectureKind::OutOfOrder,ooo_program);
+    const auto o14=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,ooo_program);
+    check(o12.out_of_order_issues()==0 && o13.out_of_order_issues()>0, "wakeup/select allows ready younger uops to issue out of order");
+    check(o13.cycles()<o12.cycles(), "out-of-order issue hides a dependency stall in the audit workload");
+    check(o14.cycles()<o13.cycles(), "heterogeneous/multiple execution resources increase overlap on mixed work");
+
+    // Stage 14 also introduces the minimal LSQ mathematics: unlike stage 13's
+    // conservative memory order, loads may bypass older known non-aliasing stores.
+    const auto lsq_program=dls::assemble_program(R"(
+        MAR_I 7
+        RAM>A
+        LDI_B 42
+        MAR_I 6
+        B>RAM
+        RAM>B
+        HALT
+    )");
+    const auto l13=run_to_halt(dls::ArchitectureKind::OutOfOrder,lsq_program);
+    const auto l14=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,lsq_program);
+    check(l13.state().b==42 && l14.state().b==42 && l14.state().data[6]==42, "LSQ/disambiguation preserves memory semantics");
+    check(l14.cycles()<l13.cycles(), "LSU/LSQ lets a safe memory operation bypass conservative stage-13 ordering");
+    check(l14.load_store_forwards()>0, "LSQ forwards from the youngest older same-address store before architectural memory commit");
+
+    // Regression for a v8 stage-13 ordering bug. The older store could become
+    // internally done while waiting behind earlier work; a younger load of the
+    // same address then read architectural memory before that store committed.
+    auto stage13_store_load=dls::assemble_program(R"(
+        SUBI 187
+        A>B
+        SHL
+        ANDI 64
+        ST_I 49
+        PIXEL
+        OR
+        PIXEL
+        SUB
+        SUBI 12
+        ADDI 243
+        A>MAR
+        LDI_A 63
+        PIXEL
+        PIXEL
+        B>RAM
+        SHL
+        RAM>A
+        HALT
+    )");
+    for (std::size_t i=0;i<stage13_store_load.data.size();++i)
+        stage13_store_load.data[i]=static_cast<std::uint8_t>((i*73U+19U)&0xFFU);
+    // Address 231 is selected by the instruction stream; the correct final load
+    // must observe the older store of B=69, not the pre-store memory value.
+    const auto sl_ref=run_to_halt(dls::ArchitectureKind::LiteralFde,stage13_store_load);
+    const auto sl_13=run_to_halt(dls::ArchitectureKind::OutOfOrder,stage13_store_load);
+    check(sl_ref.state().a==sl_13.state().a && sl_ref.state().data==sl_13.state().data,
+          "stage-13 conservative memory order waits for older stores to commit before loads");
+
+    // ArchitecturalState is the retired ISA-visible state for every correct
+    // architecture. Physical registers may complete speculatively in 12--15,
+    // but that speculation is visible only through microarchitectural probes.
+    const auto precise_program=dls::assemble_program(R"(
+        LDI_A 42
+        LDI_B 7
+        HALT
+    )");
+    for (const auto kind : {dls::ArchitectureKind::RegisterRenaming,
+                            dls::ArchitectureKind::OutOfOrder,
+                            dls::ArchitectureKind::MultipleExecutionUnits,
+                            dls::ArchitectureKind::ReorderBuffer}) {
+        dls::CpuExecution cpu(kind,precise_program);
+        for(int i=0;i<3;++i) cpu.cycle();
+        check(cpu.retired()==0 && cpu.state().a==0 && cpu.state().b==0,
+              "renamed backends do not leak completed speculative values into architectural state");
+        while(!cpu.halted()) cpu.cycle();
+        check(cpu.state().a==42 && cpu.state().b==7,
+              "renamed backends expose values only through ordered ISA retirement");
+    }
+
+    // Regression for a v8 bug: younger work fetched after an older HALT could
+    // complete into physical registers in stages 12--14 and remain visible after
+    // the HALT squashed the ROB tail.
+    auto halt_squash=dls::assemble_program(R"(
+        MAR_I 6
+        RAM>A
+        HALT
+        LDI_A 99
+        LDI_B 88
+    )");
+    halt_squash.data[6]=42;
+    for (const auto kind : {dls::ArchitectureKind::RegisterRenaming,
+                            dls::ArchitectureKind::OutOfOrder,
+                            dls::ArchitectureKind::MultipleExecutionUnits,
+                            dls::ArchitectureKind::ReorderBuffer}) {
+        const auto cpu=run_to_halt(kind,halt_squash);
+        check(cpu.state().a==42 && cpu.state().b==0,
+              "HALT squashes younger speculative register writes in renamed backends");
+    }
+
+    // Presentation labels are intentionally short; live model lookup must use
+    // stable semantic roles instead of those labels.
+    dls::CpuExecution probe_cpu(dls::ArchitectureKind::ReorderBuffer,precise_program);
+    probe_cpu.cycle();
+    check(!probe_cpu.probe_text("rename.map").empty(), "semantic rename-map role has a live probe");
+    check(!probe_cpu.probe_text("issue.queue").empty(), "semantic issue-queue role has a live probe");
+    check(!probe_cpu.probe_text("retire.rob").empty(), "semantic ROB role has a live probe");
+
+    const auto original = dls::original_test_program();
+    for (int raw = 1; raw <= 15; ++raw) {
+        if(!expected_complete_cpu(raw)) continue;
+        const auto cpu=run_to_halt(static_cast<dls::ArchitectureKind>(raw),original,100000);
+        check(cpu.halted(), "original ALU/RAM/display test halts on every complete architecture");
+        check(cpu.state().a == 70, "original test finishes with A = 70");
+        for (int i = 0; i < 16; ++i) check(cpu.state().display[static_cast<std::size_t>(i) * 16 + i] == 1, "original test draws display diagonal");
+    }
+
+    const auto ca = dls::default_demo_program();
+    check(ca.size > 150 && ca.size < 256, "cellular automaton demo occupies the original 256-word instruction memory");
+    std::array<std::uint8_t, 256> expected_display{};
+    std::array<std::uint8_t, 16> generation{};
+    constexpr std::string_view seed = "1110011000111110";
+    constexpr std::array<std::uint8_t, 8> rule{0,0,0,1,1,1,1,0};
+    for (std::size_t i=0;i<generation.size();++i) generation[i]=seed[i]=='1';
+    for (int y=0;y<16;++y) {
+        std::array<std::uint8_t,16> next{};
+        for (int x=0;x<16;++x) {
+            const int left=generation[static_cast<std::size_t>((x+15)&15)];
+            const int centre=generation[static_cast<std::size_t>(x)];
+            const int right=generation[static_cast<std::size_t>((x+1)&15)];
+            const int index=(left<<2)|(centre<<1)|right;
+            next[static_cast<std::size_t>(x)]=rule[static_cast<std::size_t>(index)];
+            expected_display[static_cast<std::size_t>(y)*16U+static_cast<std::size_t>(x)]=next[static_cast<std::size_t>(x)];
+        }
+        generation=next;
+    }
+    std::optional<dls::ArchitecturalState> reference;
+    for (int raw = 1; raw <= 15; ++raw) {
+        if(!expected_complete_cpu(raw)) continue;
+        const auto cpu=run_to_halt(static_cast<dls::ArchitectureKind>(raw),ca,400000);
+        check(cpu.halted(), "cellular automaton demo halts on every complete architecture");
+        if (!reference) reference = cpu.state();
+        else {
+            check(cpu.state().a == reference->a && cpu.state().b == reference->b, "complete architectures agree on final registers");
+            check(cpu.state().data == reference->data, "complete architectures agree on final RAM");
+            check(cpu.state().display == reference->display, "complete architectures agree on final 16x16 display");
+        }
+        check(cpu.state().display == expected_display, "cellular automaton display matches the independent rule-table model");
+        if (raw >= static_cast<int>(dls::ArchitectureKind::BranchPrediction)) {
+            check(cpu.branch_predictions() > 0, "prediction-capable architectures observe dynamic branches");
+            check(cpu.branch_mispredictions() > 0, "tour loop includes a visible predictor warm-up/exit miss");
+            check(cpu.branch_mispredictions() < cpu.branch_predictions(), "two-bit predictor learns the mostly-taken tour loop");
+        }
+    }
+}
+
 
 } // namespace
 
@@ -481,9 +809,13 @@ int main() {
     json_test();
     logic_algebra_test();
     netlist_test();
-    validation_contract_test();
     simulator_test();
+    validation_contract_test();
     hierarchy_depth_test();
-    if (failures) { std::cerr << failures << " failure(s)\n"; return 1; }
+    execution_test();
+    if (failures) {
+        std::cerr << failures << " failure(s)\n";
+        return 1;
+    }
     std::cout << "all tests passed\n";
 }
