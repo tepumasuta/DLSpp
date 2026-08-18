@@ -94,7 +94,7 @@
 ]
 
 #align(center)[
-  #text(size: 20pt, weight: "bold")[From NAND to Predicted Pipelines]
+  #text(size: 20pt, weight: "bold")[From NAND to Speculative Out-of-Order Execution]
   #v(5pt)
   #text(size: 12pt)[A mathematical construction of the CPU sequence and its microarchitectures]
 ]
@@ -405,7 +405,7 @@ The register is the Cartesian product of $n$ one-bit storage elements sharing cl
 
 == Fixed capacitor RAM
 
-Data memory is fixed across the nine CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
+Data memory is fixed across the fifteen CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
 
 The primitive storage element is an idealized charged capacitor. For one bit, let $q in cal(B)$ denote the stored charge and let $W$ be the write-select signal. Its idealized state law is
 
@@ -437,7 +437,7 @@ PRECHARGE -> WORDLINE / CHARGE SHARE -> SENSE -> RESTORE -> TRANSFER -> CLOSE
 
 There is one data-memory port. Repeating the same address is not a cache hit and is not a row-buffer hit; it costs the same six service cycles again. Keeping memory fixed separates changes in CPU organization from changes in the memory technology itself.
 
-Every `BOARD-01` through `BOARD-09` keeps data RAM outside the CPU and has the same three persistent top-level objects:
+Every `BOARD-01` through `BOARD-15` keeps data RAM outside the CPU and has the same three persistent top-level objects:
 
 ```text
 CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
@@ -452,8 +452,6 @@ CPU.RAM_WE     ->  CAP-RAM.WE
 CPU.RAM_RDATA  <-  CAP-RAM.DOUT
 BOARD.CLOCK    ->  CAP-RAM.CLK
 ```
-
-These buses are the saved board-level memory interface. Across `BOARD-01` through `BOARD-09`, the external memories stay in the same architectural role while the CPU organization changes.
 
 The assembler exposes data memory directly. A data object can be initialized with `.data`, and the ISA includes the address, load, and store operations used throughout the bundled programs:
 
@@ -494,9 +492,9 @@ ST_I 69       ; M[MAR] <- 69
 
 == Fixed capacitor program memory
 
-Instruction storage is kept fixed across the current nine-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
+Instruction storage is kept fixed across the current fifteen-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
 
-At the board level every `BOARD-01` through `BOARD-09` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
+At the board level every `BOARD-01` through `BOARD-15` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
 
 ```text
 CPU.ROM_ADDR  ->  CAP-ROM.ADDR
@@ -508,7 +506,7 @@ The small explorable board ROM preserves the old 16-address by 8-bit demonstrati
 
 This component is called a ROM because the CPU interface is read-only while the program executes. Physically, capacitor charge is volatile storage rather than a nonvolatile mask-ROM cell. Leakage and refresh are omitted here; memory technology is kept fixed while Fetch/Decode/Execute changes.
 
-The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all nine boards built so far.
+The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all fifteen boards built so far.
 
 = ALU
 
@@ -549,11 +547,11 @@ Each ISA instruction denotes a partial/total transition
 
 $T_I : S arrow.r S.$
 
-The correctness requirement applies to implementations 1--5 and 7--9. Architecture 6 is intentionally the raw five-stage pipeline without RAW-hazard handling, while the other current implementations are intended to realize the same ISA-visible transition relation over $S$.
+The correctness requirement applies to implementations 1--5 and 7--15: they should induce the same ISA-visible sequence of retired state transitions even when their internal ordering differs. Architecture 6 is excluded because its five-stage pipeline has no RAW-hazard handling.
 
 = Instruction set architecture
 
-The compact architectural state above is extended below to a complete ISA-visible state for the nine CPU architectures built so far.
+The compact architectural state above is extended below to a complete ISA-visible state for the fifteen CPU architectures built so far.
 
 == Complete architectural state
 
@@ -768,11 +766,11 @@ $ X'(x,y)=cases(1 "if" D_r != 0, 0 "otherwise"). $
 
 `HALT` sets $H'=1$ and holds the program counter at the address of the halt instruction.
 
-This explicit transition relation is the architectural contract for the nine CPU architectures built so far.
+This explicit transition relation is the architectural contract for the fifteen CPU architectures built so far.
 
 = Architecture evolution
 
-The current ladder contains architectures 1 through 9. Each section records the hardware organization that exists at this point in the project.
+The current ladder contains architectures 1 through 15. Each section records the hardware organization that exists at this point in the project.
 
 The ladder is cumulative except where a section explicitly describes a replacement. The ISA-visible program interface and the two external memories remain fixed. Every current board has the same external shape
 
@@ -983,3 +981,108 @@ Let $p_n$ be predicted next PC and $a_n$ actual next PC. A misprediction is
 $m = cases(1 "if" p_n != a_n, 0 "otherwise").$
 
 If $m=1$, younger speculative pipeline state is invalidated and fetch restarts at $a_n$.
+
+== Architecture 10: two-wide in-order superscalar issue
+
+=== Architectural problem and new structure
+
+Fetch/decode two instructions per cycle. Same-group dependency logic must test, for example,
+
+$d_0 = s_(1,1) or d_0 = s_(1,2).$
+
+If independent and execution resources exist, both instructions may issue together. Width therefore introduces both duplicated datapath resources and a growing comparison/selection network.
+
+== Architecture 11: micro-op decomposition
+
+=== Architectural problem and new structure
+
+An ISA instruction may decode to a sequence
+
+$I arrow.r (mu_1, ..., mu_k).$
+
+Execution units consume $mu$ops rather than ISA instructions as indivisible objects. This is the point where the statement "the CPU executes assembly instructions" becomes an architectural abstraction rather than a literal description of the back end.
+
+== Architecture 12: register renaming
+
+=== Architectural problem and new structure
+
+Architectural register names are mapped to physical versions:
+
+$R : "AReg" arrow.r "PReg".$
+
+When an instruction writes architectural register $r$, allocate fresh physical register $p$ and set
+
+$R(r) arrow.l p.$
+
+Two consecutive writes
+
+$r arrow.l x; r arrow.l y$
+
+can therefore become
+
+$p_7 arrow.l x; p_9 arrow.l y.$
+
+False output/anti dependencies are removed because the physical destinations differ. True RAW dependencies remain through physical tags.
+
+== Architecture 13: out-of-order issue
+
+=== Architectural problem and new structure
+
+An issue-queue entry stores source tags and ready bits. If a completed result broadcasts tag $p$, waiting entry $i$ updates
+
+$"ready"_(i,j)^+ = "ready"_(i,j) or ("tag"_(i,j)=p).$
+
+A micro-op is issuable when
+
+$"ready"_(i,1) and "ready"_(i,2) and "FUAvailable"_i.$
+
+Execution order is therefore governed by a dynamically evolving dependency graph rather than program order.
+
+== Architecture 14: multiple execution units and LSQ
+
+=== Architectural problem and new structure
+
+Let $U={"ALU"_0,"ALU"_1,"LSU","MUL",...}$ be execution resources. Scheduling becomes a matching problem between ready operations and compatible available units. Several older/younger instructions can execute concurrently when their dependencies and resource requirements permit it.
+
+== Architecture 15: ROB and precise retirement
+
+=== Architectural problem and new structure
+
+Execution completion is not architectural commitment. Store instructions in program order in a reorder buffer
+
+$"ROB" = (e_0,e_1,...).$
+
+An entry may complete out of order, but retirement is constrained to the head:
+
+$"retire"(e_i) arrow.r.double "complete"(e_i) and forall j<i, "retired"(e_j).$
+
+This restores a sequential architectural history and enables precise exceptions: if an older instruction fails, younger speculative results need not become visible.
+
+The modernized view is therefore closer to
+
+$"predict/fetch" arrow.r "decode" arrow.r "rename" arrow.r "dispatch" arrow.r "issue" arrow.r "execute" arrow.r "complete" arrow.r "retire"$
+
+than to a literal global three-state cycle.
+
+
+#align(center)[
+#k-canvas(height: 54mm)[
+  #k-box(1mm, 13mm, 20mm, 16mm, [PRED])
+  #k-box(27mm, 13mm, 20mm, 16mm, [FETCH])
+  #k-box(53mm, 13mm, 20mm, 16mm, [DECODE])
+  #k-box(79mm, 13mm, 20mm, 16mm, [RENAME])
+  #k-box(105mm, 13mm, 20mm, 16mm, [ISSUE])
+  #k-box(131mm, 13mm, 20mm, 16mm, [EXE])
+  #k-arrow(22mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(48mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(74mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(100mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(126mm, 21mm, 3mm, paint: k-blue)
+  #k-dashed(50mm, 7mm, 105mm, 27mm)
+  #k-note(105mm, 4mm, [speculative], angle: 1deg)
+  #k-box(96mm, 39mm, 40mm, 10mm, [ROB / RETIRE], label-color: k-red)
+  #k-line(116mm, 29mm, 0mm, 10mm, paint: k-red)
+  #k-note(3mm, 42mm, [program order becomes visible again], angle: -1deg)
+  #k-arrow(70mm, 46mm, 22mm, paint: k-red, thickness: 0.55pt)
+]
+]
