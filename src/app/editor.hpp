@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <unordered_map>
 #include <utility>
@@ -42,6 +43,7 @@ public:
     [[nodiscard]] int test_comparison_max_depth_drawn() const;
     void test_redraw_without_overlays();
     [[nodiscard]] std::vector<Vec2> test_saved_wire_route(std::size_t index) const;
+    [[nodiscard]] std::array<int,2> test_visible_wire_overlap_counts(std::string_view chip_name) const;
     void test_set_help_visible(bool visible);
     [[nodiscard]] bool test_help_visible() const;
     void test_click_ui(float x, float y);

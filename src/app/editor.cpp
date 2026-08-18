@@ -3800,6 +3800,28 @@ std::vector<Vec2> Editor::test_saved_wire_route(std::size_t index) const {
     return wire_route_world(*chip_,chip_->wires[index],{0.0F,0.0F},1.0F);
 }
 
+std::array<int,2> Editor::test_visible_wire_overlap_counts(std::string_view chip_name) const {
+    const auto* tested=chip_name.empty()?chip_:project_.chips().find(chip_name);
+    if(!tested) return {0,0};
+    std::vector<std::vector<Vec2>> routes;
+    routes.reserve(tested->wires.size());
+    for(const auto& wire:tested->wires) {
+        auto route=wire_route_world(*tested,wire,{0.0F,0.0F},1.0F);
+        for(auto& point:route) point=world_to_screen(point);
+        routes.push_back(std::move(route));
+    }
+    const auto nets=wire_net_ids(*tested);
+    routes=tracked_wire_routes(std::move(routes),nets);
+    std::array<int,2> counts{};
+    for(std::size_t i=0;i<routes.size();++i) for(std::size_t j=i+1;j<routes.size();++j) {
+        for(std::size_t a=1;a<routes[i].size();++a) for(std::size_t b=1;b<routes[j].size();++b) {
+            if(!collinear_wire_overlap(routes[i][a-1],routes[i][a],routes[j][b-1],routes[j][b])) continue;
+            ++counts[nets[i]==nets[j]?1:0];
+        }
+    }
+    return counts;
+}
+
 void Editor::test_set_help_visible(bool visible) { show_help_=visible; }
 
 bool Editor::test_help_visible() const { return show_help_; }
