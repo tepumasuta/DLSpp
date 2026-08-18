@@ -15,8 +15,12 @@ add_library(dls_core
     src/core/netlist.cpp
     src/core/project.cpp
     src/core/simulator.cpp
+    src/core/execution.cpp
 )
 target_include_directories(dls_core PUBLIC include)
+
+add_executable(dls_cli src/cli.cpp)
+target_link_libraries(dls_cli PRIVATE dls_core)
 
 add_library(dls_render
     src/app/font.cpp

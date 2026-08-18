@@ -94,7 +94,7 @@
 ]
 
 #align(center)[
-  #text(size: 20pt, weight: "bold")[From NAND to Predicted Pipelines]
+  #text(size: 20pt, weight: "bold")[From NAND to Speculative Out-of-Order Execution]
   #v(5pt)
   #text(size: 12pt)[A mathematical construction of the CPU sequence and its microarchitectures]
 ]
@@ -405,7 +405,7 @@ The register is the Cartesian product of $n$ one-bit storage elements sharing cl
 
 == Fixed capacitor RAM
 
-Data memory is fixed across the nine CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
+Data memory is fixed across the fifteen CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
 
 The primitive storage element is an idealized charged capacitor. For one bit, let $q in cal(B)$ denote the stored charge and let $W$ be the write-select signal. Its idealized state law is
 
@@ -437,7 +437,7 @@ PRECHARGE -> WORDLINE / CHARGE SHARE -> SENSE -> RESTORE -> TRANSFER -> CLOSE
 
 There is one data-memory port. Repeating the same address is not a cache hit and is not a row-buffer hit; it costs the same six service cycles again. Keeping memory fixed separates changes in CPU organization from changes in the memory technology itself.
 
-Every `BOARD-01` through `BOARD-09` keeps data RAM outside the CPU and has the same three persistent top-level objects:
+Crucially, data RAM is not hidden inside the CPU model. Every `BOARD-01` through `BOARD-15` has the same three persistent top-level objects:
 
 ```text
 CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
@@ -452,8 +452,6 @@ CPU.RAM_WE     ->  CAP-RAM.WE
 CPU.RAM_RDATA  <-  CAP-RAM.DOUT
 BOARD.CLOCK    ->  CAP-RAM.CLK
 ```
-
-These buses are the saved board-level memory interface. Across `BOARD-01` through `BOARD-09`, the external memories stay in the same architectural role while the CPU organization changes.
 
 The assembler exposes data memory directly. A data object can be initialized with `.data`, and the ISA includes the address, load, and store operations used throughout the bundled programs:
 
@@ -471,7 +469,6 @@ RAM>B         ; B <- M[MAR]
 A>MAR         ; MAR <- A
 ST_I 69       ; M[MAR] <- 69
 ```
-
 
 #align(center)[
 #k-canvas(height: 68mm)[
@@ -494,9 +491,9 @@ ST_I 69       ; M[MAR] <- 69
 
 == Fixed capacitor program memory
 
-Instruction storage is kept fixed across the current nine-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
+Instruction storage is kept fixed across the current fifteen-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
 
-At the board level every `BOARD-01` through `BOARD-09` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
+At the board level every `BOARD-01` through `BOARD-15` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
 
 ```text
 CPU.ROM_ADDR  ->  CAP-ROM.ADDR
@@ -505,10 +502,9 @@ CPU.INSTR     <-  CAP-ROM.INSTR
 
 The small explorable board ROM preserves the old 16-address by 8-bit demonstration truth table exactly. Each distinct `E-CAPROMWORD8-*` word contains eight primitive `CAPACITOR` instances, one stored charge per output bit, and a selector tree chooses the addressed word. There is no CPU write path.
 
-
 This component is called a ROM because the CPU interface is read-only while the program executes. Physically, capacitor charge is volatile storage rather than a nonvolatile mask-ROM cell. Leakage and refresh are omitted here; memory technology is kept fixed while Fetch/Decode/Execute changes.
 
-The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all nine boards built so far.
+The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all fifteen boards built so far.
 
 = ALU
 
@@ -549,11 +545,11 @@ Each ISA instruction denotes a partial/total transition
 
 $T_I : S arrow.r S.$
 
-The correctness requirement applies to implementations 1--5 and 7--9. Architecture 6 is intentionally the raw five-stage pipeline without RAW-hazard handling, while the other current implementations are intended to realize the same ISA-visible transition relation over $S$.
+The correctness requirement applies to implementations 1--5 and 7--15: they should induce the same ISA-visible sequence of retired state transitions even when their internal ordering differs. Architecture 6 is excluded because its five-stage pipeline has no RAW-hazard handling.
 
 = Instruction set architecture
 
-The compact architectural state above is extended below to a complete ISA-visible state for the nine CPU architectures built so far.
+The compact architectural state above is extended below to the complete ISA-visible state used throughout the architecture ladder.
 
 == Complete architectural state
 
@@ -582,7 +578,7 @@ Program memory is a separate read-only architectural image during execution,
 
 $ P : "Byte" arrow.r "Word". $
 
-The fixed capacitor program store described above realizes this read-only image at board level; $P$ is the ISA-level mapping.
+The program image is backed by the fixed capacitor program store described above; $P$ is the ISA-level mapping, not a claim that fetch bypasses the stored charges.
 
 The instruction encoding is exactly
 
@@ -616,7 +612,7 @@ A>DISP / DISP_A   -> A>DISP
 B>DISP / DISP_B   -> B>DISP
 ```
 
-The assembler also accepts long underscore-separated names such as `JUMP_IF_ZERO`, `BITWISE_AND_CONST`, and `A_TO_RAM_ADDRESS`. These are source-language aliases only; they encode the same ISA operations specified below.
+The assembler also accepts long underscore-separated names such as `JUMP_IF_ZERO`, `BITWISE_AND_CONST`, and `A_TO_RAM_ADDRESS`. These are source-language aliases only; they all encode one of the same 29 opcode values specified below.
 
 == Flag function
 
@@ -624,7 +620,7 @@ For an integer-wide intermediate $w$ and its low byte
 
 $ r = w mod 256, $
 
-the specification uses
+the ISA defines
 
 $ Z(r) = cases(1 "if" r=0, 0 "otherwise"), $
 
@@ -634,7 +630,7 @@ For addition and left shift,
 
 $ C(w) = cases(1 "if" w >= 256, 0 "otherwise"). $
 
-Subtraction is defined over the unsigned byte operands before reduction to a byte. Consequently the carry bit acts as a borrow indication:
+Subtraction is unsigned byte subtraction before reduction modulo 256. Consequently the carry bit acts as a borrow indication:
 
 $ C_("sub")(x,y) = cases(1 "if" x<y, 0 "otherwise"). $
 
@@ -642,7 +638,7 @@ The compare instructions update $Z,N,C$ from the subtraction result but do not w
 
 == Complete instruction transition relation
 
-The following cases define the operations accepted by the ISA and assembler. In every case, state components not explicitly mentioned remain unchanged.
+The following cases define the operations of the ISA. In every case, state components not explicitly mentioned remain unchanged.
 
 === Arithmetic and comparison
 
@@ -768,11 +764,77 @@ $ X'(x,y)=cases(1 "if" D_r != 0, 0 "otherwise"). $
 
 `HALT` sets $H'=1$ and holds the program counter at the address of the halt instruction.
 
-This explicit transition relation is the architectural contract for the nine CPU architectures built so far.
+This explicit transition relation is the architectural contract. Pipeline stages, queues, physical registers, prediction, and out-of-order execution may alter *when* the effects are computed, but a correct implementation must expose the same ordered effects.
 
-= Architecture evolution
+= Dependency resources used by the pipeline and rename logic
 
-The current ladder contains architectures 1 through 9. Each section records the hardware organization that exists at this point in the project.
+Pipeline and rename logic reason about dependencies through two five-bit masks over the logical resource set
+
+$ cal(R)={A,B,"MAR",F,D_r}, $
+
+where $F$ denotes the packed flags $(Z,N,C)$.
+
+For an instruction $I$, write $"Read"(I) subset.eq cal(R)$ and $"Write"(I) subset.eq cal(R)$. A RAW dependency from older in-flight instruction $p$ to younger instruction $q$ exists exactly when
+
+$ "Write"(p) inter "Read"(q) != emptyset. $
+
+The dependency masks are:
+
+- `ADD`: read ${A,B}$; write ${A,F}$.
+- `ADDI`: read ${A}$; write ${A,F}$.
+- `SUB`: read ${A,B}$; write ${A,F}$.
+- `SUBI`: read ${A}$; write ${A,F}$.
+- `CMP`: read ${A,B}$; write ${F}$.
+- `CMPI`: read ${A}$; write ${F}$.
+- `SHL`: read ${A}$; write ${A,F}$.
+- `AND`: read ${A,B}$; write ${A,F}$.
+- `ANDI`: read ${A}$; write ${A,F}$.
+- `OR`: read ${A,B}$; write ${A,F}$.
+- `ORI`: read ${A}$; write ${A,F}$.
+- `JMP`: read $emptyset$; write $emptyset$ in this logical-register mask.
+- `JZ`, `JNZ`: read ${F}$; write $emptyset$.
+- `LDI A`: read $emptyset$; write ${A}$.
+- `RAM>A`: read ${"MAR"}$; write ${A}$.
+- `B>A`: read ${B}$; write ${A}$.
+- `LDI B`: read $emptyset$; write ${B}$.
+- `RAM>B`: read ${"MAR"}$; write ${B}$.
+- `A>B`: read ${A}$; write ${B}$.
+- `A>MAR`: read ${A}$; write ${"MAR"}$.
+- `LDI MAR`: read $emptyset$; write ${"MAR"}$.
+- `I>RAM`: read ${"MAR"}$; write $emptyset$ in this mask.
+- `A>RAM`: read ${A,"MAR"}$; write $emptyset$ in this mask.
+- `B>RAM`: read ${B,"MAR"}$; write $emptyset$ in this mask.
+- `A>DISP`: read ${A}$; write ${D_r}$.
+- `B>DISP`: read ${B}$; write ${D_r}$.
+- `PIXEL`: read ${A,B,D_r}$; write $emptyset$ in this mask.
+- `HALT`: read $emptyset$; write $emptyset$.
+
+Memory and display side effects are ordered separately from these five register-like resources. This is important: a zero register-mask overlap does not by itself authorize arbitrary reordering of loads, stores, or display writes.
+
+== In-flight instruction state
+
+For speculative execution, an in-flight instruction entry can be written as
+
+$ tau=(s,p,I,p_("pred"),R,W,O,E,U,P_s,P_d,P_("stale"),Q), $
+
+where
+
+- $s$ is a monotonically increasing serial number;
+- $p$ is the fetch address;
+- $I$ is the encoded instruction;
+- $p_("pred")$ is the predicted next PC;
+- $R,W$ are the read/write masks;
+- $O$ contains latched architectural or physical operands;
+- $E$ is the not-yet-committed effect record;
+- $U$ records current µop index/count/name;
+- $P_s,P_d,P_("stale")$ are source, fresh destination, and superseded physical tags;
+- $Q$ is an optional rename checkpoint for branches.
+
+Keeping the effect $E$ separate from the architectural state is what allows later architectures to compute speculatively and commit later.
+
+= Architecture evolution and contracts
+
+The current ladder contains architectures 1 through 15. Each section records the hardware organization and the executable contract now implemented by the C++ model.
 
 The ladder is cumulative except where a section explicitly describes a replacement. The ISA-visible program interface and the two external memories remain fixed. Every current board has the same external shape
 
@@ -804,6 +866,16 @@ $"EXECUTE" = cases(1 "if" p=E, 0 "otherwise").$
 
 At this level the textbook phrase is almost literal: the whole CPU is in one global phase at a time.
 
+=== Architectural execution contract
+
+The architecture uses three rising-edge phases per instruction. An instruction is fetched when no current instruction is active. On the first phase the instruction register is updated. On the third phase operands are latched, the complete instruction effect is evaluated, and the effect is committed.
+
+Thus, ignoring the transient in-flight instruction state,
+
+$ "phase" in {0,1,2}, quad "phase"'=("phase"+1) mod 3. $
+
+Exactly one instruction can be current, and no younger instruction exists concurrently.
+
 == Architecture 2: multicycle decomposition
 
 === Architectural problem and new structure
@@ -826,6 +898,14 @@ $F_2 : "IR" arrow.l "MDR".$
 
 Thus the coarse phase $E$ is replaced by an instruction-dependent path through a finite control graph.
 
+=== Architectural execution contract
+
+The same sequential engine is run with five phases rather than three:
+
+$ "phase" in {0,1,2,3,4}. $
+
+The architectural effect is still evaluated/committed only at the terminal phase. The purpose of this stage is therefore control/data-path decomposition, not throughput improvement.
+
 == Architecture 3: hardwired control
 
 === Architectural problem and new structure
@@ -840,6 +920,24 @@ $"next"_("LD"_1) = "LD"_0$
 
 is literally a Boolean equation implemented by gates.
 
+=== Architectural execution contract
+
+Stage 3 also has five phases, but the controller exposes a PLA-like control-word index
+
+$ "CW" = 2^5 o + q, $
+
+where $o$ is the eight-bit opcode and $q in {0,...,4}$ is the phase. The control phases are labelled
+
+```text
+FETCH-ADDR
+FETCH-READ
+DECODE
+EXECUTE
+WRITEBACK
+```
+
+and commits at WRITEBACK. In a gate realization each bit of the desired control word can be viewed as a Boolean function of $(o,q)$.
+
 == Architecture 4: microcoded control
 
 === Architectural problem and new structure
@@ -853,6 +951,14 @@ A microinstruction contains datapath control plus next-$mu "PC"$ information. An
 $I arrow.r (mu I_0, mu I_1, ..., mu I_k).$
 
 Fetch/decode/execute now names groups of microinstructions rather than indivisible hardware actions.
+
+=== Architectural execution contract
+
+A microprogram counter $mu "PC"$ replaces the PLA phase realization. Ordinary instructions use a terminal micro-address 4; data-memory and display-write instructions use terminal 5:
+
+$ t(I)=cases(5 "if" I " accesses data memory or writes a pixel", 4 "otherwise"). $
+
+The micro-counter advances until the terminal point, then the ISA effect is evaluated and committed. This stage changes the *realization of control* while retaining the same sequential datapath role.
 
 == Architecture 5: three-stage pipeline
 
@@ -872,6 +978,16 @@ cycle   IF    ID    EX
 ```
 
 Latency has not vanished, but ideal throughput approaches one instruction per cycle after filling.
+
+=== Architectural execution contract
+
+The pipeline stores three optional in-flight instructions
+
+$ Q=(q_("IF"),q_("ID"),q_("EX")). $
+
+At every cycle the oldest instruction in EX is evaluated and committed first. Then ID advances to EX, IF advances to ID, and a new instruction is fetched when IF is free. A resolved branch in EX clears both younger slots and redirects fetch.
+
+The ordering of the update is significant: the stage registers are real pipeline buffers, not merely labels drawn over one sequential machine.
 
 == Architecture 6: five-stage pipeline without hazard handling
 
@@ -906,6 +1022,24 @@ This makes data-memory access and architectural writeback explicit and provides 
 ]
 ]
 
+=== Architectural execution contract
+
+The five slots are
+
+$ ("IF","ID","EX","MEM","WB"). $
+
+Each cycle performs the logical update from oldest to youngest:
+
+```text
+WB  commit ready effect
+MEM finish a load
+EX  evaluate non-load effect and resolve branch
+ID  latch operands
+then shift stage registers and fetch
+```
+
+Stage 6 has neither hazard interlocking nor forwarding. ID may therefore latch a stale architectural operand while an older writer is still in EX or MEM. It is not observationally equivalent on dependent programs; stage 7 adds the missing interlock.
+
 == Architecture 7: RAW interlocks
 
 === Architectural problem and new structure
@@ -928,6 +1062,20 @@ $Q^+ = cases(D "if" e=1, Q "if" e=0).$
 
 A stall is therefore implemented as ordinary mux/register control.
 
+=== Architectural execution contract
+
+Let younger ID instruction $y$ have read mask $R_y$, and an older instruction in EX or MEM have write mask $W_o$. The overlap is
+
+$ H(o,y)=W_o and R_y. $
+
+Without forwarding, any nonzero overlap stalls ID:
+
+The stall signal is one exactly when there exists an older instruction $o$ in EX or MEM with
+
+$ H(o,y) != 0. $
+
+A stall increments the stall metric, holds the younger side of the pipeline, and lets older stages progress. This restores correctness at the cost of bubbles.
+
 == Architecture 8: forwarding / bypass
 
 === Architectural problem and new structure
@@ -939,6 +1087,16 @@ A typical forwarding condition, where $w_E$ means that the older stage writes a 
 $F_"EX" = w_E and (d_E = s_1).$
 
 The forwarding network changes where operands come from, not the architectural semantics of the instruction.
+
+=== Architectural execution contract
+
+Stage 8 retains the stage-7 interlock. For each requested resource bit, candidate producers are searched in the fixed order EX first, then MEM, so the youngest older producer wins. A value is forwardable only when its effect is ready *and* that effect actually contains the requested write.
+
+For resource $r$,
+
+If $r in W_o$, it is forwardable exactly when the producer effect is ready and actually contains the write of $r$. Resources not written by that producer impose no forwarding constraint.
+
+A remaining unavailable overlap still stalls. Thus forwarding reduces, rather than removes, the interlock.
 
 == Architecture 9: branch prediction and recovery
 
@@ -983,3 +1141,312 @@ Let $p_n$ be predicted next PC and $a_n$ actual next PC. A misprediction is
 $m = cases(1 "if" p_n != a_n, 0 "otherwise").$
 
 If $m=1$, younger speculative pipeline state is invalidated and fetch restarts at $a_n$.
+
+=== Architectural execution contract
+
+Each PC owns a two-bit saturating counter initially equal to 1, weakly not-taken. For a conditional branch at address $p$,
+
+$ "taken-pred"(p)=cases(1 "if" c_p>=2, 0 "otherwise"). $
+
+The predicted next PC is
+
+$ p_("pred")=cases(a "if unconditional jump", a "if conditional and " c_p>=2, (p+1) mod 256 "otherwise"). $
+
+On conditional resolution,
+
+$ c_p'=cases(min(3,c_p+1) "if taken", max(0,c_p-1) "otherwise"). $
+
+A misprediction is
+
+$ m=cases(1 "if" p_("actual") != p_("pred"), 0 "otherwise"). $
+
+If $m=1$, IF and ID are invalidated and fetch restarts at $p_("actual")$. Hazard detection and forwarding remain present; prediction is an addition to the front end, not a replacement for them.
+
+== Architecture 10: two-wide in-order superscalar issue
+
+=== Architectural problem and new structure
+
+Fetch/decode two instructions per cycle. Same-group dependency logic must test, for example,
+
+$d_0 = s_(1,1) or d_0 = s_(1,2).$
+
+If independent and execution resources exist, both instructions may issue together. Width therefore introduces both duplicated datapath resources and a growing comparison/selection network.
+
+=== Architectural execution contract
+
+Stage 10 replaces the fixed five-slot pipeline representation with an ordered queue of capacity 8. The front end fetches up to two macro-instructions while space exists. Retirement width and issue width are both 2.
+
+Issue remains strictly in program order: if the oldest waiting instruction cannot issue, no younger instruction may pass it. Register-like RAW dependencies may receive completed older values directly. Data-memory and display operations are conservatively kept in order with older unfinished memory/display operations.
+
+The issue predicate can be summarized as
+
+Equivalently, an instruction may issue only if it is the oldest waiting instruction, its sources are ready, its memory ordering condition is safe, and fewer than two operations have issued in the current cycle.
+
+== Architecture 11: micro-op decomposition
+
+=== Architectural problem and new structure
+
+An ISA instruction may decode to a sequence
+
+$I arrow.r (mu_1, ..., mu_k).$
+
+Execution units consume $mu$ops rather than ISA instructions as indivisible objects. This is the point where the statement "the CPU executes assembly instructions" becomes an architectural abstraction rather than a literal description of the back end.
+
+=== Architectural execution contract
+
+The two-wide front end and ordered queue are retained, but the scheduler now sees µops. The decomposition is:
+
+- ordinary ALU/transfer operations: one `ALU` µop;
+- branches: one `BR` µop;
+- halt: one `HALT` µop;
+- `RAM>A`, `RAM>B`: `AGU` then `LOAD`;
+- `I>RAM`, `A>RAM`, `B>RAM`: `AGU` then `STORE`;
+- `PIXEL`: `PIXEL-ADDR` then `PIXEL-WRITE`.
+
+Hence
+
+$ n_mu(I)=cases(2 "for load/store/pixel macros", 1 "otherwise"). $
+
+The second µop cannot become the complete macro effect until the first has published the address/index information. Retirement is still by macro-instruction in program order.
+
+== Architecture 12: register renaming
+
+=== Architectural problem and new structure
+
+Architectural register names are mapped to physical versions:
+
+$R : "AReg" arrow.r "PReg".$
+
+When an instruction writes architectural register $r$, allocate fresh physical register $p$ and set
+
+$R(r) arrow.l p.$
+
+Two consecutive writes
+
+$r arrow.l x; r arrow.l y$
+
+can therefore become
+
+$p_7 arrow.l x; p_9 arrow.l y.$
+
+False output/anti dependencies are removed because the physical destinations differ. True RAW dependencies remain through physical tags.
+
+=== Architectural execution contract
+
+The logical rename domain is exactly the five-resource set
+
+$ cal(R)={A,B,"MAR",F,D_r}, $
+
+indexed as five logical registers. The physical register file has 64 entries
+
+$ cal(P)={P_0,...,P_63}. $
+
+At reset,
+
+$ "map"=(0,1,2,3,4), $
+
+and those five physical registers contain the current architectural values and are ready/in use.
+
+For an in-flight instruction, every logical source $r in "Read"(I)$ captures
+
+$ P_s(r)="map"(r). $
+
+For every destination $r in "Write"(I)$, allocate a fresh free physical register $p$ and perform
+
+$ P_("stale")(r)="map"(r), quad P_d(r)=p, quad "map"'(r)=p. $
+
+The new physical destination starts busy/not-ready. A branch stores a complete rename-map checkpoint before its own destinations are installed.
+
+Stage 12 dispatches up to two macros per cycle into an ordered backend window of capacity 12. Issue width is 2 and remains in order. Renaming removes name dependencies, but a younger ready operation still cannot pass a blocked older one.
+
+== Architecture 13: out-of-order issue
+
+=== Architectural problem and new structure
+
+An issue-queue entry stores source tags and ready bits. If a completed result broadcasts tag $p$, waiting entry $i$ updates
+
+$"ready"_(i,j)^+ = "ready"_(i,j) or ("tag"_(i,j)=p).$
+
+A micro-op is issuable when
+
+$"ready"_(i,1) and "ready"_(i,2) and "FUAvailable"_i.$
+
+Execution order is therefore governed by a dynamically evolving dependency graph rather than program order.
+
+=== Architectural execution contract
+
+Stage 13 retains the stage-12 rename map, physical register file, free-list behavior, µops, two-wide dispatch, prediction, and ordered completion bookkeeping. The change is the issue policy.
+
+An in-flight instruction's physical sources are ready when
+
+An in-flight instruction is source-ready exactly when every logical resource it reads names a physical source tag whose PRF ready bit is set.
+
+When an effect completes, its fresh physical destinations are written and marked ready. The issue scan may then select a younger ready instruction even if an older instruction is blocked. Each such selection is an out-of-order issue event.
+
+Memory operations remain conservative at this stage: a younger data-memory operation waits while *any* older data-memory instruction is still present ahead of it in the ordered backend window. In particular, an older store being internally `done` is not enough, because architectural memory changes only when that store reaches ordered completion. Thus stage 13 introduces register-dataflow reordering without address-based load/store disambiguation and preserves program order for memory visibility.
+
+== Architecture 14: multiple execution units and LSQ
+
+=== Architectural problem and new structure
+
+Let $U={"ALU"_0,"ALU"_1,"LSU","MUL",...}$ be execution resources. Scheduling becomes a matching problem between ready operations and compatible available units. Several older/younger instructions can execute concurrently when their dependencies and resource requirements permit it.
+
+=== Architectural execution contract
+
+Stage 14 keeps out-of-order wakeup/select and raises the total issue budget to 3. Per cycle the simplified resources are
+
+$ ("ALU slots","memory slots","branch slots")=(2,1,1). $
+
+A ready operation must match an available class. The memory class additionally obeys a small load/store queue rule.
+
+For a younger load $L$ with known address $a_L$ and every older store $S$:
+
+- if $a_S$ is not yet known, $L$ must wait;
+- if $a_S != a_L$, that store does not block the load;
+- if $a_S=a_L$ but store data is not ready, $L$ must wait;
+- if $a_S=a_L$ and store data is ready, the load may issue and later receives the value from the youngest older matching store.
+
+In set/order notation, if
+
+$ J={j<i | "store"(j) and a_j=a_i and "data-ready"(j)}, $
+
+then a forwarded load uses
+
+$ v_i = v_(max J) $
+
+when $J$ is nonempty. Unresolved older stores prevent the load from entering this case.
+
+Every data-RAM load or store µop has the same six-cycle capacitor-memory service. A `PIXEL-WRITE` is an ordered display side effect, not a RAM access, and ordinary non-RAM issued µops use one execution cycle. Stores still change architectural memory only at ordered completion/commit.
+
+== Architecture 15: ROB and precise retirement
+
+=== Architectural problem and new structure
+
+Execution completion is not architectural commitment. Store instructions in program order in a reorder buffer
+
+$"ROB" = (e_0,e_1,...).$
+
+An entry may complete out of order, but retirement is constrained to the head:
+
+$"retire"(e_i) arrow.r.double "complete"(e_i) and forall j<i, "retired"(e_j).$
+
+This restores a sequential architectural history and enables precise exceptions: if an older instruction fails, younger speculative results need not become visible.
+
+The modernized view is therefore closer to
+
+$"predict/fetch" arrow.r "decode" arrow.r "rename" arrow.r "dispatch" arrow.r "issue" arrow.r "execute" arrow.r "complete" arrow.r "retire"$
+
+than to a literal global three-state cycle.
+
+
+#align(center)[
+#k-canvas(height: 54mm)[
+  #k-box(1mm, 13mm, 20mm, 16mm, [PRED])
+  #k-box(27mm, 13mm, 20mm, 16mm, [FETCH])
+  #k-box(53mm, 13mm, 20mm, 16mm, [DECODE])
+  #k-box(79mm, 13mm, 20mm, 16mm, [RENAME])
+  #k-box(105mm, 13mm, 20mm, 16mm, [ISSUE])
+  #k-box(131mm, 13mm, 20mm, 16mm, [EXE])
+  #k-arrow(22mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(48mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(74mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(100mm, 21mm, 3mm, paint: k-blue)
+  #k-arrow(126mm, 21mm, 3mm, paint: k-blue)
+  #k-dashed(50mm, 7mm, 105mm, 27mm)
+  #k-note(105mm, 4mm, [speculative], angle: 1deg)
+  #k-box(96mm, 39mm, 40mm, 10mm, [ROB / RETIRE], label-color: k-red)
+  #k-line(116mm, 29mm, 0mm, 10mm, paint: k-red)
+  #k-note(3mm, 42mm, [program order becomes visible again], angle: -1deg)
+  #k-arrow(70mm, 46mm, 22mm, paint: k-red, thickness: 0.55pt)
+]
+]
+
+=== Architectural execution contract
+
+Stage 15 retains the stage-14 units and LSQ rules, expands the ordered window capacity from 12 to 16, and makes the architectural visibility boundary precise.
+
+Up to two completed head entries may commit per cycle. If the head is not complete, younger completed entries wait. For ROB sequence $(e_0,e_1,...)$,
+
+$ "commit"(e_i) => "done"(e_i) and forall j<i, "committed"(e_j). $
+
+Fresh physical destinations update the committed rename map at commit, and superseded physical registers are released only after they are no longer referenced by speculative or committed maps.
+
+All four renamed back ends keep architectural state ordered. Physical-register writeback may complete speculatively in stages 12--15, but architectural state changes only when the corresponding instruction reaches the head of the ordered backend window and completes. Stages 12--14 therefore differ from stage 15 in scheduling resources and ROB capacity, not by exposing speculative register values as architectural state. Stores and display-pixel side effects are likewise applied only at ordered completion. A retired `HALT` squashes every younger renamed instruction and restores the speculative rename map to the committed map, so instructions fetched after `HALT` cannot leak state.
+
+== One compact reading of the whole ladder
+
+The large workload gives the following transition picture:
+
+```text
+01 literal F/D/E          49,777 cycles
+02 multicycle             71,725       more cycles; smaller/regular control steps
+03 hardwired              71,725       same schedule; explicit Boolean control
+04 microcoded             75,352       flexible control, some sequencing cost
+05 three-stage            28,838       large throughput gain from overlap
+06 naive five-stage       incorrect    deeper pipeline without hazards is unsound
+07 interlocks             44,438       correctness restored with 15,598 stalls
+08 forwarding             30,392       1.46x versus stage 7
+09 prediction             29,426       only 1.033x versus stage 8 here
+10 two-wide               24,115       1.22x versus stage 9, not 2x
+11 micro-ops              25,916       enabling representation; extra internal work
+12 renaming               27,470       false-name freedom before OoO exploits it
+13 out-of-order           26,434       only 1.039x versus stage 12
+14 multiple units + LSQ   21,320       1.24x; some RAM requests disappear via forwarding
+15 ROB retirement         20,950       1.018x; primarily precise architectural state
+```
+
+From the literal machine to the final machine the same large workload changes by
+
+$49777 / 20950 approx 2.38$
+
+times in cycle count. More revealingly, once basic three-stage overlap already exists,
+
+$28838 / 20950 approx 1.38.$
+
+Thus the later machinery should not be read as a sequence of universal multiplicative accelerators. Each layer removes one particular limitation of the previous organization. It helps strongly only when that limitation lies on the workload's critical path. A predictor cannot help a program with no consequential branches; issue width cannot create independent instructions; out-of-order scheduling cannot shorten a serialized one-port RAM transaction; additional execution units do nothing when one dependency chain dominates; and a ROB may be essential even when it changes runtime by zero cycles.
+
+This is the intended experimental meaning of the architecture ladder: the same ISA-visible program can expose very different internal bottlenecks, and the value of each new Fetch/Decode/Execute layer is conditional on the structure of the instruction stream rather than guaranteed by the existence of the hardware itself.
+
+= Branch recovery in the renamed backend
+
+When a renamed branch is dispatched, its in-flight entry records the current rename map. If that branch later resolves to a PC different from its predicted PC:
+
+- restore the saved rename map;
+- release fresh physical destinations allocated by all younger flushed instructions;
+- delete all younger entries from the backend window;
+- restart fetch at the actual target.
+
+If the branch is entry $b$ in ordered window $Q$, recovery computes
+
+$ Q'=(e_0,e_1,...,e_b) $
+
+and restores
+
+$ "map"'="checkpoint"_b. $
+
+This is why a branch checkpoint belongs to rename state rather than only to the front-end predictor.
+
+= Concrete capacities, widths, and latencies
+
+The later architectures use these finite capacities:
+
+- program memory: 256 words of 16 bits;
+- data memory: external `E-CAP-DATA-RAM256X8`, 256 bytes = 2048 primitive capacitor bits;
+- display: $16 times 16$ one-bit pixels;
+- logical rename resources: 5;
+- physical registers: 64;
+- stage-10 and stage-11 ordered queue capacity: 8 macro-instructions;
+- stage-12 through stage-14 backend window capacity: 12;
+- stage-15 ROB capacity: 16;
+- stage-10 and stage-11 issue width: 2;
+- stage-12 and stage-13 issue width: 2;
+- stage-14 and stage-15 total issue budget: 3;
+- renamed-backend dispatch width: 2;
+- renamed-backend commit width: 2;
+- stage-14/15 execution resources: two ALU slots, one single-port RAM slot, one branch slot;
+- every real RAM read or write uses six fixed capacitor-memory service cycles;
+- same-address repeated RAM accesses still cost the same six cycles; there is no cache or row-hit shortcut;
+- store-to-load forwarding may bypass the RAM service entirely when the value is already present in the CPU-side LSQ; this is a CPU forwarding mechanism, not a faster RAM mode;
+- other issued backend µops: 1 cycle.
+
+These constants define this architecture ladder; they are not parameters of a particular commercial processor.
