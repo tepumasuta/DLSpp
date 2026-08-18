@@ -42,6 +42,13 @@ public:
     [[nodiscard]] int test_comparison_max_depth_drawn() const;
     void test_redraw_without_overlays();
     [[nodiscard]] std::vector<Vec2> test_saved_wire_route(std::size_t index) const;
+    void test_set_help_visible(bool visible);
+    [[nodiscard]] bool test_help_visible() const;
+    void test_click_ui(float x, float y);
+    void test_set_sidebar_scroll(float value);
+    [[nodiscard]] float test_sidebar_scroll() const;
+    [[nodiscard]] float test_sidebar_scroll_limit() const;
+    [[nodiscard]] static std::array<float,3> test_semantic_transition(float screen_extent, int depth=0, float viewport_extent=756.0F);
 #endif
 
     void frame(double dt);
@@ -248,6 +255,7 @@ private:
     void delete_selected();
     void place_palette_item();
     void update_palette_items();
+    [[nodiscard]] float sidebar_max_scroll() const;
     void frame_all();
     void toggle_fullscreen();
     void save_current();
