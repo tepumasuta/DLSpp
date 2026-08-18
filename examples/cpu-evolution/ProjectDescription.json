@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-18T17:36:42.000+03:00",
+  "LastSaveTime": "2026-08-18T17:39:28.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -25,6 +25,7 @@
     "BOARD-10-SUPERSCALAR2",
     "BOARD-11-MICRO-OPS",
     "BOARD-12-REGISTER-RENAMING",
+    "BOARD-13-OUT-OF-ORDER",
     "CPU-01-LITERAL-FDE",
     "CPU-02-MULTICYCLE",
     "CPU-03-HARDWIRED-CONTROL",
@@ -37,6 +38,7 @@
     "CPU-10-SUPERSCALAR2",
     "CPU-11-MICRO-OPS",
     "CPU-12-REGISTER-RENAMING",
+    "CPU-13-OUT-OF-ORDER",
     "E-ADD4",
     "E-ADD8",
     "E-ALU4",
@@ -227,7 +229,8 @@
         "BOARD-09-BRANCH-PREDICTION",
         "BOARD-10-SUPERSCALAR2",
         "BOARD-11-MICRO-OPS",
-        "BOARD-12-REGISTER-RENAMING"
+        "BOARD-12-REGISTER-RENAMING",
+        "BOARD-13-OUT-OF-ORDER"
       ]
     },
     {
@@ -245,7 +248,8 @@
         "CPU-09-BRANCH-PREDICTION",
         "CPU-10-SUPERSCALAR2",
         "CPU-11-MICRO-OPS",
-        "CPU-12-REGISTER-RENAMING"
+        "CPU-12-REGISTER-RENAMING",
+        "CPU-13-OUT-OF-ORDER"
       ]
     }
   ]
