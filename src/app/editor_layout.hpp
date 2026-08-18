@@ -7,6 +7,11 @@
 
 namespace dls::app {
 
+inline constexpr float topbar_height = 104.0F;
+inline constexpr float sidebar_width = 220.0F;
+inline constexpr float inspector_width = 360.0F;
+inline constexpr float statusbar_height = 40.0F;
+
 struct UiRect {
     float x{}, y{}, w{}, h{};
     [[nodiscard]] bool contains(Vec2 p) const noexcept {
@@ -44,6 +49,7 @@ struct InspectorExecutionLayout {
     UiRect summary;
     UiRect internal_state;
     UiRect program;
+    UiRect memory;
 };
 
 struct LayoutIssue {
@@ -51,12 +57,7 @@ struct LayoutIssue {
 };
 
 [[nodiscard]] EditorLayout make_editor_layout(int width, int height);
-[[nodiscard]] InspectorExecutionLayout make_execution_inspector_layout(int height);
+[[nodiscard]] InspectorExecutionLayout make_execution_inspector_layout(int height, float execution_heading_y = topbar_height+170.0F);
 [[nodiscard]] std::vector<LayoutIssue> audit_editor_layout(const EditorLayout& layout);
-
-inline constexpr float topbar_height = 104.0F;
-inline constexpr float sidebar_width = 220.0F;
-inline constexpr float inspector_width = 360.0F;
-inline constexpr float statusbar_height = 40.0F;
 
 } // namespace dls::app

@@ -61,20 +61,28 @@ EditorLayout make_editor_layout(int width, int height) {
 }
 
 
-InspectorExecutionLayout make_execution_inspector_layout(int height) {
+InspectorExecutionLayout make_execution_inspector_layout(int height, float execution_heading_y) {
     InspectorExecutionLayout out;
     const float content_bottom=static_cast<float>(height)-statusbar_height-12.0F;
-    out.summary={0,topbar_height+170.0F,inspector_width,104.0F};
-    out.compact=height<720;
+    out.summary={0,execution_heading_y,inspector_width,116.0F};
+    const float detail_top=execution_heading_y+124.0F;
+    const float available=std::max(0.0F,content_bottom-detail_top);
+    out.compact=available<300.0F;
     if(out.compact) {
-        out.internal_state={0,topbar_height+280.0F,inspector_width,0};
-        out.program={0,topbar_height+306.0F,inspector_width,std::max(0.0F,content_bottom-(topbar_height+306.0F))};
+        const float program_y=std::max(detail_top+82.0F,content_bottom-48.0F);
+        out.internal_state={0,detail_top,inspector_width,std::max(0.0F,program_y-detail_top-8.0F)};
+        out.program={0,program_y,inspector_width,std::max(0.0F,content_bottom-program_y)};
+        out.memory={0,content_bottom,inspector_width,0.0F};
         return out;
     }
-    const float program_y=static_cast<float>(height)-statusbar_height-246.0F;
-    const float internal_y=topbar_height+272.0F;
-    out.internal_state={0,internal_y,inspector_width,std::max(0.0F,program_y-12.0F-internal_y)};
-    out.program={0,program_y-10.0F,inspector_width,std::max(0.0F,content_bottom-(program_y-10.0F))};
+    constexpr float memory_height=104.0F;
+    constexpr float program_height=126.0F;
+    constexpr float gap=10.0F;
+    const float memory_y=content_bottom-memory_height;
+    const float program_y=memory_y-gap-program_height;
+    out.internal_state={0,detail_top,inspector_width,std::max(0.0F,program_y-gap-detail_top)};
+    out.program={0,program_y,inspector_width,program_height};
+    out.memory={0,memory_y,inspector_width,memory_height};
     return out;
 }
 std::vector<LayoutIssue> audit_editor_layout(const EditorLayout& l) {
@@ -105,8 +113,12 @@ std::vector<LayoutIssue> audit_editor_layout(const EditorLayout& l) {
     const auto execution=make_execution_inspector_layout(l.height);
     if(!execution.compact && execution.internal_state.overlaps(execution.program))
         issues.push_back({"inspector internal-state region overlaps program region"});
+    if(!execution.compact && execution.program.overlaps(execution.memory))
+        issues.push_back({"inspector program region overlaps display/RAM region"});
     if(execution.program.y+execution.program.h>l.statusbar.y+0.01F)
         issues.push_back({"inspector program region escapes into the status bar"});
+    if(execution.memory.y+execution.memory.h>l.statusbar.y+0.01F)
+        issues.push_back({"inspector display/RAM region escapes into the status bar"});
     return issues;
 }
 
