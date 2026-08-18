@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(dls_cpp VERSION 0.2.0 LANGUAGES CXX)
+project(dls_cpp VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,7 @@ add_library(dls_render
     src/app/font.cpp
     src/app/renderer.cpp
     src/app/software_render_device.cpp
+    src/app/editor_layout.cpp
 )
 target_include_directories(dls_render PUBLIC src/app include)
 if(UNIX AND NOT APPLE)
