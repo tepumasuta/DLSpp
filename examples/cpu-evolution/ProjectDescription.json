@@ -3,7 +3,7 @@
   "DLSVersion_LastSaved": "2.1.5",
   "DLSVersion_EarliestCompatible": "2.0.0",
   "CreationTime": "2026-08-12T18:05:00.000+03:00",
-  "LastSaveTime": "2026-08-18T17:56:07.000+03:00",
+  "LastSaveTime": "2026-08-18T17:58:50.000+03:00",
   "Prefs_MainPinNamesDisplayMode": 1,
   "Prefs_ChipPinNamesDisplayMode": 1,
   "Prefs_GridDisplayMode": 1,
@@ -27,6 +27,7 @@
     "BOARD-12-REGISTER-RENAMING",
     "BOARD-13-OUT-OF-ORDER",
     "BOARD-14-MULTIPLE-UNITS",
+    "BOARD-15-ROB-RETIREMENT",
     "CPU-01-LITERAL-FDE",
     "CPU-02-MULTICYCLE",
     "CPU-03-HARDWIRED-CONTROL",
@@ -41,6 +42,7 @@
     "CPU-12-REGISTER-RENAMING",
     "CPU-13-OUT-OF-ORDER",
     "CPU-14-MULTIPLE-UNITS",
+    "CPU-15-ROB-RETIREMENT",
     "E-ADD4",
     "E-ADD8",
     "E-ALU4",
@@ -233,7 +235,8 @@
         "BOARD-11-MICRO-OPS",
         "BOARD-12-REGISTER-RENAMING",
         "BOARD-13-OUT-OF-ORDER",
-        "BOARD-14-MULTIPLE-UNITS"
+        "BOARD-14-MULTIPLE-UNITS",
+        "BOARD-15-ROB-RETIREMENT"
       ]
     },
     {
@@ -253,7 +256,8 @@
         "CPU-11-MICRO-OPS",
         "CPU-12-REGISTER-RENAMING",
         "CPU-13-OUT-OF-ORDER",
-        "CPU-14-MULTIPLE-UNITS"
+        "CPU-14-MULTIPLE-UNITS",
+        "CPU-15-ROB-RETIREMENT"
       ]
     }
   ]
