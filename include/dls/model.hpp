@@ -87,6 +87,8 @@ struct SubChipDescription {
     int id{};
     std::optional<std::string> label;
     std::optional<std::string> group;
+    std::optional<std::string> semantic_id;
+    std::optional<std::string> implementation_id;
     Vec2 position{};
     std::optional<Color> colour_override;
     std::vector<OutputPinColourInfo> output_pin_colours;
@@ -127,6 +129,22 @@ struct ChipDescription {
     std::vector<SubChipDescription> subchips;
     std::vector<WireDescription> wires;
     std::vector<DisplayDescription> displays;
+    std::optional<std::string> layout_model;
+    std::vector<std::string> functional_groups;
+    std::optional<bool> program_rom_model_backed;
+    Json raw;
+};
+
+struct StarredItem {
+    std::string name;
+    bool collection{};
+    Json raw;
+};
+
+struct ChipCollection {
+    std::string name;
+    std::vector<std::string> chips;
+    bool open{};
     Json raw;
 };
 
@@ -143,6 +161,10 @@ struct ProjectDescription {
     bool sim_paused{};
     int sim_target_steps_per_second{60};
     int sim_steps_per_clock_tick{1};
+    std::optional<std::string> created_at;
+    std::optional<std::string> last_saved_at;
+    std::vector<StarredItem> stars;
+    std::vector<ChipCollection> collections;
     Json raw;
 };
 
