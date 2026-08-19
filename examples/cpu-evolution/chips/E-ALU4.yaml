@@ -1,0 +1,294 @@
+format: dls-chip
+version: 1
+name: E-ALU4
+short_name: ALU4
+description: 'Four-bit ALU: AND, OR, XOR, ADD selected by OP1:OP0'
+math_model: '00:A&B  01:A|B  10:A^B  11:A+B'
+symbol:
+  colour: [0.48, 0.29, 0.17, 1]
+  size: [3.2, 2.2]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001228
+      position: [-11, 2]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001229
+      position: [-11, 0.5]
+      bits: 4
+      colour: green
+      value_display: 1
+    - name: OP0
+      id: 100001230
+      position: [-11, -1]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: OP1
+      id: 100001231
+      position: [-11, -2.2]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001232
+      position: [11, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001233
+    chip: E-BITAND4
+    label: AND
+    position: [-5, 3]
+    output_colours:
+      - colour: white
+        pin: 100001167
+  - id: 100001234
+    chip: E-BITOR4
+    label: OR
+    position: [-5, 1]
+    output_colours:
+      - colour: white
+        pin: 100001177
+  - id: 100001235
+    chip: E-BITXOR4
+    label: XOR
+    position: [-5, -1]
+    output_colours:
+      - colour: white
+        pin: 100001187
+  - id: 100001236
+    chip: E-ADD4
+    label: ADD
+    position: [-5, -3]
+    output_colours:
+      - colour: white
+        pin: 100000136
+  - id: 100001237
+    chip: E-MUX4
+    label: '00/01'
+    position: [1, 2]
+    output_colours:
+      - colour: white
+        pin: 100000065
+  - id: 100001238
+    chip: E-MUX4
+    label: '10/11'
+    position: [1, -2]
+    output_colours:
+      - colour: white
+        pin: 100000065
+  - id: 100001239
+    chip: E-MUX4
+    label: OP1
+    position: [6, 0]
+    output_colours:
+      - colour: white
+        pin: 100000065
+wires:
+  - from:
+      owner: 100001228
+      pin: 0
+    to:
+      owner: 100001233
+      pin: 100001165
+    connection: 0
+    points:
+      - [-11, 2]
+      - [-11, 3.59]
+      - [-6.15, 3.59]
+  - from:
+      owner: 100001229
+      pin: 0
+    to:
+      owner: 100001233
+      pin: 100001166
+    connection: 0
+    points:
+      - [-11, 0.5]
+      - [-11, 2.41]
+      - [-6.15, 2.41]
+  - from:
+      owner: 100001228
+      pin: 0
+    to:
+      owner: 100001234
+      pin: 100001175
+    connection: 0
+    points:
+      - [-11, 2]
+      - [-11, 1.59]
+      - [-6.15, 1.59]
+  - from:
+      owner: 100001229
+      pin: 0
+    to:
+      owner: 100001234
+      pin: 100001176
+    connection: 0
+    points:
+      - [-11, 0.5]
+      - [-6.15, 0.5]
+      - [-6.15, 0.41]
+  - from:
+      owner: 100001228
+      pin: 0
+    to:
+      owner: 100001235
+      pin: 100001185
+    connection: 0
+    points:
+      - [-11, 2]
+      - [-11, -0.41]
+      - [-6.15, -0.41]
+  - from:
+      owner: 100001229
+      pin: 0
+    to:
+      owner: 100001235
+      pin: 100001186
+    connection: 0
+    points:
+      - [-11, 0.5]
+      - [-11, -1.59]
+      - [-6.15, -1.59]
+  - from:
+      owner: 100001228
+      pin: 0
+    to:
+      owner: 100001236
+      pin: 100000134
+    connection: 0
+    points:
+      - [-11, 2]
+      - [-11, -2.31]
+      - [-6.25, -2.31]
+  - from:
+      owner: 100001229
+      pin: 0
+    to:
+      owner: 100001236
+      pin: 100000135
+    connection: 0
+    points:
+      - [-11, 0.5]
+      - [-11, -3.69]
+      - [-6.25, -3.69]
+  - from:
+      owner: 100001233
+      pin: 100001167
+    to:
+      owner: 100001237
+      pin: 100000062
+    connection: 0
+    points:
+      - [-3.85, 3]
+      - [0, 3]
+      - [0, 2.54]
+  - from:
+      owner: 100001234
+      pin: 100001177
+    to:
+      owner: 100001237
+      pin: 100000063
+    connection: 0
+    points:
+      - [-3.85, 1]
+      - [0, 1]
+      - [0, 2]
+  - from:
+      owner: 100001230
+      pin: 0
+    to:
+      owner: 100001237
+      pin: 100000064
+    connection: 0
+    points:
+      - [-11, -1]
+      - [-11, 4.08]
+      - [0, 4.08]
+      - [0, 1.46]
+  - from:
+      owner: 100001235
+      pin: 100001187
+    to:
+      owner: 100001238
+      pin: 100000062
+    connection: 0
+    points:
+      - [-3.85, -1]
+      - [0, -1]
+      - [0, -1.46]
+  - from:
+      owner: 100001236
+      pin: 100000136
+    to:
+      owner: 100001238
+      pin: 100000063
+    connection: 0
+    points:
+      - [-3.75, -3]
+      - [0, -3]
+      - [0, -2]
+  - from:
+      owner: 100001230
+      pin: 0
+    to:
+      owner: 100001238
+      pin: 100000064
+    connection: 0
+    points:
+      - [-11, -1]
+      - [-11, -4.18]
+      - [0, -4.18]
+      - [0, -2.54]
+  - from:
+      owner: 100001237
+      pin: 100000065
+    to:
+      owner: 100001239
+      pin: 100000062
+    connection: 0
+    points:
+      - [2, 2]
+      - [5, 2]
+      - [5, 0.54]
+  - from:
+      owner: 100001238
+      pin: 100000065
+    to:
+      owner: 100001239
+      pin: 100000063
+    connection: 0
+    points:
+      - [2, -2]
+      - [5, -2]
+      - [5, 0]
+  - from:
+      owner: 100001231
+      pin: 0
+    to:
+      owner: 100001239
+      pin: 100000064
+    connection: 0
+    points:
+      - [-11, -2.2]
+      - [-11, -4.18]
+      - [5, -4.18]
+      - [5, -0.54]
+  - from:
+      owner: 100001239
+      pin: 100000065
+    to:
+      owner: 100001232
+      pin: 0
+    connection: 0
+    points:
+      - [7, 0]
+      - [11, 0]
