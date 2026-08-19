@@ -1,0 +1,221 @@
+format: dls-chip
+version: 1
+name: CPU-06-PIPELINE5
+short_name: CPU06
+description: 'Live block-level architecture view driven by the shared execution model. Open named blocks to inspect their construction where available.'
+math_model: 'same ISA state (PC,A,B,MAR,RAM,display); different internal scheduling/control organization'
+symbol:
+  colour: [0.18, 0.3, 0.48, 1]
+  size: [8, 11.35]
+  name_location: centre
+layout:
+  model: stable-functional-slots-v8
+  functional_groups:
+    - 'FRONT END'
+    - 'DECODE / CONTROL'
+    - 'RENAME / DISPATCH'
+    - 'ISSUE / READ'
+    - 'EXECUTE / BYPASS'
+    - MEMORY
+    - 'COMMIT / STATE'
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100001012
+      position: [-16, 3]
+      bits: 1
+      colour: yellow
+      value_display: 0
+    - name: INSTR
+      id: 212100060
+      position: [-16, 1.5]
+      bits: 8
+      colour: blue
+      value_display: 3
+    - name: RAM_RDATA
+      id: 213100096
+      position: [-16, 0]
+      bits: 8
+      colour: blue
+      value_display: 1
+  outputs:
+    - name: PC
+      id: 100001354
+      position: [16, 4.8]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: A
+      id: 100001355
+      position: [16, 3.6]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001356
+      position: [16, 2.4]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: MAR
+      id: 100001357
+      position: [16, 1.2]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: HALT
+      id: 100001358
+      position: [16, 0]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: ROM_ADDR
+      id: 212100061
+      position: [16, -1.2]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: RAM_ADDR
+      id: 213100097
+      position: [16, -2.4]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: RAM_WDATA
+      id: 213100098
+      position: [16, -3.6]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: RAM_WE
+      id: 213100099
+      position: [16, -4.8]
+      bits: 1
+      colour: violet
+      value_display: 0
+components:
+  - id: 100001013
+    chip: E-REG8
+    label: IF/ID
+    group: 'FRONT END'
+    semantic: pipeline.if_id
+    implementation: E-REG8
+    position: [-12.75, -7.3]
+  - id: 100001014
+    chip: E-REG8
+    label: ID/EX
+    group: 'DECODE / CONTROL'
+    semantic: pipeline.id_ex
+    implementation: E-REG8
+    position: [-8.5, -0.45]
+  - id: 100001015
+    chip: E-REG8
+    label: EX/MEM
+    group: 'EXECUTE / BYPASS'
+    semantic: pipeline.ex_mem
+    implementation: E-REG8
+    position: [4.25, 2.475]
+  - id: 100001016
+    chip: E-REG8
+    label: MEM/WB
+    group: MEMORY
+    semantic: pipeline.mem_wb
+    implementation: E-REG8
+    position: [8.5, 1.325]
+  - id: 100001017
+    chip: E-OPDECODE
+    label: DECODE
+    group: 'DECODE / CONTROL'
+    semantic: decode.opcode
+    implementation: E-OPDECODE
+    position: [-8.5, 10.35]
+  - id: 100001018
+    chip: E-ADD8
+    label: 'ALU 0'
+    group: 'EXECUTE / BYPASS'
+    semantic: execute.alu0
+    implementation: E-ADD8
+    position: [4.25, 8.075]
+  - id: 100001019
+    chip: E-REG8
+    label: PC
+    group: 'FRONT END'
+    semantic: frontend.pc
+    implementation: E-REG8
+    position: [-12.75, 7.3]
+  - id: 100001020
+    chip: E-REG8
+    label: ACC
+    group: 'COMMIT / STATE'
+    semantic: state.a
+    implementation: E-REG8
+    position: [12.75, 2.25]
+wires:
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001013
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-14, 3]
+      - [-14, -7.99]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001014
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-9.75, 3]
+      - [-9.75, -1.14]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001015
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [3, 3]
+      - [3, 1.785]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001016
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [2.72, 3]
+      - [2.72, 0.635]
+      - [7.25, 0.635]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001019
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-14, 3]
+      - [-14, 6.61]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001020
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 3.655]
+      - [11.5, 3.655]
+      - [11.5, 1.56]
