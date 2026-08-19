@@ -541,6 +541,19 @@ void simulator_test() {
     }
     check(boards_with_cap_rom==15,"all fifteen boards use the same capacitor program ROM");
 
+    const auto* icache=cap_project.chips().find("E-SRAM-ICACHE");
+    check(icache!=nullptr,"SRAM instruction-cache structure is available for the pipelined CPU transition");
+    if(icache) {
+        int data_words=0, tags=0, valid_bits=0;
+        for(const auto& child:icache->subchips) {
+            if(child.name=="E-REG8") ++data_words;
+            else if(child.name=="E-REG4") ++tags;
+            else if(child.name=="E-DFF") ++valid_bits;
+        }
+        check(data_words==16,"four-line instruction cache contains four static instruction words per line");
+        check(tags==4 && valid_bits==4,"every SRAM instruction-cache line has tag and valid state");
+    }
+
     // Data RAM is equally persistent and external.  The top-level chip is not a
     // hidden DevRam primitive: its reusable hierarchy expands to exactly
     // 256 bytes * 8 capacitor cells = 2048 storage capacitors.
