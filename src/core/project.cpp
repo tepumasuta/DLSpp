@@ -1,5 +1,6 @@
 #include "dls/project.hpp"
 #include "dls/netlist.hpp"
+#include "dls/legacy_json.hpp"
 #include "dls/storage.hpp"
 #include "dls/yaml.hpp"
 
@@ -144,10 +145,96 @@ std::vector<std::string> ChipLibrary::names() const {
     return out;
 }
 
+bool Project::requires_migration(const std::filesystem::path& directory) {
+    const auto root = std::filesystem::absolute(directory);
+    return !std::filesystem::exists(root / "project.yaml") && std::filesystem::exists(root / "ProjectDescription.json");
+}
+
+void Project::migrate_legacy(const std::filesystem::path& directory) {
+    const auto root = std::filesystem::absolute(directory);
+    if (std::filesystem::exists(root / "project.yaml")) return;
+
+    const auto legacy_project_path = root / "ProjectDescription.json";
+    const auto legacy_chips_dir = root / "Chips";
+    if (!std::filesystem::exists(legacy_project_path)) {
+        throw std::runtime_error("legacy ProjectDescription.json not found in " + root.string());
+    }
+    if (!std::filesystem::is_directory(legacy_chips_dir)) {
+        throw std::runtime_error("legacy Chips directory not found in " + root.string());
+    }
+
+    const auto description = import_legacy_project_document(Json::load(legacy_project_path));
+    std::vector<ChipDescription> chips;
+    for (const auto& entry : std::filesystem::directory_iterator(legacy_chips_dir)) {
+        if (!entry.is_regular_file() || entry.path().extension() != ".json") continue;
+        auto chip = import_legacy_chip_document(Json::load(entry.path()));
+        if (chip.name.empty()) chip.name = entry.path().stem().string();
+        chips.push_back(std::move(chip));
+    }
+    std::sort(chips.begin(), chips.end(), [](const auto& left, const auto& right) { return left.name < right.name; });
+
+    const auto staging = root / ".dls-yaml-migration";
+    std::filesystem::remove_all(staging);
+    std::filesystem::create_directories(staging / "chips");
+    try {
+        for (const auto& chip : chips) {
+            save_yaml(chip_to_storage(chip), staging / "chips" / (chip.name + ".yaml"));
+        }
+        // The project marker is written last even inside staging. A partially
+        // written conversion can never become the active project format.
+        save_yaml(project_to_storage(description), staging / "project.yaml");
+
+        const auto verified = Project::load(staging);
+        const auto issues = verified.validate();
+        if (!issues.empty()) {
+            std::string message = "refusing to migrate invalid legacy project";
+            for (const auto& issue : issues) message += "\n" + issue.chip + ": " + issue.message;
+            throw std::runtime_error(message);
+        }
+        if (dump_yaml(project_to_storage(verified.description())) != dump_yaml(project_to_storage(description))) {
+            throw std::runtime_error("project metadata changed during legacy migration");
+        }
+        if (verified.chips().names().size() != chips.size()) {
+            throw std::runtime_error("chip set changed during legacy migration");
+        }
+        for (const auto& expected : chips) {
+            const auto* actual = verified.chips().find(expected.name);
+            if (!actual || dump_yaml(chip_to_storage(*actual)) != dump_yaml(chip_to_storage(expected))) {
+                throw std::runtime_error("chip changed during legacy migration: " + expected.name);
+            }
+        }
+
+        const auto active_chips = root / "chips";
+        if (std::filesystem::exists(active_chips)) std::filesystem::remove_all(active_chips);
+        std::filesystem::rename(staging / "chips", active_chips);
+        // Activation happens only here, after the complete staged project has
+        // been reloaded and validated through the current YAML implementation.
+        std::filesystem::rename(staging / "project.yaml", root / "project.yaml");
+        std::filesystem::remove_all(staging);
+
+        // Legacy JSON is an import source, not a second supported storage mode.
+        // Once the verified YAML marker is active, remove the historical files.
+        std::filesystem::remove(legacy_project_path);
+        for (const auto& entry : std::filesystem::directory_iterator(legacy_chips_dir)) {
+            if (entry.is_regular_file() && entry.path().extension() == ".json") std::filesystem::remove(entry.path());
+        }
+        if (std::filesystem::is_empty(legacy_chips_dir)) std::filesystem::remove(legacy_chips_dir);
+    } catch (...) {
+        std::filesystem::remove_all(staging);
+        throw;
+    }
+}
+
 Project Project::load(const std::filesystem::path& directory) {
     const auto root = std::filesystem::absolute(directory);
     if (!std::filesystem::exists(root / "project.yaml")) {
-        throw std::runtime_error("project.yaml not found in " + root.string());
+        if (std::filesystem::exists(root / "ProjectDescription.json")) {
+            // New versions never operate a legacy project in place. Opening it
+            // crosses the one-way import boundary before any other feature runs.
+            migrate_legacy(root);
+        } else {
+            throw std::runtime_error("project.yaml not found in " + root.string());
+        }
     }
 
     Project project;

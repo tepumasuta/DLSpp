@@ -15,6 +15,7 @@ void usage() {
     std::cerr << "usage:\n"
               << "  dls_cli validate <project>\n"
               << "  dls_cli list <project>\n"
+              << "  dls_cli migrate <project>\n"
               << "  dls_cli dump <project> <chip>\n"
               << "  dls_cli simulate <project> <chip> [steps]\n"
               << "  dls_cli assemble <project> [program.asm]\n"
@@ -33,7 +34,26 @@ int main(int argc, char** argv) {
     try {
         if (argc < 3) { usage(); return 2; }
         const std::string command = argv[1];
+
+        if (command == "migrate") {
+            const bool needed = dls::Project::requires_migration(argv[2]);
+            dls::Project::migrate_legacy(argv[2]);
+            const auto migrated = dls::Project::load(argv[2]);
+            const auto issues = migrated.validate();
+            if (!issues.empty()) throw std::runtime_error("migrated YAML project failed validation");
+            if (needed) {
+                std::cout << "migrated " << migrated.chips().names().size() << " chips to required YAML v1; legacy JSON removed\n";
+            } else {
+                std::cout << "project already uses required YAML v1\n";
+            }
+            return 0;
+        }
+
+        const bool migration_required = dls::Project::requires_migration(argv[2]);
         auto project = dls::Project::load(argv[2]);
+        if (migration_required) {
+            std::cerr << "migrated legacy project to required YAML v1 before executing '" << command << "'\n";
+        }
 
         if (command == "validate") {
             const auto issues = project.validate();

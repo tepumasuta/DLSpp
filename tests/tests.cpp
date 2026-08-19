@@ -319,6 +319,76 @@ void validation_contract_test() {
     std::filesystem::remove_all(root);
 }
 
+void storage_migration_test() {
+    const auto root = std::filesystem::temp_directory_path() / "dls-cpp-storage-migration-test";
+    std::filesystem::remove_all(root);
+    std::filesystem::create_directories(root / "Chips");
+
+    dls::Json::parse(R"({
+        "ProjectName":"legacy migration",
+        "DLSVersion_LastSaved":"2.1.5",
+        "AllCustomChipNames":["A"],
+        "Prefs_SimTargetStepsPerSecond":1337,
+        "LegacyProjectExtension":"kept"
+    })").save(root / "ProjectDescription.json");
+    dls::Json::parse(R"({
+        "Name":"A",
+        "ShortName":"A",
+        "Size":{"x":4,"y":3},
+        "Colour":{"r":0.3,"g":0.3,"b":0.3,"a":1},
+        "SubChips":[{
+            "Name":"NAND",
+            "ID":42,
+            "SemanticID":"logic.nand",
+            "ImplementationID":"NAND",
+            "Position":{"x":0,"y":0}
+        }],
+        "LegacyChipExtension":42
+    })").save(root / "Chips" / "A.json");
+
+    check(dls::Project::requires_migration(root), "legacy JSON project requires migration before it can be used");
+    const auto migrated = dls::Project::load(root); // migration is mandatory on first open
+    check(!dls::Project::requires_migration(root), "opening a legacy project completes the required migration");
+    check(std::filesystem::exists(root / "project.yaml"), "required migration activates project.yaml");
+    check(std::filesystem::exists(root / "chips" / "A.yaml"), "required migration writes YAML chip files");
+    check(!std::filesystem::exists(root / "ProjectDescription.json"), "required migration removes legacy project JSON");
+    check(!std::filesystem::exists(root / "Chips" / "A.json"), "required migration removes legacy chip JSON");
+    check(migrated.description().sim_target_steps_per_second == 1337, "migration preserves project settings");
+    check(migrated.description().raw.contains("LegacyProjectExtension"), "migration preserves unknown project extensions");
+    const auto* migrated_chip = migrated.chips().find("A");
+    check(migrated_chip && migrated_chip->raw.contains("LegacyChipExtension"), "migration preserves unknown chip extensions");
+    check(migrated_chip && migrated_chip->subchips.size()==1 && migrated_chip->subchips[0].semantic_id==std::optional<std::string>{"logic.nand"},
+          "legacy semantic identity is imported into the current model");
+    check(migrated.validate().empty(), "migrated project validates");
+
+    if (migrated_chip) {
+        const auto before = dls::dump_yaml(dls::chip_to_storage(*migrated_chip));
+        migrated.save_all();
+        const auto reloaded = dls::Project::load(root);
+        const auto* after_chip = reloaded.chips().find("A");
+        check(after_chip && dls::dump_yaml(dls::chip_to_storage(*after_chip)) == before,
+              "current YAML save is canonical after legacy migration");
+        check(!std::filesystem::exists(root / "ProjectDescription.json") && !std::filesystem::exists(root / "Chips"),
+              "current saves never recreate legacy JSON storage");
+    }
+    std::filesystem::remove_all(root);
+
+    const auto invalid_root = std::filesystem::temp_directory_path() / "dls-cpp-storage-migration-failure-test";
+    std::filesystem::remove_all(invalid_root);
+    std::filesystem::create_directories(invalid_root / "Chips");
+    dls::Json::parse(R"({"ProjectName":"broken","AllCustomChipNames":["MISSING"]})")
+        .save(invalid_root / "ProjectDescription.json");
+    bool rejected{};
+    try { (void)dls::Project::load(invalid_root); }
+    catch (const std::runtime_error& error) { rejected = std::string_view{error.what()}.contains("refusing to migrate invalid legacy project"); }
+    check(rejected, "invalid legacy project is rejected before YAML activation");
+    check(std::filesystem::exists(invalid_root / "ProjectDescription.json"), "failed migration keeps the legacy source intact");
+    check(!std::filesystem::exists(invalid_root / "project.yaml"), "failed migration never activates a partial YAML project");
+    check(!std::filesystem::exists(invalid_root / ".dls-yaml-migration"), "failed migration removes its staging directory");
+    std::filesystem::remove_all(invalid_root);
+}
+
+
 void simulator_test() {
     dls::ChipLibrary library;
     library.add(make_and());
@@ -906,6 +976,7 @@ int main() {
     json_test();
     yaml_test();
     storage_test();
+    storage_migration_test();
     logic_algebra_test();
     netlist_test();
     simulator_test();
