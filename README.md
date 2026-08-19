@@ -10,7 +10,7 @@ The CPU boards use the same assembler, program ROM and data RAM, so different st
 
 Core, CLI and tests don't require GLFW:
 
-```sh
+```bash
 cmake -S . -B build -G Ninja -DDLS_BUILD_APP=OFF
 cmake --build build
 ctest --test-dir build --output-on-failure
@@ -18,7 +18,7 @@ ctest --test-dir build --output-on-failure
 
 For the editor GLFW must be installed:
 
-```sh
+```bash
 cmake -S . -B build -G Ninja
 cmake --build build
 ./build/dls examples/cpu-evolution BOARD-01-LITERAL-FDE
@@ -90,7 +90,7 @@ Comparison mode has separate execution states and cameras for both sides.
 
 The current project format is versioned YAML: `project.yaml` plus `chips/*.yaml`. Historical `ProjectDescription.json` + `Chips/*.json` projects are **import-only**. A new DLS++ version never opens one as a writable legacy project: the first open performs the required one-way migration before the project is exposed to the editor, simulator, or CLI. You can run that boundary explicitly with:
 
-```sh
+```bash
 ./build/dls_cli migrate path/to/project
 ```
 
@@ -98,7 +98,7 @@ Migration is staged, reloaded and validated through the YAML implementation befo
 
 ## CLI
 
-```sh
+```bash
 ./build/dls_cli validate examples/cpu-evolution
 ./build/dls_cli list examples/cpu-evolution
 ./build/dls_cli dump examples/cpu-evolution ADD8
@@ -108,7 +108,7 @@ Migration is staged, reloaded and validated through the YAML implementation befo
 
 A program can be run through all CPU stages with:
 
-```sh
+```bash
 ./build/dls_cli bench-program \
     examples/cpu-evolution \
     examples/cpu-evolution/benchmarks/03_memory_bound_same_address.asm
@@ -116,7 +116,7 @@ A program can be run through all CPU stages with:
 
 The focused good/bad cases for all architecture transitions are printed by:
 
-```sh
+```bash
 python3 examples/cpu-evolution/benchmark.py --cli build/dls_cli
 ```
 
