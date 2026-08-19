@@ -1,0 +1,108 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-11-FADD
+short_name: '11 FADD'
+description: 'Foundation 11: FADD'
+math_model: 'S=A^B^Cin; Cout=(A&B)|(Cin&(A^B))'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001290
+      position: [-7, 2]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001291
+      position: [-7, 0]
+      bits: 1
+      colour: green
+      value_display: 0
+    - name: CIN
+      id: 100001292
+      position: [-7, -2]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: SUM
+      id: 100001293
+      position: [7, 1]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: COUT
+      id: 100001294
+      position: [7, -1]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001289
+    chip: E-FULLADD
+    label: FADD
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+wires:
+  - from:
+      owner: 100001290
+      pin: 0
+    to:
+      owner: 100001289
+      pin: 100000124
+    connection: 0
+    points:
+      - [-7, 2]
+      - [-1.1, 2]
+      - [-1.1, 0.54]
+  - from:
+      owner: 100001291
+      pin: 0
+    to:
+      owner: 100001289
+      pin: 100000125
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-1.1, 0]
+  - from:
+      owner: 100001292
+      pin: 0
+    to:
+      owner: 100001289
+      pin: 100000126
+    connection: 0
+    points:
+      - [-7, -2]
+      - [-1.1, -2]
+      - [-1.1, -0.54]
+  - from:
+      owner: 100001289
+      pin: 100000127
+    to:
+      owner: 100001293
+      pin: 0
+    connection: 0
+    points:
+      - [1.1, 0.54]
+      - [7, 0.54]
+      - [7, 1]
+  - from:
+      owner: 100001289
+      pin: 100000128
+    to:
+      owner: 100001294
+      pin: 0
+    connection: 0
+    points:
+      - [1.1, -0.54]
+      - [7, -0.54]
+      - [7, -1]

@@ -1,0 +1,180 @@
+format: dls-chip
+version: 1
+name: E-MUX8
+short_name: MUX8
+description: 'Eight-bit bitwise multiplexer'
+math_model: 'Y[i] = SEL ? B[i] : A[i]'
+symbol:
+  colour: [0.24, 0.42, 0.64, 1]
+  size: [2.5, 1.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001454
+      position: [-8, 2]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001455
+      position: [-8, -1]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: SEL
+      id: 100001456
+      position: [-8, -3]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001457
+      position: [8, 0]
+      bits: 8
+      colour: blue
+      value_display: 1
+components:
+  - id: 100001458
+    chip: '8-4BIT'
+    label: 'A SPLIT'
+    position: [-5, 2]
+  - id: 100001459
+    chip: '8-4BIT'
+    label: 'B SPLIT'
+    position: [-5, -1]
+  - id: 100001460
+    chip: E-MUX4
+    label: LO
+    position: [0, 2]
+  - id: 100001461
+    chip: E-MUX4
+    label: HI
+    position: [0, -1]
+  - id: 100001462
+    chip: '4-8BIT'
+    label: JOIN
+    position: [5, 0]
+wires:
+  - from:
+      owner: 100001454
+      pin: 0
+    to:
+      owner: 100001458
+      pin: 0
+    connection: 0
+    points:
+      - [-8, 2]
+      - [-5.8, 2]
+  - from:
+      owner: 100001455
+      pin: 0
+    to:
+      owner: 100001459
+      pin: 0
+    connection: 0
+    points:
+      - [-8, -1]
+      - [-5.8, -1]
+  - from:
+      owner: 100001458
+      pin: 2
+    to:
+      owner: 100001460
+      pin: 100000062
+    connection: 0
+    points:
+      - [-4.2, 1.71]
+      - [-1, 1.71]
+      - [-1, 2.54]
+  - from:
+      owner: 100001459
+      pin: 2
+    to:
+      owner: 100001460
+      pin: 100000063
+    connection: 0
+    points:
+      - [-4.2, -1.29]
+      - [-1.28, -1.29]
+      - [-1.28, 2]
+      - [-1, 2]
+  - from:
+      owner: 100001456
+      pin: 0
+    to:
+      owner: 100001460
+      pin: 100000064
+    connection: 0
+    points:
+      - [-8, -3]
+      - [-8, 1.22]
+      - [-1, 1.22]
+      - [-1, 1.46]
+  - from:
+      owner: 100001458
+      pin: 1
+    to:
+      owner: 100001461
+      pin: 100000062
+    connection: 0
+    points:
+      - [-4.2, 2.29]
+      - [-4.2, -0.22]
+      - [-1, -0.22]
+      - [-1, -0.46]
+  - from:
+      owner: 100001459
+      pin: 1
+    to:
+      owner: 100001461
+      pin: 100000063
+    connection: 0
+    points:
+      - [-4.2, -0.71]
+      - [-1, -0.71]
+      - [-1, -1]
+  - from:
+      owner: 100001456
+      pin: 0
+    to:
+      owner: 100001461
+      pin: 100000064
+    connection: 0
+    points:
+      - [-8, -3]
+      - [-1, -3]
+      - [-1, -1.54]
+  - from:
+      owner: 100001461
+      pin: 100000065
+    to:
+      owner: 100001462
+      pin: 0
+    connection: 0
+    points:
+      - [1, -1]
+      - [4.2, -1]
+      - [4.2, 0.29]
+  - from:
+      owner: 100001460
+      pin: 100000065
+    to:
+      owner: 100001462
+      pin: 1
+    connection: 0
+    points:
+      - [1, 2]
+      - [4.2, 2]
+      - [4.2, -0.29]
+  - from:
+      owner: 100001462
+      pin: 2
+    to:
+      owner: 100001457
+      pin: 0
+    connection: 0
+    points:
+      - [5.8, 0]
+      - [8, 0]

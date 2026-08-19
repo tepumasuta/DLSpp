@@ -1,0 +1,118 @@
+format: dls-chip
+version: 1
+name: E-REG1
+short_name: REG
+description: 'One-bit enabled register'
+math_model: 'Q+ = STORE?D:Q on CLK'
+symbol:
+  colour: [0.36, 0.27, 0.5, 1]
+  size: [2.1, 1.4]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100000088
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: STORE
+      id: 100000089
+      position: [-7, 0]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: CLOCK
+      id: 100000090
+      position: [-7, -1]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 100000091
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000092
+    chip: E-MUX1
+    position: [-2, 1]
+    output_colours:
+      - colour: red
+        pin: 100000025
+  - id: 100000093
+    chip: E-DFF
+    position: [2, 0]
+    output_colours:
+      - colour: red
+        pin: 100000084
+wires:
+  - from:
+      owner: 100000093
+      pin: 100000084
+    to:
+      owner: 100000092
+      pin: 100000022
+    connection: 0
+    points:
+      - [3.1, 0]
+      - [-2.9, 0]
+      - [-2.9, 1.44]
+  - from:
+      owner: 100000088
+      pin: 0
+    to:
+      owner: 100000092
+      pin: 100000023
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-2.9, 1]
+  - from:
+      owner: 100000089
+      pin: 0
+    to:
+      owner: 100000092
+      pin: 100000024
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-2.9, 0]
+      - [-2.9, 0.56]
+  - from:
+      owner: 100000092
+      pin: 100000025
+    to:
+      owner: 100000093
+      pin: 100000082
+    connection: 0
+    points:
+      - [-1.1, 1]
+      - [0.9, 1]
+      - [0.9, 0.49]
+  - from:
+      owner: 100000090
+      pin: 0
+    to:
+      owner: 100000093
+      pin: 100000083
+    connection: 0
+    points:
+      - [-7, -1]
+      - [0.9, -1]
+      - [0.9, -0.49]
+  - from:
+      owner: 100000093
+      pin: 100000084
+    to:
+      owner: 100000091
+      pin: 0
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [3.1, 0]
+      - [7, 0]

@@ -1,0 +1,88 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-18-REG8
+short_name: '18 REG8'
+description: 'Foundation 18: REG8'
+math_model: 'Q+ = STORE?D:Q on CLK'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100001322
+      position: [-7, 2]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: STORE
+      id: 100001323
+      position: [-7, 0]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: CLOCK
+      id: 100001324
+      position: [-7, -2]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 100001325
+      position: [7, 0]
+      bits: 8
+      colour: white
+      value_display: 1
+components:
+  - id: 100001321
+    chip: E-REG8
+    label: REG8
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000107
+wires:
+  - from:
+      owner: 100001322
+      pin: 0
+    to:
+      owner: 100001321
+      pin: 100000104
+    connection: 0
+    points:
+      - [-7, 2]
+      - [-1.25, 2]
+      - [-1.25, 0.69]
+  - from:
+      owner: 100001323
+      pin: 0
+    to:
+      owner: 100001321
+      pin: 100000105
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-1.25, 0]
+  - from:
+      owner: 100001324
+      pin: 0
+    to:
+      owner: 100001321
+      pin: 100000106
+    connection: 0
+    points:
+      - [-7, -2]
+      - [-1.25, -2]
+      - [-1.25, -0.69]
+  - from:
+      owner: 100001321
+      pin: 100000107
+    to:
+      owner: 100001325
+      pin: 0
+    connection: 0
+    points:
+      - [1.25, 0]
+      - [7, 0]

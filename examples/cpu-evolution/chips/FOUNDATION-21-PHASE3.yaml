@@ -1,0 +1,92 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-21-PHASE3
+short_name: '21 PHASE3'
+description: 'Foundation 21: PHASE3'
+math_model: 'FETCH -> DECODE -> EXECUTE'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100001340
+      position: [-7, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: FETCH
+      id: 100001341
+      position: [7, 2]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: DECODE
+      id: 100001342
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: EXECUTE
+      id: 100001343
+      position: [7, -2]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001339
+    chip: E-PHASE3
+    label: PHASE3
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000176
+      - colour: white
+        pin: 100000177
+      - colour: white
+        pin: 100000178
+wires:
+  - from:
+      owner: 100001340
+      pin: 0
+    to:
+      owner: 100001339
+      pin: 100000175
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-1.2, 0]
+  - from:
+      owner: 100001339
+      pin: 100000176
+    to:
+      owner: 100001341
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, 0.69]
+      - [7, 0.69]
+      - [7, 2]
+  - from:
+      owner: 100001339
+      pin: 100000177
+    to:
+      owner: 100001342
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, 0]
+      - [7, 0]
+  - from:
+      owner: 100001339
+      pin: 100000178
+    to:
+      owner: 100001343
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, -0.69]
+      - [7, -0.69]
+      - [7, -2]

@@ -1,0 +1,165 @@
+format: dls-chip
+version: 1
+name: E-XOR
+short_name: XOR
+description: 'Two-input exclusive disjunction'
+math_model: 'Y = A ^ B'
+symbol:
+  colour: [0.39, 0.27, 0.49, 1]
+  size: [1.8, 1.2]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100000015
+      position: [-5, 0.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100000016
+      position: [-5, -0.5]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100000017
+      position: [5, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000018
+    chip: NAND
+    position: [-2, 0]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000019
+    chip: NAND
+    position: [0, 1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000020
+    chip: NAND
+    position: [0, -1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000021
+    chip: NAND
+    position: [2, 0]
+    output_colours:
+      - colour: red
+        pin: 2
+wires:
+  - from:
+      owner: 100000015
+      pin: 0
+    to:
+      owner: 100000018
+      pin: 0
+    connection: 0
+    points:
+      - [-5, 0.5]
+      - [-2.7, 0.5]
+      - [-2.7, 0.29]
+  - from:
+      owner: 100000016
+      pin: 0
+    to:
+      owner: 100000018
+      pin: 1
+    connection: 0
+    points:
+      - [-5, -0.5]
+      - [-2.7, -0.5]
+      - [-2.7, -0.29]
+  - from:
+      owner: 100000015
+      pin: 0
+    to:
+      owner: 100000019
+      pin: 0
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-5, 0.5]
+      - [-5, 1.29]
+      - [-0.7, 1.29]
+  - from:
+      owner: 100000018
+      pin: 2
+    to:
+      owner: 100000019
+      pin: 1
+    connection: 0
+    points:
+      - [-1.3, 0]
+      - [-0.7, 0]
+      - [-0.7, 0.71]
+  - from:
+      owner: 100000016
+      pin: 0
+    to:
+      owner: 100000020
+      pin: 0
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-5, -0.5]
+      - [-5, -0.78]
+      - [-0.7, -0.78]
+      - [-0.7, -0.71]
+  - from:
+      owner: 100000018
+      pin: 2
+    to:
+      owner: 100000020
+      pin: 1
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-1.3, 0]
+      - [-0.7, 0]
+      - [-0.7, -1.29]
+  - from:
+      owner: 100000019
+      pin: 2
+    to:
+      owner: 100000021
+      pin: 0
+    connection: 0
+    points:
+      - [0.7, 1]
+      - [1.3, 1]
+      - [1.3, 0.29]
+  - from:
+      owner: 100000020
+      pin: 2
+    to:
+      owner: 100000021
+      pin: 1
+    connection: 0
+    points:
+      - [0.7, -1]
+      - [1.3, -1]
+      - [1.3, -0.29]
+  - from:
+      owner: 100000021
+      pin: 2
+    to:
+      owner: 100000017
+      pin: 0
+    connection: 0
+    points:
+      - [2.7, 0]
+      - [5, 0]

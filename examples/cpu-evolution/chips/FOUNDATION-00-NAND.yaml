@@ -1,0 +1,72 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-00-NAND
+short_name: '00 NAND'
+description: 'Foundation 0: NAND'
+math_model: 'Y = ~(A & B)'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001241
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001242
+      position: [-7, -1]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: OUT
+      id: 100001243
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001240
+    chip: NAND
+    label: NAND
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 2
+wires:
+  - from:
+      owner: 100001241
+      pin: 0
+    to:
+      owner: 100001240
+      pin: 0
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-0.7, 1]
+      - [-0.7, 0.29]
+  - from:
+      owner: 100001242
+      pin: 0
+    to:
+      owner: 100001240
+      pin: 1
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-0.7, -1]
+      - [-0.7, -0.29]
+  - from:
+      owner: 100001240
+      pin: 2
+    to:
+      owner: 100001243
+      pin: 0
+    connection: 0
+    points:
+      - [0.7, 0]
+      - [7, 0]

@@ -1,0 +1,563 @@
+format: dls-chip
+version: 1
+name: E-ADD8
+short_name: ADD8
+description: 'Eight-bit ripple-carry adder'
+math_model: 'S=(A+B) mod 256'
+symbol:
+  colour: [0.2, 0.48, 0.42, 1]
+  size: [3, 2]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001195
+      position: [-12, 1.4]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001196
+      position: [-12, -1.4]
+      bits: 8
+      colour: green
+      value_display: 1
+  outputs:
+    - name: SUM
+      id: 100001197
+      position: [12, 0]
+      bits: 8
+      colour: white
+      value_display: 1
+    - name: COUT
+      id: 100001198
+      position: [12, -2.4]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001199
+    chip: '8-1BIT'
+    label: A
+    position: [0, 4.05]
+    output_colours:
+      - colour: white
+        pin: 1
+      - colour: white
+        pin: 2
+      - colour: white
+        pin: 3
+      - colour: white
+        pin: 4
+      - colour: white
+        pin: 5
+      - colour: white
+        pin: 6
+      - colour: white
+        pin: 7
+      - colour: white
+        pin: 8
+  - id: 100001200
+    chip: '8-1BIT'
+    label: B
+    position: [0, -4.35]
+    output_colours:
+      - colour: white
+        pin: 1
+      - colour: white
+        pin: 2
+      - colour: white
+        pin: 3
+      - colour: white
+        pin: 4
+      - colour: white
+        pin: 5
+      - colour: white
+        pin: 6
+      - colour: white
+        pin: 7
+      - colour: white
+        pin: 8
+  - id: 100001201
+    chip: '1-8BIT'
+    label: SUM
+    position: [0, -0.15]
+    output_colours:
+      - colour: white
+        pin: 8
+  - id: 100001202
+    chip: E-HALFADD
+    label: 'BIT 0'
+    position: [0, -10.2]
+    output_colours:
+      - colour: white
+        pin: 100000120
+      - colour: white
+        pin: 100000121
+  - id: 100001203
+    chip: E-FULLADD
+    label: 'BIT 1'
+    position: [0, -8.4]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+  - id: 100001204
+    chip: E-FULLADD
+    label: 'BIT 2'
+    position: [0, -6.45]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+  - id: 100001205
+    chip: E-FULLADD
+    label: 'BIT 3'
+    position: [0, -2.25]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+  - id: 100001206
+    chip: E-FULLADD
+    label: 'BIT 4'
+    position: [0, 1.95]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+  - id: 100001207
+    chip: E-FULLADD
+    label: 'BIT 5'
+    position: [0, 6.15]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+  - id: 100001208
+    chip: E-FULLADD
+    label: 'BIT 6'
+    position: [0, 8.1]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+  - id: 100001209
+    chip: E-FULLADD
+    label: 'BIT 7'
+    position: [0, 10.05]
+    output_colours:
+      - colour: white
+        pin: 100000127
+      - colour: white
+        pin: 100000128
+wires:
+  - from:
+      owner: 100001195
+      pin: 0
+    to:
+      owner: 100001199
+      pin: 0
+    connection: 0
+    points:
+      - [-12, 1.4]
+      - [-12, 4.05]
+      - [-0.8, 4.05]
+  - from:
+      owner: 100001196
+      pin: 0
+    to:
+      owner: 100001200
+      pin: 0
+    connection: 0
+    points:
+      - [-12, -1.4]
+      - [-12, -4.35]
+      - [-0.8, -4.35]
+  - from:
+      owner: 100001199
+      pin: 8
+    to:
+      owner: 100001202
+      pin: 100000118
+    connection: 0
+    points:
+      - [0.8, 3.36]
+      - [-1.38, 3.36]
+      - [-1.38, -9.81]
+      - [-0.85, -9.81]
+  - from:
+      owner: 100001200
+      pin: 8
+    to:
+      owner: 100001202
+      pin: 100000119
+    connection: 0
+    points:
+      - [0.8, -5.04]
+      - [-1.38, -5.04]
+      - [-1.38, -10.59]
+      - [-0.85, -10.59]
+  - from:
+      owner: 100001202
+      pin: 100000120
+    to:
+      owner: 100001201
+      pin: 7
+    connection: 0
+    points:
+      - [0.85, -9.81]
+      - [1.38, -9.81]
+      - [1.38, -0.84]
+      - [-0.8, -0.84]
+  - from:
+      owner: 100001199
+      pin: 7
+    to:
+      owner: 100001203
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 3.557143]
+      - [-1.38, 3.557143]
+      - [-1.38, -7.86]
+      - [-1.1, -7.86]
+  - from:
+      owner: 100001200
+      pin: 7
+    to:
+      owner: 100001203
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -4.842857]
+      - [-1.38, -4.842857]
+      - [-1.38, -8.4]
+      - [-1.1, -8.4]
+  - from:
+      owner: 100001202
+      pin: 100000121
+    to:
+      owner: 100001203
+      pin: 100000126
+    connection: 0
+    points:
+      - [0.85, -10.59]
+      - [-1.1, -10.59]
+      - [-1.1, -8.94]
+  - from:
+      owner: 100001203
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 6
+    connection: 0
+    points:
+      - [1.1, -7.86]
+      - [1.38, -7.86]
+      - [1.38, -0.642857]
+      - [-0.8, -0.642857]
+  - from:
+      owner: 100001199
+      pin: 6
+    to:
+      owner: 100001204
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 3.754286]
+      - [-1.38, 3.754286]
+      - [-1.38, -5.91]
+      - [-1.1, -5.91]
+  - from:
+      owner: 100001200
+      pin: 6
+    to:
+      owner: 100001204
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -4.645714]
+      - [-1.1, -4.645714]
+      - [-1.1, -6.45]
+  - from:
+      owner: 100001203
+      pin: 100000128
+    to:
+      owner: 100001204
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, -8.94]
+      - [-1.1, -8.94]
+      - [-1.1, -6.99]
+  - from:
+      owner: 100001204
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 5
+    connection: 0
+    points:
+      - [1.1, -5.91]
+      - [1.38, -5.91]
+      - [1.38, -0.445714]
+      - [-0.8, -0.445714]
+  - from:
+      owner: 100001199
+      pin: 5
+    to:
+      owner: 100001205
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 3.951429]
+      - [-1.38, 3.951429]
+      - [-1.38, -1.71]
+      - [-1.1, -1.71]
+  - from:
+      owner: 100001200
+      pin: 5
+    to:
+      owner: 100001205
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -4.448571]
+      - [-1.1, -4.448571]
+      - [-1.1, -2.25]
+  - from:
+      owner: 100001204
+      pin: 100000128
+    to:
+      owner: 100001205
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, -6.99]
+      - [-1.1, -6.99]
+      - [-1.1, -2.79]
+  - from:
+      owner: 100001205
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 4
+    connection: 0
+    points:
+      - [1.1, -1.71]
+      - [-0.8, -1.71]
+      - [-0.8, -0.248571]
+  - from:
+      owner: 100001199
+      pin: 4
+    to:
+      owner: 100001206
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 4.148571]
+      - [-1.1, 4.148571]
+      - [-1.1, 2.49]
+  - from:
+      owner: 100001200
+      pin: 4
+    to:
+      owner: 100001206
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -4.251429]
+      - [-1.38, -4.251429]
+      - [-1.38, 1.95]
+      - [-1.1, 1.95]
+  - from:
+      owner: 100001205
+      pin: 100000128
+    to:
+      owner: 100001206
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, -2.79]
+      - [-1.1, -2.79]
+      - [-1.1, 1.41]
+  - from:
+      owner: 100001206
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 3
+    connection: 0
+    points:
+      - [1.1, 2.49]
+      - [-0.8, 2.49]
+      - [-0.8, -0.051429]
+  - from:
+      owner: 100001199
+      pin: 3
+    to:
+      owner: 100001207
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 4.345714]
+      - [-1.1, 4.345714]
+      - [-1.1, 6.69]
+  - from:
+      owner: 100001200
+      pin: 3
+    to:
+      owner: 100001207
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -4.054286]
+      - [-1.38, -4.054286]
+      - [-1.38, 6.15]
+      - [-1.1, 6.15]
+  - from:
+      owner: 100001206
+      pin: 100000128
+    to:
+      owner: 100001207
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, 1.41]
+      - [-1.1, 1.41]
+      - [-1.1, 5.61]
+  - from:
+      owner: 100001207
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 2
+    connection: 0
+    points:
+      - [1.1, 6.69]
+      - [1.38, 6.69]
+      - [1.38, 0.145714]
+      - [-0.8, 0.145714]
+  - from:
+      owner: 100001199
+      pin: 2
+    to:
+      owner: 100001208
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 4.542857]
+      - [-1.38, 4.542857]
+      - [-1.38, 8.64]
+      - [-1.1, 8.64]
+  - from:
+      owner: 100001200
+      pin: 2
+    to:
+      owner: 100001208
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -3.857143]
+      - [-1.38, -3.857143]
+      - [-1.38, 8.1]
+      - [-1.1, 8.1]
+  - from:
+      owner: 100001207
+      pin: 100000128
+    to:
+      owner: 100001208
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, 5.61]
+      - [-1.1, 5.61]
+      - [-1.1, 7.56]
+  - from:
+      owner: 100001208
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 1
+    connection: 0
+    points:
+      - [1.1, 8.64]
+      - [1.38, 8.64]
+      - [1.38, 0.342857]
+      - [-0.8, 0.342857]
+  - from:
+      owner: 100001199
+      pin: 1
+    to:
+      owner: 100001209
+      pin: 100000124
+    connection: 0
+    points:
+      - [0.8, 4.74]
+      - [-1.38, 4.74]
+      - [-1.38, 10.59]
+      - [-1.1, 10.59]
+  - from:
+      owner: 100001200
+      pin: 1
+    to:
+      owner: 100001209
+      pin: 100000125
+    connection: 0
+    points:
+      - [0.8, -3.66]
+      - [-1.38, -3.66]
+      - [-1.38, 10.05]
+      - [-1.1, 10.05]
+  - from:
+      owner: 100001208
+      pin: 100000128
+    to:
+      owner: 100001209
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, 7.56]
+      - [-1.1, 7.56]
+      - [-1.1, 9.51]
+  - from:
+      owner: 100001209
+      pin: 100000127
+    to:
+      owner: 100001201
+      pin: 0
+    connection: 0
+    points:
+      - [1.1, 10.59]
+      - [1.38, 10.59]
+      - [1.38, 0.54]
+      - [-0.8, 0.54]
+  - from:
+      owner: 100001201
+      pin: 8
+    to:
+      owner: 100001197
+      pin: 0
+    connection: 0
+    points:
+      - [0.8, -0.15]
+      - [12, -0.15]
+      - [12, 0]
+  - from:
+      owner: 100001209
+      pin: 100000128
+    to:
+      owner: 100001198
+      pin: 0
+    connection: 0
+    points:
+      - [1.1, 9.51]
+      - [12, 9.51]
+      - [12, -2.4]

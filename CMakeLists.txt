@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(dls_cpp VERSION 0.4.0 LANGUAGES CXX)
+project(dls_cpp VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,7 +12,10 @@ option(DLS_FETCH_GLFW "Fetch GLFW if it is not installed" OFF)
 
 add_library(dls_core
     src/core/json.cpp
+    src/core/yaml.cpp
     src/core/model.cpp
+    src/core/legacy_json.cpp
+    src/core/storage.cpp
     src/core/logic.cpp
     src/core/netlist.cpp
     src/core/project.cpp
