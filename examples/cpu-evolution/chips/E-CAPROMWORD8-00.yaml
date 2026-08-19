@@ -1,0 +1,163 @@
+format: dls-chip
+version: 1
+name: E-CAPROMWORD8-00
+short_name: 'ROM 00'
+description: 'Eight read-only execution bits stored as ideal capacitor charges; initial byte = 0x00. No CPU write path exists.'
+math_model: 'Q = 0x00; each Q_i is the retained charge of one CAPACITOR primitive'
+symbol:
+  colour: [0.34, 0.3, 0.16, 1]
+  size: [5.2, 4.4]
+  name_location: centre
+pins:
+  inputs: []
+  outputs:
+    - name: Q
+      id: 212000100
+      position: [4.5, 0]
+      bits: 8
+      colour: white
+      value_display: 3
+components:
+  - id: 212001000
+    chip: CAPACITOR
+    label: 'C7=0'
+    position: [-2.7, 6.2]
+    state: [0]
+  - id: 212001001
+    chip: CAPACITOR
+    label: 'C6=0'
+    position: [-2.7, 4.75]
+    state: [0]
+  - id: 212001002
+    chip: CAPACITOR
+    label: 'C5=0'
+    position: [-2.7, 3.3]
+    state: [0]
+  - id: 212001003
+    chip: CAPACITOR
+    label: 'C4=0'
+    position: [-2.7, 1.85]
+    state: [0]
+  - id: 212001004
+    chip: CAPACITOR
+    label: 'C3=0'
+    position: [-2.7, -1.85]
+    state: [0]
+  - id: 212001005
+    chip: CAPACITOR
+    label: 'C2=0'
+    position: [-2.7, -3.3]
+    state: [0]
+  - id: 212001006
+    chip: CAPACITOR
+    label: 'C1=0'
+    position: [-2.7, -4.75]
+    state: [0]
+  - id: 212001007
+    chip: CAPACITOR
+    label: 'C0=0'
+    position: [-2.7, -6.2]
+    state: [0]
+  - id: 212002000
+    chip: '1-8BIT'
+    label: WORD
+    position: [2.6, 0]
+wires:
+  - from:
+      owner: 212001000
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 0
+    connection: 0
+    points:
+      - [-2, 6.2]
+      - [1.8, 6.2]
+      - [1.8, 0.69]
+  - from:
+      owner: 212001001
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 1
+    connection: 0
+    points:
+      - [-2, 4.75]
+      - [1.8, 4.75]
+      - [1.8, 0.492857]
+  - from:
+      owner: 212001002
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 2
+    connection: 0
+    points:
+      - [-2, 3.3]
+      - [1.8, 3.3]
+      - [1.8, 0.295714]
+  - from:
+      owner: 212001003
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 3
+    connection: 0
+    points:
+      - [-2, 1.85]
+      - [1.8, 1.85]
+      - [1.8, 0.098571]
+  - from:
+      owner: 212001004
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 4
+    connection: 0
+    points:
+      - [-2, -1.85]
+      - [1.8, -1.85]
+      - [1.8, -0.098571]
+  - from:
+      owner: 212001005
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 5
+    connection: 0
+    points:
+      - [-2, -3.3]
+      - [1.8, -3.3]
+      - [1.8, -0.295714]
+  - from:
+      owner: 212001006
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 6
+    connection: 0
+    points:
+      - [-2, -4.75]
+      - [1.8, -4.75]
+      - [1.8, -0.492857]
+  - from:
+      owner: 212001007
+      pin: 2
+    to:
+      owner: 212002000
+      pin: 7
+    connection: 0
+    points:
+      - [-2, -6.2]
+      - [1.8, -6.2]
+      - [1.8, -0.69]
+  - from:
+      owner: 212002000
+      pin: 8
+    to:
+      owner: 212000100
+      pin: 0
+    connection: 0
+    points:
+      - [3.4, 0]
+      - [4.5, 0]

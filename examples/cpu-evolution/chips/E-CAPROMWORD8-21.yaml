@@ -1,0 +1,163 @@
+format: dls-chip
+version: 1
+name: E-CAPROMWORD8-21
+short_name: 'ROM 21'
+description: 'Eight read-only execution bits stored as ideal capacitor charges; initial byte = 0x21. No CPU write path exists.'
+math_model: 'Q = 0x21; each Q_i is the retained charge of one CAPACITOR primitive'
+symbol:
+  colour: [0.34, 0.3, 0.16, 1]
+  size: [5.2, 4.4]
+  name_location: centre
+pins:
+  inputs: []
+  outputs:
+    - name: Q
+      id: 212000133
+      position: [4.5, 0]
+      bits: 8
+      colour: white
+      value_display: 3
+components:
+  - id: 212001528
+    chip: CAPACITOR
+    label: 'C7=0'
+    position: [-2.7, 6.2]
+    state: [0]
+  - id: 212001529
+    chip: CAPACITOR
+    label: 'C6=0'
+    position: [-2.7, 4.75]
+    state: [0]
+  - id: 212001530
+    chip: CAPACITOR
+    label: 'C5=1'
+    position: [-2.7, 3.3]
+    state: [1]
+  - id: 212001531
+    chip: CAPACITOR
+    label: 'C4=0'
+    position: [-2.7, 1.85]
+    state: [0]
+  - id: 212001532
+    chip: CAPACITOR
+    label: 'C3=0'
+    position: [-2.7, -1.85]
+    state: [0]
+  - id: 212001533
+    chip: CAPACITOR
+    label: 'C2=0'
+    position: [-2.7, -3.3]
+    state: [0]
+  - id: 212001534
+    chip: CAPACITOR
+    label: 'C1=0'
+    position: [-2.7, -4.75]
+    state: [0]
+  - id: 212001535
+    chip: CAPACITOR
+    label: 'C0=1'
+    position: [-2.7, -6.2]
+    state: [1]
+  - id: 212002033
+    chip: '1-8BIT'
+    label: WORD
+    position: [2.6, 0]
+wires:
+  - from:
+      owner: 212001528
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 0
+    connection: 0
+    points:
+      - [-2, 6.2]
+      - [1.8, 6.2]
+      - [1.8, 0.69]
+  - from:
+      owner: 212001529
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 1
+    connection: 0
+    points:
+      - [-2, 4.75]
+      - [1.8, 4.75]
+      - [1.8, 0.492857]
+  - from:
+      owner: 212001530
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 2
+    connection: 0
+    points:
+      - [-2, 3.3]
+      - [1.8, 3.3]
+      - [1.8, 0.295714]
+  - from:
+      owner: 212001531
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 3
+    connection: 0
+    points:
+      - [-2, 1.85]
+      - [1.8, 1.85]
+      - [1.8, 0.098571]
+  - from:
+      owner: 212001532
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 4
+    connection: 0
+    points:
+      - [-2, -1.85]
+      - [1.8, -1.85]
+      - [1.8, -0.098571]
+  - from:
+      owner: 212001533
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 5
+    connection: 0
+    points:
+      - [-2, -3.3]
+      - [1.8, -3.3]
+      - [1.8, -0.295714]
+  - from:
+      owner: 212001534
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 6
+    connection: 0
+    points:
+      - [-2, -4.75]
+      - [1.8, -4.75]
+      - [1.8, -0.492857]
+  - from:
+      owner: 212001535
+      pin: 2
+    to:
+      owner: 212002033
+      pin: 7
+    connection: 0
+    points:
+      - [-2, -6.2]
+      - [1.8, -6.2]
+      - [1.8, -0.69]
+  - from:
+      owner: 212002033
+      pin: 8
+    to:
+      owner: 212000133
+      pin: 0
+    connection: 0
+    points:
+      - [3.4, 0]
+      - [4.5, 0]
