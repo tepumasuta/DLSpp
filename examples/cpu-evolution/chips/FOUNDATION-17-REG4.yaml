@@ -1,0 +1,88 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-17-REG4
+short_name: '17 REG4'
+description: 'Foundation 17: REG4'
+math_model: 'Q+ = STORE?D:Q on CLK'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100001317
+      position: [-7, 2]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: STORE
+      id: 100001318
+      position: [-7, 0]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: CLOCK
+      id: 100001319
+      position: [-7, -2]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 100001320
+      position: [7, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001316
+    chip: E-REG4
+    label: REG4
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000097
+wires:
+  - from:
+      owner: 100001317
+      pin: 0
+    to:
+      owner: 100001316
+      pin: 100000094
+    connection: 0
+    points:
+      - [-7, 2]
+      - [-1.15, 2]
+      - [-1.15, 0.59]
+  - from:
+      owner: 100001318
+      pin: 0
+    to:
+      owner: 100001316
+      pin: 100000095
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-1.15, 0]
+  - from:
+      owner: 100001319
+      pin: 0
+    to:
+      owner: 100001316
+      pin: 100000096
+    connection: 0
+    points:
+      - [-7, -2]
+      - [-1.15, -2]
+      - [-1.15, -0.59]
+  - from:
+      owner: 100001316
+      pin: 100000097
+    to:
+      owner: 100001320
+      pin: 0
+    connection: 0
+    points:
+      - [1.15, 0]
+      - [7, 0]

@@ -1,4 +1,5 @@
 #include "dls/project.hpp"
+#include "dls/yaml.hpp"
 #include "dls/simulator.hpp"
 #include "editor.hpp"
 #include "editor_layout.hpp"
@@ -76,8 +77,7 @@ private:
 
 
 std::string semantic_id(const dls::SubChipDescription& sub) {
-    if (sub.raw.is_object() && sub.raw.contains("SemanticID") && sub.raw.at("SemanticID").is_string())
-        return sub.raw.at("SemanticID").as_string();
+    if (sub.semantic_id) return *sub.semantic_id;
     return {};
 }
 
@@ -124,15 +124,17 @@ void audit_project_save_fidelity(const std::filesystem::path& project_dir) {
     std::filesystem::copy(project_dir,temp,std::filesystem::copy_options::recursive);
     std::unordered_map<std::string,std::string> before;
     for (const auto& entry:std::filesystem::recursive_directory_iterator(temp)) {
-        if (!entry.is_regular_file() || entry.path().extension()!=".json") continue;
+        if (!entry.is_regular_file() || entry.path().extension()!=".yaml") continue;
         const auto key=std::filesystem::relative(entry.path(),temp).generic_string();
-        before[key]=dls::Json::load(entry.path()).dump();
+        before[key]=dls::dump_yaml(dls::load_yaml(entry.path()));
     }
     auto project=dls::Project::load(temp);
+    require(std::filesystem::exists(project_dir/"project.yaml"),"example project must use YAML storage");
+    require(!std::filesystem::exists(project_dir/"ProjectDescription.json"),"example project must not ship legacy JSON storage");
     project.save_all();
     for (const auto& [key,expected]:before) {
-        const auto actual=dls::Json::load(temp/key).dump();
-        require(actual==expected,"load/save changed JSON structure or values in "+key);
+        const auto actual=dls::dump_yaml(dls::load_yaml(temp/key));
+        require(actual==expected,"load/save changed YAML structure or values in "+key);
     }
     std::filesystem::remove_all(temp);
 }
@@ -630,8 +632,8 @@ void audit_persistent_board_skeleton(const std::filesystem::path& project_dir) {
         int cpu=0,rom=0,ram=0;
         int cpu_id=-1,ram_id=-1;
         for(const auto& sub:board->subchips) {
-            if(sub.raw.is_object() && sub.raw.contains("SemanticID") && sub.raw.at("SemanticID").is_string()) {
-                const auto& id=sub.raw.at("SemanticID").as_string();
+            if(sub.semantic_id) {
+                const auto& id=*sub.semantic_id;
                 if(id=="cpu.core") { ++cpu; cpu_id=sub.id; }
                 if(id=="memory.program_rom") ++rom;
                 if(id=="memory.data_ram") { ++ram; ram_id=sub.id; }
@@ -838,8 +840,8 @@ void audit_functional_cpu_layout(const std::filesystem::path& project_dir) {
             if(const auto it=group_x.find(*sub.group);it==group_x.end()) group_x[*sub.group]=sub.position.x;
             else require(std::abs(it->second-sub.position.x)<1e-4F,name+": group column is not vertically aligned: "+*sub.group);
 
-            if(sub.raw.is_object() && sub.raw.contains("SemanticID") && sub.raw.at("SemanticID").is_string()) {
-                const auto sid=sub.raw.at("SemanticID").as_string();
+            if(sub.semantic_id) {
+                const auto& sid=*sub.semantic_id;
                 if(const auto it=semantic_locations.find(sid);it==semantic_locations.end()) {
                     semantic_locations.emplace(sid,std::tuple{*sub.group,sub.position.x,sub.position.y});
                 } else {

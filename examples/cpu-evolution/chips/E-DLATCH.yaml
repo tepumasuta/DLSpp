@@ -1,0 +1,217 @@
+format: dls-chip
+version: 1
+name: E-DLATCH
+short_name: DLATCH
+description: 'Level-sensitive data latch'
+math_model: 'Q+ = EN?D:Q'
+symbol:
+  colour: [0.36, 0.27, 0.5, 1]
+  size: [2.2, 1.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100000073
+      position: [-7, 0.75]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: EN
+      id: 100000074
+      position: [-7, -0.75]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 100000075
+      position: [7, 0.5]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: QB
+      id: 100000076
+      position: [7, -0.5]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000077
+    chip: NAND
+    position: [-4, 1.5]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000078
+    chip: NAND
+    position: [-1, 1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000079
+    chip: NAND
+    position: [-1, -1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000080
+    chip: NAND
+    position: [2, 1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000081
+    chip: NAND
+    position: [2, -1]
+    output_colours:
+      - colour: red
+        pin: 2
+wires:
+  - from:
+      owner: 100000073
+      pin: 0
+    to:
+      owner: 100000077
+      pin: 0
+    connection: 0
+    points:
+      - [-7, 0.75]
+      - [-4.7, 0.75]
+      - [-4.7, 1.79]
+  - from:
+      owner: 100000073
+      pin: 0
+    to:
+      owner: 100000077
+      pin: 1
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-7, 0.75]
+      - [-4.7, 0.75]
+      - [-4.7, 1.21]
+  - from:
+      owner: 100000073
+      pin: 0
+    to:
+      owner: 100000078
+      pin: 0
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-7, 0.75]
+      - [-7, 0.72]
+      - [-1.7, 0.72]
+      - [-1.7, 1.29]
+  - from:
+      owner: 100000074
+      pin: 0
+    to:
+      owner: 100000078
+      pin: 1
+    connection: 0
+    points:
+      - [-7, -0.75]
+      - [-7, 0.71]
+      - [-1.7, 0.71]
+  - from:
+      owner: 100000077
+      pin: 2
+    to:
+      owner: 100000079
+      pin: 0
+    connection: 0
+    points:
+      - [-3.3, 1.5]
+      - [-3.3, -0.71]
+      - [-1.7, -0.71]
+  - from:
+      owner: 100000074
+      pin: 0
+    to:
+      owner: 100000079
+      pin: 1
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-7, -0.75]
+      - [-1.7, -0.75]
+      - [-1.7, -1.29]
+  - from:
+      owner: 100000078
+      pin: 2
+    to:
+      owner: 100000080
+      pin: 0
+    connection: 0
+    points:
+      - [-0.3, 1]
+      - [1.3, 1]
+      - [1.3, 1.29]
+  - from:
+      owner: 100000081
+      pin: 2
+    to:
+      owner: 100000080
+      pin: 1
+    connection: 0
+    points:
+      - [2.7, -1]
+      - [1.3, -1]
+      - [1.3, 0.71]
+  - from:
+      owner: 100000079
+      pin: 2
+    to:
+      owner: 100000081
+      pin: 0
+    connection: 0
+    points:
+      - [-0.3, -1]
+      - [1.3, -1]
+      - [1.3, -0.71]
+  - from:
+      owner: 100000080
+      pin: 2
+    to:
+      owner: 100000081
+      pin: 1
+    connection: 0
+    points:
+      - [2.7, 1]
+      - [1.3, 1]
+      - [1.3, -1.29]
+  - from:
+      owner: 100000080
+      pin: 2
+    to:
+      owner: 100000075
+      pin: 0
+    connection: 1
+    branch:
+      wire: 9
+      segment: 0
+    points:
+      - [2.7, 1]
+      - [7, 1]
+      - [7, 0.5]
+  - from:
+      owner: 100000081
+      pin: 2
+    to:
+      owner: 100000076
+      pin: 0
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [2.7, -1]
+      - [7, -1]
+      - [7, -0.5]

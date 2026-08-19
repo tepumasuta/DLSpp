@@ -1,0 +1,89 @@
+format: dls-chip
+version: 1
+name: E-EQ1
+short_name: EQ
+description: 'One-bit equality comparator'
+math_model: 'EQ = ~(A ^ B)'
+symbol:
+  colour: [0.2, 0.43, 0.46, 1]
+  size: [1.8, 1.15]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001138
+      position: [-5, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001139
+      position: [-5, -1]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: EQ
+      id: 100001140
+      position: [5, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001141
+    chip: E-XOR
+    label: XOR
+    position: [-1, 0]
+    output_colours:
+      - colour: white
+        pin: 100000017
+  - id: 100001142
+    chip: E-NOT
+    label: NOT
+    position: [1.3, 0]
+    output_colours:
+      - colour: white
+        pin: 100000002
+wires:
+  - from:
+      owner: 100001138
+      pin: 0
+    to:
+      owner: 100001141
+      pin: 100000015
+    connection: 0
+    points:
+      - [-5, 1]
+      - [-1.9, 1]
+      - [-1.9, 0.39]
+  - from:
+      owner: 100001139
+      pin: 0
+    to:
+      owner: 100001141
+      pin: 100000016
+    connection: 0
+    points:
+      - [-5, -1]
+      - [-1.9, -1]
+      - [-1.9, -0.39]
+  - from:
+      owner: 100001141
+      pin: 100000017
+    to:
+      owner: 100001142
+      pin: 100000001
+    connection: 0
+    points:
+      - [-0.1, 0]
+      - [0.65, 0]
+  - from:
+      owner: 100001142
+      pin: 100000002
+    to:
+      owner: 100001140
+      pin: 0
+    connection: 0
+    points:
+      - [1.95, 0]
+      - [5, 0]

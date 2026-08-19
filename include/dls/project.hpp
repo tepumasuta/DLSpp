@@ -31,6 +31,8 @@ struct ValidationIssue {
 class Project {
 public:
     static Project load(const std::filesystem::path& directory);
+    [[nodiscard]] static bool requires_migration(const std::filesystem::path& directory);
+    static void migrate_legacy(const std::filesystem::path& directory);
 
     void save_project_description() const;
     void save_chip(std::string_view name) const;

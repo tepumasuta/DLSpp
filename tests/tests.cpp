@@ -1,4 +1,6 @@
 #include "dls/json.hpp"
+#include "dls/yaml.hpp"
+#include "dls/storage.hpp"
 #include "dls/logic.hpp"
 #include "dls/netlist.hpp"
 #include "dls/project.hpp"
@@ -7,6 +9,7 @@
 
 #include <array>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -106,6 +109,99 @@ void json_test() {
     check(rejects([] { (void)dls::Json{9223372036854775808.0}.as_i64(); }), "json int64 conversion rejects 2^63 boundary");
 }
 
+void yaml_test() {
+    const auto yaml = dls::parse_yaml(R"(format: dls-test
+version: 1
+name: 'CPU Evolution'
+ambiguous: ['True', 'yes', 'on', 'null']
+point: [-7, 1.25]
+flags:
+  enabled: true
+  empty: null
+items:
+  - id: 42
+    name: first
+    tags: [a, 'b c']
+  - id: 69
+    name: 'hash # stays'
+# ignored comment
+)");
+    check(yaml.at("format").as_string() == "dls-test", "yaml parses plain scalar");
+    check(yaml.at("version").as_int() == 1, "yaml parses integer");
+    check(yaml.at("point").as_array()[0].as_int() == -7, "yaml parses flow sequence");
+    check(yaml.at("flags").at("enabled").as_bool(), "yaml parses nested mapping");
+    check(yaml.at("items").as_array()[1].at("name").as_string() == "hash # stays", "yaml keeps quoted hash");
+
+    const auto emitted = dls::dump_yaml(yaml);
+    const auto round_trip = dls::parse_yaml(emitted);
+    check(round_trip.at("name").as_string() == "CPU Evolution", "yaml round trip keeps quoted string");
+    check(round_trip.at("ambiguous").as_array()[0].as_string() == "True" &&
+          round_trip.at("ambiguous").as_array()[1].as_string() == "yes" &&
+          round_trip.at("ambiguous").as_array()[2].as_string() == "on" &&
+          round_trip.at("ambiguous").as_array()[3].as_string() == "null",
+          "yaml emitter quotes boolean/null-like strings");
+    check(round_trip.at("items").as_array()[0].at("tags").as_array()[1].as_string() == "b c", "yaml round trip keeps nested arrays");
+}
+
+void storage_test() {
+    dls::ProjectDescription project;
+    project.project_name = "YAML storage";
+    project.dls_version_last_saved = "2.1.5";
+    project.custom_chip_names = {"TEST"};
+    project.sim_paused = true;
+    project.raw = dls::Json::object{{"CustomProjectField", 1337}};
+
+    auto project_storage = dls::project_to_storage(project);
+    check(project_storage.at("format").as_string() == "dls-project", "project storage has explicit format tag");
+    check(project_storage.at("version").as_int() == 1, "project storage has explicit version");
+    check(project_storage.at("extensions").at("CustomProjectField").as_int() == 1337,
+          "project storage preserves current extension fields");
+    const auto project_round_trip = dls::project_from_storage(dls::parse_yaml(dls::dump_yaml(project_storage)));
+    check(dls::dump_yaml(dls::project_to_storage(project_round_trip)) == dls::dump_yaml(project_storage),
+          "project storage round trip preserves the canonical storage model");
+
+    dls::ChipDescription chip;
+    chip.name = "TEST";
+    chip.short_name = "T";
+    chip.description = "storage test";
+    chip.size = {4.2F, 6.9F};
+    chip.colour = {0.34F, 0.35F, 0.42F, 1.0F};
+    auto in = pin("IN", 42, dls::PinDirection::Input, 8);
+    in.position = {-2.0F, 0.0F};
+    in.colour = 4;
+    chip.input_pins.push_back(in);
+    auto out = pin("OUT", 69, dls::PinDirection::Output, 8);
+    out.position = {2.0F, 0.0F};
+    chip.output_pins.push_back(out);
+    dls::SubChipDescription component;
+    component.name = "E-ADD8";
+    component.id = 666;
+    component.label = "ALU";
+    component.group = "EXECUTE";
+    component.position = {0.0F, 0.0F};
+    component.semantic_id = "execute.alu";
+    component.implementation_id = "E-ADD8:v1";
+    component.raw = dls::Json::object{{"CustomInstanceField", 35}};
+    chip.subchips.push_back(component);
+    auto connection = wire({42, 0}, {666, 0});
+    connection.points = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}};
+    chip.wires.push_back(connection);
+    chip.layout_model = "stable-functional-slots-v8";
+    chip.raw = dls::Json::object{{"CustomChipField", 34}};
+
+    const auto chip_storage = dls::chip_to_storage(chip);
+    check(chip_storage.contains("components") && !chip_storage.contains("SubChips"),
+          "chip storage uses the new component schema rather than legacy JSON field names");
+    const auto& stored_component = chip_storage.at("components").as_array().front();
+    check(stored_component.at("semantic").as_string() == "execute.alu", "semantic role has a first-class storage field");
+    check(stored_component.at("implementation").as_string() == "E-ADD8:v1", "implementation identity has a first-class storage field");
+    check(stored_component.at("extensions").at("CustomInstanceField").as_int() == 35,
+          "component storage preserves unknown fields under extensions");
+    const auto chip_round_trip = dls::chip_from_storage(dls::parse_yaml(dls::dump_yaml(chip_storage)));
+    check(dls::dump_yaml(dls::chip_to_storage(chip_round_trip)) == dls::dump_yaml(chip_storage),
+          "chip storage round trip preserves the canonical storage model");
+}
+
 void logic_algebra_test() {
     using dls::LogicLevel;
     constexpr std::array levels{
@@ -200,11 +296,11 @@ void validation_contract_test() {
 
     const auto root=std::filesystem::temp_directory_path()/"dls-cpp-validation-contract-test";
     std::filesystem::remove_all(root);
-    std::filesystem::create_directories(root/"Chips");
+    std::filesystem::create_directories(root/"chips");
     dls::ProjectDescription pd;
     pd.project_name="invalid-contract";
     pd.custom_chip_names={"BAD"};
-    dls::project_to_json(pd).save(root/"ProjectDescription.json");
+    dls::save_yaml(dls::project_to_storage(pd),root/"project.yaml");
     dls::ChipDescription bad;
     bad.name="BAD";
     bad.size={4.0F,3.0F};
@@ -214,7 +310,7 @@ void validation_contract_test() {
     auto w=wire({42,0},{43,0});
     w.points={{-1.0F,0.0F},{1.0F,0.0F}};
     bad.wires.push_back(w);
-    dls::chip_to_json(bad).save(root/"Chips"/"BAD.json");
+    dls::save_yaml(dls::chip_to_storage(bad),root/"chips"/"BAD.yaml");
     const auto project=dls::Project::load(root);
     const auto issues=project.validate();
     bool collision_found{};
@@ -222,6 +318,76 @@ void validation_contract_test() {
     check(collision_found,"project validation rejects ambiguous root/subchip IDs");
     std::filesystem::remove_all(root);
 }
+
+void storage_migration_test() {
+    const auto root = std::filesystem::temp_directory_path() / "dls-cpp-storage-migration-test";
+    std::filesystem::remove_all(root);
+    std::filesystem::create_directories(root / "Chips");
+
+    dls::Json::parse(R"({
+        "ProjectName":"legacy migration",
+        "DLSVersion_LastSaved":"2.1.5",
+        "AllCustomChipNames":["A"],
+        "Prefs_SimTargetStepsPerSecond":1337,
+        "LegacyProjectExtension":"kept"
+    })").save(root / "ProjectDescription.json");
+    dls::Json::parse(R"({
+        "Name":"A",
+        "ShortName":"A",
+        "Size":{"x":4,"y":3},
+        "Colour":{"r":0.3,"g":0.3,"b":0.3,"a":1},
+        "SubChips":[{
+            "Name":"NAND",
+            "ID":42,
+            "SemanticID":"logic.nand",
+            "ImplementationID":"NAND",
+            "Position":{"x":0,"y":0}
+        }],
+        "LegacyChipExtension":42
+    })").save(root / "Chips" / "A.json");
+
+    check(dls::Project::requires_migration(root), "legacy JSON project requires migration before it can be used");
+    const auto migrated = dls::Project::load(root); // migration is mandatory on first open
+    check(!dls::Project::requires_migration(root), "opening a legacy project completes the required migration");
+    check(std::filesystem::exists(root / "project.yaml"), "required migration activates project.yaml");
+    check(std::filesystem::exists(root / "chips" / "A.yaml"), "required migration writes YAML chip files");
+    check(!std::filesystem::exists(root / "ProjectDescription.json"), "required migration removes legacy project JSON");
+    check(!std::filesystem::exists(root / "Chips" / "A.json"), "required migration removes legacy chip JSON");
+    check(migrated.description().sim_target_steps_per_second == 1337, "migration preserves project settings");
+    check(migrated.description().raw.contains("LegacyProjectExtension"), "migration preserves unknown project extensions");
+    const auto* migrated_chip = migrated.chips().find("A");
+    check(migrated_chip && migrated_chip->raw.contains("LegacyChipExtension"), "migration preserves unknown chip extensions");
+    check(migrated_chip && migrated_chip->subchips.size()==1 && migrated_chip->subchips[0].semantic_id==std::optional<std::string>{"logic.nand"},
+          "legacy semantic identity is imported into the current model");
+    check(migrated.validate().empty(), "migrated project validates");
+
+    if (migrated_chip) {
+        const auto before = dls::dump_yaml(dls::chip_to_storage(*migrated_chip));
+        migrated.save_all();
+        const auto reloaded = dls::Project::load(root);
+        const auto* after_chip = reloaded.chips().find("A");
+        check(after_chip && dls::dump_yaml(dls::chip_to_storage(*after_chip)) == before,
+              "current YAML save is canonical after legacy migration");
+        check(!std::filesystem::exists(root / "ProjectDescription.json") && !std::filesystem::exists(root / "Chips"),
+              "current saves never recreate legacy JSON storage");
+    }
+    std::filesystem::remove_all(root);
+
+    const auto invalid_root = std::filesystem::temp_directory_path() / "dls-cpp-storage-migration-failure-test";
+    std::filesystem::remove_all(invalid_root);
+    std::filesystem::create_directories(invalid_root / "Chips");
+    dls::Json::parse(R"({"ProjectName":"broken","AllCustomChipNames":["MISSING"]})")
+        .save(invalid_root / "ProjectDescription.json");
+    bool rejected{};
+    try { (void)dls::Project::load(invalid_root); }
+    catch (const std::runtime_error& error) { rejected = std::string_view{error.what()}.contains("refusing to migrate invalid legacy project"); }
+    check(rejected, "invalid legacy project is rejected before YAML activation");
+    check(std::filesystem::exists(invalid_root / "ProjectDescription.json"), "failed migration keeps the legacy source intact");
+    check(!std::filesystem::exists(invalid_root / "project.yaml"), "failed migration never activates a partial YAML project");
+    check(!std::filesystem::exists(invalid_root / ".dls-yaml-migration"), "failed migration removes its staging directory");
+    std::filesystem::remove_all(invalid_root);
+}
+
 
 void simulator_test() {
     dls::ChipLibrary library;
@@ -357,8 +523,8 @@ void simulator_test() {
         const auto* board=cap_project.chips().find(name);
         int rom_count=0; int cpu_id=-1; int rom_id=-1;
         for(const auto& child:board->subchips) {
-            if(child.raw.is_object() && child.raw.contains("SemanticID") && child.raw.at("SemanticID").is_string()) {
-                const auto role=child.raw.at("SemanticID").as_string();
+            if(child.semantic_id) {
+                const auto& role=*child.semantic_id;
                 if(role=="memory.program_rom") { ++rom_count; rom_id=child.id; check(child.name=="E-CAP-PROGRAM-ROM","every board uses capacitor program ROM"); }
                 if(role=="cpu.core") cpu_id=child.id;
             }
@@ -427,8 +593,8 @@ void simulator_test() {
         const auto* board=cap_project.chips().find(name);
         int ram_count=0; int cpu_id=-1; int ram_id=-1;
         for(const auto& child:board->subchips) {
-            if(child.raw.is_object() && child.raw.contains("SemanticID") && child.raw.at("SemanticID").is_string()) {
-                const auto role=child.raw.at("SemanticID").as_string();
+            if(child.semantic_id) {
+                const auto& role=*child.semantic_id;
                 if(role=="memory.data_ram") { ++ram_count; ram_id=child.id; check(child.name=="E-CAP-DATA-RAM256X8","every board uses external capacitor data RAM"); }
                 if(role=="cpu.core") cpu_id=child.id;
             }
@@ -449,11 +615,12 @@ void simulator_test() {
 void hierarchy_depth_test() {
     const auto root = std::filesystem::temp_directory_path() / "dls-cpp-hierarchy-cycle-test";
     std::filesystem::remove_all(root);
-    std::filesystem::create_directories(root / "Chips");
+    std::filesystem::create_directories(root / "chips");
 
     dls::ProjectDescription description;
     description.project_name = "hierarchy-cycle";
-    dls::project_to_json(description).save(root / "ProjectDescription.json");
+    description.custom_chip_names = {"A", "B"};
+    dls::save_yaml(dls::project_to_storage(description), root / "project.yaml");
 
     dls::ChipDescription a;
     a.name = "A";
@@ -461,8 +628,8 @@ void hierarchy_depth_test() {
     dls::ChipDescription b;
     b.name = "B";
     b.subchips.push_back({.name="A", .id=2});
-    dls::chip_to_json(a).save(root / "Chips" / "A.json");
-    dls::chip_to_json(b).save(root / "Chips" / "B.json");
+    dls::save_yaml(dls::chip_to_storage(a), root / "chips" / "A.yaml");
+    dls::save_yaml(dls::chip_to_storage(b), root / "chips" / "B.yaml");
 
     bool rejected{};
     try {
@@ -807,6 +974,9 @@ void execution_test() {
 
 int main() {
     json_test();
+    yaml_test();
+    storage_test();
+    storage_migration_test();
     logic_algebra_test();
     netlist_test();
     simulator_test();

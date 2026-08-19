@@ -1,0 +1,1383 @@
+format: dls-chip
+version: 1
+name: E-DEC16
+symbol:
+  colour: [0.48, 0.43, 0.64, 1]
+  size: [3, 2.4]
+  name_location: centre
+pins:
+  inputs:
+    - name: ADDR
+      id: 100000205
+      position: [-11, 0]
+      bits: 4
+      colour: blue
+      value_display: 1
+  outputs:
+    - name: A0
+      id: 100000206
+      position: [11, 7.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A1
+      id: 100000207
+      position: [11, 6.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A2
+      id: 100000208
+      position: [11, 5.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A3
+      id: 100000209
+      position: [11, 4.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A4
+      id: 100000210
+      position: [11, 3.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A5
+      id: 100000211
+      position: [11, 2.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A6
+      id: 100000212
+      position: [11, 1.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A7
+      id: 100000213
+      position: [11, 0.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A8
+      id: 100000214
+      position: [11, -0.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A9
+      id: 100000215
+      position: [11, -1.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A10
+      id: 100000216
+      position: [11, -2.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A11
+      id: 100000217
+      position: [11, -3.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A12
+      id: 100000218
+      position: [11, -4.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A13
+      id: 100000219
+      position: [11, -5.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A14
+      id: 100000220
+      position: [11, -6.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A15
+      id: 100000221
+      position: [11, -7.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+components:
+  - id: 100000222
+    chip: '4-1BIT'
+    position: [-3.45, 0]
+    output_colours:
+      - colour: red
+        pin: 1
+      - colour: red
+        pin: 2
+      - colour: red
+        pin: 3
+      - colour: red
+        pin: 4
+  - id: 100000223
+    chip: E-NOT
+    position: [-1.45, 7.05]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000224
+    chip: E-NOT
+    position: [-1.45, 2.9]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000225
+    chip: E-NOT
+    position: [-1.45, -2.9]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000226
+    chip: E-NOT
+    position: [-1.45, -7.05]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000227
+    chip: E-AND4
+    position: [3.55, 14.2]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000228
+    chip: E-AND4
+    position: [3.55, 12.75]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000229
+    chip: E-AND4
+    position: [3.55, 11.3]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000230
+    chip: E-AND4
+    position: [3.55, 9.85]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000231
+    chip: E-AND4
+    position: [3.55, 8.4]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000232
+    chip: E-AND4
+    position: [3.55, 5.7]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000233
+    chip: E-AND4
+    position: [3.55, 4.25]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000234
+    chip: E-AND4
+    position: [3.55, 1.55]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000235
+    chip: E-AND4
+    position: [3.55, -1.55]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000236
+    chip: E-AND4
+    position: [3.55, -4.25]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000237
+    chip: E-AND4
+    position: [3.55, -5.7]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000238
+    chip: E-AND4
+    position: [3.55, -8.4]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000239
+    chip: E-AND4
+    position: [3.55, -9.85]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000240
+    chip: E-AND4
+    position: [3.55, -11.3]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000241
+    chip: E-AND4
+    position: [3.55, -12.75]
+    output_colours:
+      - colour: red
+        pin: 100000046
+  - id: 100000242
+    chip: E-AND4
+    position: [3.55, -14.2]
+    output_colours:
+      - colour: red
+        pin: 100000046
+wires:
+  - from:
+      owner: 100000205
+      pin: 0
+    to:
+      owner: 100000222
+      pin: 0
+    connection: 0
+    points:
+      - [-11, 0]
+      - [-4.25, 0]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000223
+      pin: 100000001
+    connection: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, 7.05]
+      - [-2.1, 7.05]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000224
+      pin: 100000001
+    connection: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.1, -0.13]
+      - [-2.1, 2.9]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000225
+      pin: 100000001
+    connection: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.1, 0.13]
+      - [-2.1, -2.9]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000226
+      pin: 100000001
+    connection: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -7.05]
+      - [-2.1, -7.05]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000227
+      pin: 100000042
+    connection: 0
+    points:
+      - [-0.8, 7.05]
+      - [-0.8, 14.49]
+      - [2.85, 14.49]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000227
+      pin: 100000043
+    connection: 0
+    points:
+      - [-0.8, 2.9]
+      - [2.57, 2.9]
+      - [2.57, 14.296667]
+      - [2.85, 14.296667]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000227
+      pin: 100000044
+    connection: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.57, -2.9]
+      - [2.57, 14.103333]
+      - [2.85, 14.103333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000227
+      pin: 100000045
+    connection: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 13.91]
+      - [2.85, 13.91]
+  - from:
+      owner: 100000227
+      pin: 100000046
+    to:
+      owner: 100000206
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 14.2]
+      - [11, 14.2]
+      - [11, 7.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000228
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, 13.04]
+      - [2.85, 13.04]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000228
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [2.57, 2.9]
+      - [2.57, 12.846667]
+      - [2.85, 12.846667]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000228
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.57, -2.9]
+      - [2.57, 12.653333]
+      - [2.85, 12.653333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000228
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 12.46]
+      - [2.85, 12.46]
+  - from:
+      owner: 100000228
+      pin: 100000046
+    to:
+      owner: 100000207
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 12.75]
+      - [11, 12.75]
+      - [11, 6.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000229
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [-0.8, 11.59]
+      - [2.85, 11.59]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000229
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, 11.396667]
+      - [2.85, 11.396667]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000229
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.57, -2.9]
+      - [2.57, 11.203333]
+      - [2.85, 11.203333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000229
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 11.01]
+      - [2.85, 11.01]
+  - from:
+      owner: 100000229
+      pin: 100000046
+    to:
+      owner: 100000208
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 11.3]
+      - [11, 11.3]
+      - [11, 5.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000230
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, 10.14]
+      - [2.85, 10.14]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000230
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, 9.946667]
+      - [2.85, 9.946667]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000230
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.57, -2.9]
+      - [2.57, 9.753333]
+      - [2.85, 9.753333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000230
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 9.56]
+      - [2.85, 9.56]
+  - from:
+      owner: 100000230
+      pin: 100000046
+    to:
+      owner: 100000209
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 9.85]
+      - [11, 9.85]
+      - [11, 4.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000231
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [2.85, 7.05]
+      - [2.85, 8.69]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000231
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [2.57, 2.9]
+      - [2.57, 8.496667]
+      - [2.85, 8.496667]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000231
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, 8.303333]
+      - [2.85, 8.303333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000231
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 8.11]
+      - [2.85, 8.11]
+  - from:
+      owner: 100000231
+      pin: 100000046
+    to:
+      owner: 100000210
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 8.4]
+      - [11, 8.4]
+      - [11, 3.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000232
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, 5.99]
+      - [2.85, 5.99]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000232
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [-0.8, 5.796667]
+      - [2.85, 5.796667]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000232
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, 5.603333]
+      - [2.85, 5.603333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000232
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 5.41]
+      - [2.85, 5.41]
+  - from:
+      owner: 100000232
+      pin: 100000046
+    to:
+      owner: 100000211
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 5.7]
+      - [11, 5.7]
+      - [11, 2.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000233
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [-0.8, 4.54]
+      - [2.85, 4.54]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000233
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, 4.346667]
+      - [2.85, 4.346667]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000233
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, 4.153333]
+      - [2.85, 4.153333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000233
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 3.96]
+      - [2.85, 3.96]
+  - from:
+      owner: 100000233
+      pin: 100000046
+    to:
+      owner: 100000212
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 4.25]
+      - [11, 4.25]
+      - [11, 1.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000234
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [2.85, -0.39]
+      - [2.85, 1.84]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000234
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [2.85, -0.13]
+      - [2.85, 1.646667]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000234
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [2.85, 0.13]
+      - [2.85, 1.453333]
+  - from:
+      owner: 100000226
+      pin: 100000002
+    to:
+      owner: 100000234
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.8, -7.05]
+      - [2.57, -7.05]
+      - [2.57, 1.26]
+      - [2.85, 1.26]
+  - from:
+      owner: 100000234
+      pin: 100000046
+    to:
+      owner: 100000213
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, 1.55]
+      - [11, 1.55]
+      - [11, 0.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000235
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [2.57, 7.05]
+      - [2.57, -1.26]
+      - [2.85, -1.26]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000235
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [-0.8, -1.453333]
+      - [2.85, -1.453333]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000235
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.85, -2.9]
+      - [2.85, -1.646667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000235
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [2.85, 0.39]
+      - [2.85, -1.84]
+  - from:
+      owner: 100000235
+      pin: 100000046
+    to:
+      owner: 100000214
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -1.55]
+      - [11, -1.55]
+      - [11, -0.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000236
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, -3.96]
+      - [2.85, -3.96]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000236
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [2.57, 2.9]
+      - [2.57, -4.153333]
+      - [2.85, -4.153333]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000236
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.85, -2.9]
+      - [2.85, -4.346667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000236
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -4.54]
+      - [2.85, -4.54]
+  - from:
+      owner: 100000236
+      pin: 100000046
+    to:
+      owner: 100000215
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -4.25]
+      - [11, -4.25]
+      - [11, -1.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000237
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [2.57, 7.05]
+      - [2.57, -5.41]
+      - [2.85, -5.41]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000237
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, -5.603333]
+      - [2.85, -5.603333]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000237
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [-0.8, -5.796667]
+      - [2.85, -5.796667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000237
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -5.99]
+      - [2.85, -5.99]
+  - from:
+      owner: 100000237
+      pin: 100000046
+    to:
+      owner: 100000216
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -5.7]
+      - [11, -5.7]
+      - [11, -2.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000238
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, -8.11]
+      - [2.85, -8.11]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000238
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, -8.303333]
+      - [2.85, -8.303333]
+  - from:
+      owner: 100000225
+      pin: 100000002
+    to:
+      owner: 100000238
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 7
+      segment: 0
+    points:
+      - [-0.8, -2.9]
+      - [2.57, -2.9]
+      - [2.57, -8.496667]
+      - [2.85, -8.496667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000238
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -8.69]
+      - [2.85, -8.69]
+  - from:
+      owner: 100000238
+      pin: 100000046
+    to:
+      owner: 100000217
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -8.4]
+      - [11, -8.4]
+      - [11, -3.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000239
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [2.57, 7.05]
+      - [2.57, -9.56]
+      - [2.85, -9.56]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000239
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [2.57, 2.9]
+      - [2.57, -9.753333]
+      - [2.85, -9.753333]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000239
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, -9.946667]
+      - [2.85, -9.946667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000239
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -10.14]
+      - [2.85, -10.14]
+  - from:
+      owner: 100000239
+      pin: 100000046
+    to:
+      owner: 100000218
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -9.85]
+      - [11, -9.85]
+      - [11, -4.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000240
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, -11.01]
+      - [2.85, -11.01]
+  - from:
+      owner: 100000224
+      pin: 100000002
+    to:
+      owner: 100000240
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 6
+      segment: 0
+    points:
+      - [-0.8, 2.9]
+      - [2.57, 2.9]
+      - [2.57, -11.203333]
+      - [2.85, -11.203333]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000240
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, -11.396667]
+      - [2.85, -11.396667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000240
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -11.59]
+      - [2.85, -11.59]
+  - from:
+      owner: 100000240
+      pin: 100000046
+    to:
+      owner: 100000219
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -11.3]
+      - [11, -11.3]
+      - [11, -5.5]
+  - from:
+      owner: 100000223
+      pin: 100000002
+    to:
+      owner: 100000241
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 5
+      segment: 0
+    points:
+      - [-0.8, 7.05]
+      - [2.57, 7.05]
+      - [2.57, -12.46]
+      - [2.85, -12.46]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000241
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, -12.653333]
+      - [2.85, -12.653333]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000241
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, -12.846667]
+      - [2.85, -12.846667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000241
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -13.04]
+      - [2.85, -13.04]
+  - from:
+      owner: 100000241
+      pin: 100000046
+    to:
+      owner: 100000220
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -12.75]
+      - [11, -12.75]
+      - [11, -6.5]
+  - from:
+      owner: 100000222
+      pin: 4
+    to:
+      owner: 100000242
+      pin: 100000042
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-2.65, -0.39]
+      - [-2.65, -13.91]
+      - [2.85, -13.91]
+  - from:
+      owner: 100000222
+      pin: 3
+    to:
+      owner: 100000242
+      pin: 100000043
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-2.65, -0.13]
+      - [-2.65, -14.103333]
+      - [2.85, -14.103333]
+  - from:
+      owner: 100000222
+      pin: 2
+    to:
+      owner: 100000242
+      pin: 100000044
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-2.65, 0.13]
+      - [-2.65, -14.296667]
+      - [2.85, -14.296667]
+  - from:
+      owner: 100000222
+      pin: 1
+    to:
+      owner: 100000242
+      pin: 100000045
+    connection: 1
+    branch:
+      wire: 4
+      segment: 0
+    points:
+      - [-2.65, 0.39]
+      - [-2.65, -14.49]
+      - [2.85, -14.49]
+  - from:
+      owner: 100000242
+      pin: 100000046
+    to:
+      owner: 100000221
+      pin: 0
+    connection: 0
+    points:
+      - [4.25, -14.2]
+      - [11, -14.2]
+      - [11, -7.5]

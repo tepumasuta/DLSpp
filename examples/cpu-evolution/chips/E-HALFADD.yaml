@@ -1,0 +1,123 @@
+format: dls-chip
+version: 1
+name: E-HALFADD
+short_name: HADD
+description: 'One-bit half adder'
+math_model: 'S=A^B; C=A&B'
+symbol:
+  colour: [0.2, 0.48, 0.42, 1]
+  size: [1.7, 1.2]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100000118
+      position: [-5, 0.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100000119
+      position: [-5, -0.5]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: SUM
+      id: 100000120
+      position: [5, 0.5]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: CARRY
+      id: 100000121
+      position: [5, -0.5]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000122
+    chip: E-XOR
+    position: [0, 1]
+    output_colours:
+      - colour: red
+        pin: 100000017
+  - id: 100000123
+    chip: E-AND
+    position: [0, -1]
+    output_colours:
+      - colour: red
+        pin: 100000006
+wires:
+  - from:
+      owner: 100000118
+      pin: 0
+    to:
+      owner: 100000122
+      pin: 100000015
+    connection: 0
+    points:
+      - [-5, 0.5]
+      - [-0.9, 0.5]
+      - [-0.9, 1.39]
+  - from:
+      owner: 100000119
+      pin: 0
+    to:
+      owner: 100000122
+      pin: 100000016
+    connection: 0
+    points:
+      - [-5, -0.5]
+      - [-5, 0.61]
+      - [-0.9, 0.61]
+  - from:
+      owner: 100000122
+      pin: 100000017
+    to:
+      owner: 100000120
+      pin: 0
+    connection: 0
+    points:
+      - [0.9, 1]
+      - [5, 1]
+      - [5, 0.5]
+  - from:
+      owner: 100000118
+      pin: 0
+    to:
+      owner: 100000123
+      pin: 100000004
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-5, 0.5]
+      - [-5, -0.71]
+      - [-0.7, -0.71]
+  - from:
+      owner: 100000119
+      pin: 0
+    to:
+      owner: 100000123
+      pin: 100000005
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [-5, -0.5]
+      - [-0.7, -0.5]
+      - [-0.7, -1.29]
+  - from:
+      owner: 100000123
+      pin: 100000006
+    to:
+      owner: 100000121
+      pin: 0
+    connection: 0
+    points:
+      - [0.7, -1]
+      - [5, -1]
+      - [5, -0.5]
