@@ -1,5 +1,7 @@
 #include "dls/project.hpp"
 #include "dls/netlist.hpp"
+#include "dls/storage.hpp"
+#include "dls/yaml.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -143,17 +145,19 @@ std::vector<std::string> ChipLibrary::names() const {
 }
 
 Project Project::load(const std::filesystem::path& directory) {
-    Project project;
-    project.directory_ = std::filesystem::absolute(directory);
-    const auto desc_path = project.directory_ / "ProjectDescription.json";
-    if (!std::filesystem::exists(desc_path)) throw std::runtime_error("ProjectDescription.json not found in " + project.directory_.string());
-    project.description_ = project_from_json(Json::load(desc_path));
+    const auto root = std::filesystem::absolute(directory);
+    if (!std::filesystem::exists(root / "project.yaml")) {
+        throw std::runtime_error("project.yaml not found in " + root.string());
+    }
 
-    const auto chips_dir = project.directory_ / "Chips";
-    if (!std::filesystem::is_directory(chips_dir)) throw std::runtime_error("Chips directory not found in " + project.directory_.string());
+    Project project;
+    project.directory_ = root;
+    project.description_ = project_from_storage(load_yaml(root / "project.yaml"));
+    const auto chips_dir = root / "chips";
+    if (!std::filesystem::is_directory(chips_dir)) throw std::runtime_error("chip directory not found in " + root.string());
     for (const auto& entry : std::filesystem::directory_iterator(chips_dir)) {
-        if (!entry.is_regular_file() || entry.path().extension() != ".json") continue;
-        auto chip = chip_from_json(Json::load(entry.path()));
+        if (!entry.is_regular_file() || entry.path().extension() != ".yaml") continue;
+        auto chip = chip_from_storage(load_yaml(entry.path()));
         if (chip.name.empty()) chip.name = entry.path().stem().string();
         project.chips_.add(std::move(chip));
     }
@@ -182,7 +186,7 @@ Project Project::load(const std::filesystem::path& directory) {
         stack.push_back(chip->name);
         int depth = 0;
         for (const auto& sub : chip->subchips) {
-            if (!project.chips_.find(sub.name)) continue; // built-ins/unknown types are leaves for hierarchy depth
+            if (!project.chips_.find(sub.name)) continue;
             depth = std::max(depth, 1 + depth_of(sub.name));
         }
         stack.pop_back();
@@ -192,20 +196,22 @@ Project Project::load(const std::filesystem::path& directory) {
         return depth;
     };
     for (const auto& name : project.chips_.names()) (void)depth_of(name);
-
     return project;
 }
 
 void Project::save_project_description() const {
-    throw std::runtime_error("legacy JSON project storage is read-only");
+    save_yaml(project_to_storage(description_), directory_ / "project.yaml");
 }
 
 void Project::save_chip(std::string_view name) const {
-    throw std::runtime_error("legacy JSON project storage is read-only");
+    const auto* chip = chips_.find(name);
+    if (!chip) throw std::runtime_error("cannot save unknown chip: " + std::string(name));
+    save_yaml(chip_to_storage(*chip), directory_ / "chips" / (chip->name + ".yaml"));
 }
 
 void Project::save_all() const {
-    throw std::runtime_error("legacy JSON project storage is read-only");
+    for (const auto& name : chips_.names()) save_chip(name);
+    save_project_description();
 }
 
 
@@ -218,19 +224,17 @@ int Project::hierarchy_depth(std::string_view chip_name) const {
 std::vector<ValidationIssue> Project::validate() const {
     std::vector<ValidationIssue> issues;
 
-    // ProjectDescription is an index, not an alternative source of truth.
-    // Keep it honest so a project saved by the editor can still be opened by
-    // tools that enumerate chips from AllCustomChipNames rather than scanning
-    // the directory themselves.
+    // The project document is an index, not an alternative source of truth.
+    // Keep its chip catalogue consistent with the chip documents.
     {
         std::unordered_set<std::string> described;
         for (const auto& name : description_.custom_chip_names) {
             const auto key = folded(name);
-            if (!described.insert(key).second) issues.push_back({"ProjectDescription", "duplicate custom chip name '" + name + "'"});
-            if (!chips_.find(name)) issues.push_back({"ProjectDescription", "listed custom chip does not exist: '" + name + "'"});
+            if (!described.insert(key).second) issues.push_back({"project", "duplicate custom chip name '" + name + "'"});
+            if (!chips_.find(name)) issues.push_back({"project", "listed custom chip does not exist: '" + name + "'"});
         }
         for (const auto& name : chips_.names()) {
-            if (!described.contains(folded(name))) issues.push_back({"ProjectDescription", "custom chip is not listed: '" + name + "'"});
+            if (!described.contains(folded(name))) issues.push_back({"project", "custom chip is not listed: '" + name + "'"});
         }
     }
 

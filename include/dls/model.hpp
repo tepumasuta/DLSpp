@@ -93,6 +93,8 @@ struct SubChipDescription {
     std::optional<Color> colour_override;
     std::vector<OutputPinColourInfo> output_pin_colours;
     Json internal_data;
+    // Opaque extension fields belonging to the current model. Legacy import
+    // filters all known JSON keys before placing anything here.
     Json raw;
 };
 
@@ -113,10 +115,8 @@ struct DisplayDescription {
 struct ChipDescription {
     std::string dls_version;
     std::string name;
-    // DLS-compatible projects do not require these three fields.  They are
-    // optional descriptive metadata used by this port for readable,
-    // explorable teaching circuits.  Unknown fields are already preserved by
-    // the serializer, so older DLS versions simply ignore them.
+    // Current DLS++ metadata. Legacy JSON is import-only; new fields are not
+    // projected back into the historical format.
     std::string short_name;
     std::string description;
     std::string math_model;
@@ -167,15 +167,6 @@ struct ProjectDescription {
     std::vector<ChipCollection> collections;
     Json raw;
 };
-
-[[nodiscard]] Vec2 vec2_from_json(const Json& json);
-[[nodiscard]] Color color_from_json(const Json& json);
-[[nodiscard]] PinAddress pin_address_from_json(const Json& json);
-[[nodiscard]] PinDescription pin_description_from_json(const Json& json);
-[[nodiscard]] SubChipDescription subchip_from_json(const Json& json);
-[[nodiscard]] WireDescription wire_from_json(const Json& json);
-[[nodiscard]] ChipDescription chip_from_json(const Json& json);
-[[nodiscard]] ProjectDescription project_from_json(const Json& json);
 
 [[nodiscard]] std::string chip_type_name(ChipType type);
 

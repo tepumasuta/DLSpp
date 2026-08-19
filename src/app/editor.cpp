@@ -727,22 +727,12 @@ std::string normalized_role(const SubChipDescription& sub) {
 }
 
 std::string semantic_identity(const SubChipDescription& sub) {
-    // SemanticID is a project-local extension.  DLS ignores unknown JSON
-    // fields and the serializer preserves them, which makes it suitable for
-    // stable architecture-diff identity without tying identity to layout,
-    // instance IDs, labels, or the concrete chip used to implement a role.
-    if (sub.raw.is_object() && sub.raw.contains("SemanticID")) {
-        const auto& value=sub.raw.at("SemanticID");
-        if (value.is_string() && !value.as_string().empty()) return upper(value.as_string());
-    }
+    if (sub.semantic_id && !sub.semantic_id->empty()) return upper(*sub.semantic_id);
     return normalized_role(sub);
 }
 
 std::string implementation_identity(const SubChipDescription& sub) {
-    if (sub.raw.is_object() && sub.raw.contains("ImplementationID")) {
-        const auto& value=sub.raw.at("ImplementationID");
-        if (value.is_string() && !value.as_string().empty()) return upper(value.as_string());
-    }
+    if (sub.implementation_id && !sub.implementation_id->empty()) return upper(*sub.implementation_id);
     return upper(sub.name);
 }
 
@@ -3262,12 +3252,9 @@ void Editor::draw_inspector() {
                 renderer_.text(x+14,meta_y,fit_text(renderer_,"GROUP "+*selected->group,0.80F,inspector_width-28.0F),0.80F,text_dim);
                 meta_y+=22.0F;
             }
-            if(selected->raw.is_object() && selected->raw.contains("SemanticID")) {
-                const auto& sid=selected->raw.at("SemanticID");
-                if(sid.is_string()) {
-                    renderer_.text_mono(x+14,meta_y,fit_text(renderer_,"ROLE  "+sid.as_string(),0.72F,inspector_width-28.0F,FontFace::Mono),0.72F,text_faint);
-                    meta_y+=22.0F;
-                }
+            if(selected->semantic_id) {
+                renderer_.text_mono(x+14,meta_y,fit_text(renderer_,"ROLE  "+*selected->semantic_id,0.72F,inspector_width-28.0F,FontFace::Mono),0.72F,text_faint);
+                meta_y+=22.0F;
             }
             if(type) renderer_.text(x+14,meta_y,"PINS  "+std::to_string(type->input_pins.size())+" IN / "+
                                     std::to_string(type->output_pins.size())+" OUT",0.84F,text_dim);

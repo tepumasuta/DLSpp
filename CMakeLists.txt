@@ -14,6 +14,7 @@ add_library(dls_core
     src/core/json.cpp
     src/core/yaml.cpp
     src/core/model.cpp
+    src/core/storage.cpp
     src/core/logic.cpp
     src/core/netlist.cpp
     src/core/project.cpp
