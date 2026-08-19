@@ -1,0 +1,88 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-05-MUX
+short_name: '05 MUX'
+description: 'Foundation 5: MUX'
+math_model: 'Y = (~S&A) | (S&B)'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001260
+      position: [-7, 2]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001261
+      position: [-7, 0]
+      bits: 1
+      colour: green
+      value_display: 0
+    - name: SEL
+      id: 100001262
+      position: [-7, -2]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001263
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001259
+    chip: E-MUX1
+    label: MUX
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000025
+wires:
+  - from:
+      owner: 100001260
+      pin: 0
+    to:
+      owner: 100001259
+      pin: 100000022
+    connection: 0
+    points:
+      - [-7, 2]
+      - [-0.9, 2]
+      - [-0.9, 0.44]
+  - from:
+      owner: 100001261
+      pin: 0
+    to:
+      owner: 100001259
+      pin: 100000023
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-0.9, 0]
+  - from:
+      owner: 100001262
+      pin: 0
+    to:
+      owner: 100001259
+      pin: 100000024
+    connection: 0
+    points:
+      - [-7, -2]
+      - [-0.9, -2]
+      - [-0.9, -0.44]
+  - from:
+      owner: 100001259
+      pin: 100000025
+    to:
+      owner: 100001263
+      pin: 0
+    connection: 0
+    points:
+      - [0.9, 0]
+      - [7, 0]

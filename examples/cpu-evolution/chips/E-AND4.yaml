@@ -1,0 +1,137 @@
+format: dls-chip
+version: 1
+name: E-AND4
+symbol:
+  colour: [0.3, 0.5, 0.6, 1]
+  size: [1.4, 1]
+  name_location: centre
+pins:
+  inputs:
+    - name: I0
+      id: 100000042
+      position: [-5, 1.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I1
+      id: 100000043
+      position: [-5, 0.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I2
+      id: 100000044
+      position: [-5, -0.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I3
+      id: 100000045
+      position: [-5, -1.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100000046
+      position: [5, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000047
+    chip: E-AND
+    position: [-1.85, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000048
+    chip: E-AND
+    position: [0, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000049
+    chip: E-AND
+    position: [1.85, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+wires:
+  - from:
+      owner: 100000042
+      pin: 0
+    to:
+      owner: 100000047
+      pin: 100000004
+    connection: 0
+    points:
+      - [-5, 1.5]
+      - [-2.55, 1.5]
+      - [-2.55, 0.29]
+  - from:
+      owner: 100000043
+      pin: 0
+    to:
+      owner: 100000047
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, 0.5]
+      - [-2.55, 0.5]
+      - [-2.55, -0.29]
+  - from:
+      owner: 100000047
+      pin: 100000006
+    to:
+      owner: 100000048
+      pin: 100000004
+    connection: 0
+    points:
+      - [-1.15, 0]
+      - [-0.7, 0]
+      - [-0.7, 0.29]
+  - from:
+      owner: 100000044
+      pin: 0
+    to:
+      owner: 100000048
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, -0.5]
+      - [-5, -0.78]
+      - [-0.7, -0.78]
+      - [-0.7, -0.29]
+  - from:
+      owner: 100000048
+      pin: 100000006
+    to:
+      owner: 100000049
+      pin: 100000004
+    connection: 0
+    points:
+      - [0.7, 0]
+      - [1.15, 0]
+      - [1.15, 0.29]
+  - from:
+      owner: 100000045
+      pin: 0
+    to:
+      owner: 100000049
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, -1.5]
+      - [1.15, -1.5]
+      - [1.15, -0.29]
+  - from:
+      owner: 100000049
+      pin: 100000006
+    to:
+      owner: 100000046
+      pin: 0
+    connection: 0
+    points:
+      - [2.55, 0]
+      - [5, 0]

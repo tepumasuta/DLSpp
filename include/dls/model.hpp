@@ -87,10 +87,14 @@ struct SubChipDescription {
     int id{};
     std::optional<std::string> label;
     std::optional<std::string> group;
+    std::optional<std::string> semantic_id;
+    std::optional<std::string> implementation_id;
     Vec2 position{};
     std::optional<Color> colour_override;
     std::vector<OutputPinColourInfo> output_pin_colours;
     Json internal_data;
+    // Opaque extension fields belonging to the current model. Legacy import
+    // filters all known JSON keys before placing anything here.
     Json raw;
 };
 
@@ -111,10 +115,8 @@ struct DisplayDescription {
 struct ChipDescription {
     std::string dls_version;
     std::string name;
-    // DLS-compatible projects do not require these three fields.  They are
-    // optional descriptive metadata used by this port for readable,
-    // explorable teaching circuits.  Unknown fields are already preserved by
-    // the serializer, so older DLS versions simply ignore them.
+    // Current DLS++ metadata. Legacy JSON is import-only; new fields are not
+    // projected back into the historical format.
     std::string short_name;
     std::string description;
     std::string math_model;
@@ -127,6 +129,22 @@ struct ChipDescription {
     std::vector<SubChipDescription> subchips;
     std::vector<WireDescription> wires;
     std::vector<DisplayDescription> displays;
+    std::optional<std::string> layout_model;
+    std::vector<std::string> functional_groups;
+    std::optional<bool> program_rom_model_backed;
+    Json raw;
+};
+
+struct StarredItem {
+    std::string name;
+    bool collection{};
+    Json raw;
+};
+
+struct ChipCollection {
+    std::string name;
+    std::vector<std::string> chips;
+    bool open{};
     Json raw;
 };
 
@@ -143,25 +161,12 @@ struct ProjectDescription {
     bool sim_paused{};
     int sim_target_steps_per_second{60};
     int sim_steps_per_clock_tick{1};
+    std::optional<std::string> created_at;
+    std::optional<std::string> last_saved_at;
+    std::vector<StarredItem> stars;
+    std::vector<ChipCollection> collections;
     Json raw;
 };
-
-[[nodiscard]] Vec2 vec2_from_json(const Json& json);
-[[nodiscard]] Json vec2_to_json(Vec2 value);
-[[nodiscard]] Color color_from_json(const Json& json);
-[[nodiscard]] Json color_to_json(Color value);
-[[nodiscard]] PinAddress pin_address_from_json(const Json& json);
-[[nodiscard]] Json pin_address_to_json(PinAddress value);
-[[nodiscard]] PinDescription pin_description_from_json(const Json& json);
-[[nodiscard]] Json pin_description_to_json(const PinDescription& value);
-[[nodiscard]] SubChipDescription subchip_from_json(const Json& json);
-[[nodiscard]] Json subchip_to_json(const SubChipDescription& value);
-[[nodiscard]] WireDescription wire_from_json(const Json& json);
-[[nodiscard]] Json wire_to_json(const WireDescription& value);
-[[nodiscard]] ChipDescription chip_from_json(const Json& json);
-[[nodiscard]] Json chip_to_json(const ChipDescription& value);
-[[nodiscard]] ProjectDescription project_from_json(const Json& json);
-[[nodiscard]] Json project_to_json(const ProjectDescription& value);
 
 [[nodiscard]] std::string chip_type_name(ChipType type);
 

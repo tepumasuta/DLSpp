@@ -1,0 +1,315 @@
+format: dls-chip
+version: 1
+name: E-RAM4X4
+short_name: 'CAP RAM4×4'
+description: 'Four words of four-bit capacitor storage. Address decode selects one capacitor word; selected read outputs share one bus. This is deliberately the same primitive memory for the whole CPU evolution.'
+math_model: 'row=decode(A1,A0); q[i][b]^+=D[b] on row[i]&WE&CLK; Y[b]=q[row][b]'
+symbol:
+  colour: [0.36, 0.31, 0.16, 1]
+  size: [16, 18]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100001210
+      position: [-11, 3]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: A0
+      id: 100001211
+      position: [-11, 1.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A1
+      id: 100001212
+      position: [-11, 0]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: WE
+      id: 100001213
+      position: [-11, -1.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: CLK
+      id: 100001214
+      position: [-11, -3]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001215
+      position: [11, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 211002010
+    chip: E-DEC2
+    label: WORD
+    position: [-5.9, 0]
+  - id: 211002020
+    chip: E-CAPWORD4
+    label: 'ROW 0'
+    position: [1.1, 21.3]
+  - id: 211002021
+    chip: E-CAPWORD4
+    label: 'ROW 1'
+    position: [1.1, 7.85]
+  - id: 211002022
+    chip: E-CAPWORD4
+    label: 'ROW 2'
+    position: [1.1, -7.85]
+  - id: 211002023
+    chip: E-CAPWORD4
+    label: 'ROW 3'
+    position: [1.1, -21.3]
+wires:
+  - from:
+      owner: 100001212
+      pin: 0
+    to:
+      owner: 211002010
+      pin: 100001153
+    connection: 0
+    points:
+      - [-11, 0]
+      - [-7.1, 0]
+      - [-7.1, 0.69]
+  - from:
+      owner: 100001211
+      pin: 0
+    to:
+      owner: 211002010
+      pin: 100001154
+    connection: 0
+    points:
+      - [-11, 1.5]
+      - [-7.1, 1.5]
+      - [-7.1, -0.69]
+  - from:
+      owner: 100001210
+      pin: 0
+    to:
+      owner: 211002020
+      pin: 211001001
+    connection: 0
+    points:
+      - [-11, 3]
+      - [-11, 27.59]
+      - [-4.9, 27.59]
+  - from:
+      owner: 211002010
+      pin: 100001155
+    to:
+      owner: 211002020
+      pin: 211001002
+    connection: 0
+    points:
+      - [-4.7, 0.69]
+      - [-5.18, 0.69]
+      - [-5.18, 23.396667]
+      - [-4.9, 23.396667]
+  - from:
+      owner: 100001213
+      pin: 0
+    to:
+      owner: 211002020
+      pin: 211001003
+    connection: 0
+    points:
+      - [-11, -1.5]
+      - [-11, 19.203333]
+      - [-4.9, 19.203333]
+  - from:
+      owner: 100001214
+      pin: 0
+    to:
+      owner: 211002020
+      pin: 211001004
+    connection: 0
+    points:
+      - [-11, -3]
+      - [-11, 15.01]
+      - [-4.9, 15.01]
+  - from:
+      owner: 211002020
+      pin: 211001005
+    to:
+      owner: 100001215
+      pin: 0
+    connection: 0
+    points:
+      - [7.1, 21.3]
+      - [11, 21.3]
+      - [11, 0]
+  - from:
+      owner: 100001210
+      pin: 0
+    to:
+      owner: 211002021
+      pin: 211001001
+    connection: 0
+    points:
+      - [-11, 3]
+      - [-4.9, 3]
+      - [-4.9, 14.14]
+  - from:
+      owner: 211002010
+      pin: 100001156
+    to:
+      owner: 211002021
+      pin: 211001002
+    connection: 0
+    points:
+      - [-4.7, 0.23]
+      - [-4.9, 0.23]
+      - [-4.9, 9.946667]
+  - from:
+      owner: 100001213
+      pin: 0
+    to:
+      owner: 211002021
+      pin: 211001003
+    connection: 0
+    points:
+      - [-11, -1.5]
+      - [-11, 5.753333]
+      - [-4.9, 5.753333]
+  - from:
+      owner: 100001214
+      pin: 0
+    to:
+      owner: 211002021
+      pin: 211001004
+    connection: 0
+    points:
+      - [-11, -3]
+      - [-11, 1.56]
+      - [-4.9, 1.56]
+  - from:
+      owner: 211002021
+      pin: 211001005
+    to:
+      owner: 100001215
+      pin: 0
+    connection: 0
+    points:
+      - [7.1, 7.85]
+      - [11, 7.85]
+      - [11, 0]
+  - from:
+      owner: 100001210
+      pin: 0
+    to:
+      owner: 211002022
+      pin: 211001001
+    connection: 0
+    points:
+      - [-11, 3]
+      - [-11, -1.56]
+      - [-4.9, -1.56]
+  - from:
+      owner: 211002010
+      pin: 100001157
+    to:
+      owner: 211002022
+      pin: 211001002
+    connection: 0
+    points:
+      - [-4.7, -0.23]
+      - [-4.9, -0.23]
+      - [-4.9, -5.753333]
+  - from:
+      owner: 100001213
+      pin: 0
+    to:
+      owner: 211002022
+      pin: 211001003
+    connection: 0
+    points:
+      - [-11, -1.5]
+      - [-4.9, -1.5]
+      - [-4.9, -9.946667]
+  - from:
+      owner: 100001214
+      pin: 0
+    to:
+      owner: 211002022
+      pin: 211001004
+    connection: 0
+    points:
+      - [-11, -3]
+      - [-4.9, -3]
+      - [-4.9, -14.14]
+  - from:
+      owner: 211002022
+      pin: 211001005
+    to:
+      owner: 100001215
+      pin: 0
+    connection: 0
+    points:
+      - [7.1, -7.85]
+      - [11, -7.85]
+      - [11, 0]
+  - from:
+      owner: 100001210
+      pin: 0
+    to:
+      owner: 211002023
+      pin: 211001001
+    connection: 0
+    points:
+      - [-11, 3]
+      - [-11, -15.01]
+      - [-4.9, -15.01]
+  - from:
+      owner: 211002010
+      pin: 100001158
+    to:
+      owner: 211002023
+      pin: 211001002
+    connection: 0
+    points:
+      - [-4.7, -0.69]
+      - [-5.18, -0.69]
+      - [-5.18, -19.203333]
+      - [-4.9, -19.203333]
+  - from:
+      owner: 100001213
+      pin: 0
+    to:
+      owner: 211002023
+      pin: 211001003
+    connection: 0
+    points:
+      - [-11, -1.5]
+      - [-11, -23.396667]
+      - [-4.9, -23.396667]
+  - from:
+      owner: 100001214
+      pin: 0
+    to:
+      owner: 211002023
+      pin: 211001004
+    connection: 0
+    points:
+      - [-11, -3]
+      - [-11, -27.59]
+      - [-4.9, -27.59]
+  - from:
+      owner: 211002023
+      pin: 211001005
+    to:
+      owner: 100001215
+      pin: 0
+    connection: 0
+    points:
+      - [7.1, -21.3]
+      - [11, -21.3]
+      - [11, 0]

@@ -86,6 +86,16 @@ Home             frame circuit
 
 Comparison mode has separate execution states and cameras for both sides.
 
+## Project files
+
+The current project format is versioned YAML: `project.yaml` plus `chips/*.yaml`. Historical `ProjectDescription.json` + `Chips/*.json` projects are **import-only**. A new DLS++ version never opens one as a writable legacy project: the first open performs the required one-way migration before the project is exposed to the editor, simulator, or CLI. You can run that boundary explicitly with:
+
+```sh
+./build/dls_cli migrate path/to/project
+```
+
+Migration is staged, reloaded and validated through the YAML implementation before `project.yaml` is activated. After successful activation the historical JSON files are removed. There is deliberately no YAML-to-legacy-JSON exporter, and new DLS++ features only need a representation in the current versioned format.
+
 ## CLI
 
 ```sh
@@ -118,7 +128,7 @@ The benchmark programs are in `examples/cpu-evolution/benchmarks`.
 include/dls/              simulator interfaces
 src/core/                 project model, netlist, simulator, CPU execution
 src/app/                  editor and renderer
-examples/cpu-evolution/   chips, boards, assembly programs and benchmark runner
+examples/cpu-evolution/   YAML chips, boards, assembly programs and benchmark runner
 tests/                    simulator and headless renderer tests
 screenshots/              images used by this README
 cpu-evolution.typ         notes on circuits and the CPU stages

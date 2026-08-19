@@ -1,0 +1,230 @@
+format: dls-chip
+version: 1
+name: BOARD-01-LITERAL-FDE
+short_name: 'CPU01 BOARD'
+symbol:
+  colour: [0.16, 0.4, 0.56, 1]
+  size: [3, 2.3]
+  name_location: centre
+layout:
+  program_rom_model_backed: true
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100000393
+      position: [-14, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: PC
+      id: 100000394
+      position: [15, 4]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: ACC
+      id: 100000395
+      position: [15, 2]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: FETCH
+      id: 100000398
+      position: [15, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: DECODE
+      id: 100000399
+      position: [15, -2]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: EXECUTE
+      id: 100000400
+      position: [15, -4]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000396
+    chip: CPU-01-LITERAL-FDE
+    label: CPU
+    semantic: cpu.core
+    implementation: CPU-01-LITERAL-FDE
+    position: [0, 0]
+    output_colours:
+      - colour: red
+        pin: 100000302
+      - colour: red
+        pin: 100000303
+      - colour: red
+        pin: 100000304
+      - colour: red
+        pin: 100000305
+      - colour: red
+        pin: 100000306
+  - id: 100000397
+    chip: E-CAP-PROGRAM-ROM
+    label: 'CAP ROM'
+    semantic: memory.program_rom
+    implementation: E-CAP-PROGRAM-ROM
+    position: [-8, 0]
+    output_colours:
+      - colour: red
+        pin: 100000244
+  - id: 213200001
+    chip: E-CAP-DATA-RAM256X8
+    label: 'CAP RAM'
+    semantic: memory.data_ram
+    implementation: E-CAP-DATA-RAM256X8
+    position: [8, 0]
+wires:
+  - from:
+      owner: 100000393
+      pin: 0
+    to:
+      owner: 100000396
+      pin: 100000301
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -1.78]
+      - [-4, -1.78]
+      - [-4, 0]
+  - from:
+      owner: 100000396
+      pin: 100000302
+    to:
+      owner: 100000394
+      pin: 0
+    connection: 1
+    points:
+      - [4, 4.89]
+      - [15, 4.89]
+      - [15, 4]
+  - from:
+      owner: 100000396
+      pin: 100000303
+    to:
+      owner: 100000395
+      pin: 0
+    connection: 0
+    points:
+      - [4, 3.492857]
+      - [15, 3.492857]
+      - [15, 2]
+  - from:
+      owner: 100000396
+      pin: 100000304
+    to:
+      owner: 100000398
+      pin: 0
+    connection: 0
+    points:
+      - [4, 2.095714]
+      - [4, 2.68]
+      - [15, 2.68]
+      - [15, 0]
+  - from:
+      owner: 100000396
+      pin: 100000305
+    to:
+      owner: 100000399
+      pin: 0
+    connection: 0
+    points:
+      - [4, 0.698571]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -2]
+  - from:
+      owner: 100000396
+      pin: 100000306
+    to:
+      owner: 100000400
+      pin: 0
+    connection: 0
+    points:
+      - [4, -0.698571]
+      - [4, -4]
+      - [15, -4]
+  - from:
+      owner: 100000396
+      pin: 213100017
+    to:
+      owner: 213200001
+      pin: 213020001
+    connection: 0
+    points:
+      - [4, -2.095714]
+      - [5.2, -2.095714]
+      - [5.2, 2.19]
+  - from:
+      owner: 100000396
+      pin: 213100018
+    to:
+      owner: 213200001
+      pin: 213020002
+    connection: 0
+    points:
+      - [4, -3.492857]
+      - [5.2, -3.492857]
+      - [5.2, 0.73]
+  - from:
+      owner: 100000396
+      pin: 213100019
+    to:
+      owner: 213200001
+      pin: 213020003
+    connection: 0
+    points:
+      - [4, -4.89]
+      - [5.2, -4.89]
+      - [5.2, -0.73]
+  - from:
+      owner: 213200001
+      pin: 213020005
+    to:
+      owner: 100000396
+      pin: 213100016
+    connection: 0
+    points:
+      - [10.8, 0]
+      - [-4, 0]
+      - [-4, -4.89]
+  - from:
+      owner: 100000393
+      pin: 0
+    to:
+      owner: 213200001
+      pin: 213020004
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -5.38]
+      - [5.2, -5.38]
+      - [5.2, -2.19]
+  - from:
+      owner: 100000396
+      pin: 100000302
+    to:
+      owner: 100000397
+      pin: 100000243
+    connection: 0
+    points:
+      - [4, 4.89]
+      - [-10.4, 4.89]
+      - [-10.4, 0]
+  - from:
+      owner: 100000397
+      pin: 100000244
+    to:
+      owner: 100000396
+      pin: 100000300
+    connection: 0
+    points:
+      - [-5.6, 0]
+      - [-4, 0]
+      - [-4, 4.89]

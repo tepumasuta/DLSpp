@@ -1,0 +1,130 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-09-DEC2
+short_name: '09 DEC2'
+description: 'Foundation 9: DEC2'
+math_model: 'D[k] = [(A,B)=k]'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001278
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001279
+      position: [-7, -1]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: D0
+      id: 100001280
+      position: [7, 3]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: D1
+      id: 100001281
+      position: [7, 1]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: D2
+      id: 100001282
+      position: [7, -1]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: D3
+      id: 100001283
+      position: [7, -3]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001277
+    chip: E-DEC2
+    label: DEC2
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100001155
+      - colour: white
+        pin: 100001156
+      - colour: white
+        pin: 100001157
+      - colour: white
+        pin: 100001158
+wires:
+  - from:
+      owner: 100001278
+      pin: 0
+    to:
+      owner: 100001277
+      pin: 100001153
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-1.2, 1]
+      - [-1.2, 0.69]
+  - from:
+      owner: 100001279
+      pin: 0
+    to:
+      owner: 100001277
+      pin: 100001154
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-1.2, -1]
+      - [-1.2, -0.69]
+  - from:
+      owner: 100001277
+      pin: 100001155
+    to:
+      owner: 100001280
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, 0.69]
+      - [7, 0.69]
+      - [7, 3]
+  - from:
+      owner: 100001277
+      pin: 100001156
+    to:
+      owner: 100001281
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, 0.23]
+      - [7, 0.23]
+      - [7, 1]
+  - from:
+      owner: 100001277
+      pin: 100001157
+    to:
+      owner: 100001282
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, -0.23]
+      - [7, -0.23]
+      - [7, -1]
+  - from:
+      owner: 100001277
+      pin: 100001158
+    to:
+      owner: 100001283
+      pin: 0
+    connection: 0
+    points:
+      - [1.2, -0.69]
+      - [7, -0.69]
+      - [7, -3]

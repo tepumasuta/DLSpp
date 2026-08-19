@@ -1,0 +1,192 @@
+format: dls-chip
+version: 1
+name: BOARD-04-MICROCODED
+short_name: 'CPU04 BOARD'
+symbol:
+  colour: [0.16, 0.4, 0.56, 1]
+  size: [3, 2.3]
+  name_location: centre
+layout:
+  program_rom_model_backed: true
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100000411
+      position: [-14, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: PC
+      id: 100000412
+      position: [15, 2]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: ACC
+      id: 100000413
+      position: [15, 0]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: uPC
+      id: 100000416
+      position: [15, -2]
+      bits: 4
+      colour: white
+      value_display: 3
+components:
+  - id: 100000414
+    chip: CPU-04-MICROCODED
+    label: CPU
+    semantic: cpu.core
+    implementation: CPU-04-MICROCODED
+    position: [0, 0]
+    output_colours:
+      - colour: red
+        pin: 100000347
+      - colour: red
+        pin: 100000348
+      - colour: red
+        pin: 100000349
+  - id: 100000415
+    chip: E-CAP-PROGRAM-ROM
+    label: 'CAP ROM'
+    semantic: memory.program_rom
+    implementation: E-CAP-PROGRAM-ROM
+    position: [-8, 0]
+    output_colours:
+      - colour: red
+        pin: 100000244
+  - id: 213200004
+    chip: E-CAP-DATA-RAM256X8
+    label: 'CAP RAM'
+    semantic: memory.data_ram
+    implementation: E-CAP-DATA-RAM256X8
+    position: [8, 0]
+wires:
+  - from:
+      owner: 100000411
+      pin: 0
+    to:
+      owner: 100000414
+      pin: 100000346
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -1.78]
+      - [-4, -1.78]
+      - [-4, 0]
+  - from:
+      owner: 100000414
+      pin: 100000347
+    to:
+      owner: 100000412
+      pin: 0
+    connection: 1
+    points:
+      - [4, 3.74]
+      - [15, 3.74]
+      - [15, 2]
+  - from:
+      owner: 100000414
+      pin: 100000348
+    to:
+      owner: 100000413
+      pin: 0
+    connection: 0
+    points:
+      - [4, 2.244]
+      - [4, 2.68]
+      - [15, 2.68]
+      - [15, 0]
+  - from:
+      owner: 100000414
+      pin: 100000349
+    to:
+      owner: 100000416
+      pin: 0
+    connection: 0
+    points:
+      - [4, 0.748]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -2]
+  - from:
+      owner: 100000414
+      pin: 213100065
+    to:
+      owner: 213200004
+      pin: 213020001
+    connection: 0
+    points:
+      - [4, -0.748]
+      - [5.2, -0.748]
+      - [5.2, 2.19]
+  - from:
+      owner: 100000414
+      pin: 213100066
+    to:
+      owner: 213200004
+      pin: 213020002
+    connection: 0
+    points:
+      - [4, -2.244]
+      - [5.2, -2.244]
+      - [5.2, 0.73]
+  - from:
+      owner: 100000414
+      pin: 213100067
+    to:
+      owner: 213200004
+      pin: 213020003
+    connection: 0
+    points:
+      - [4, -3.74]
+      - [5.2, -3.74]
+      - [5.2, -0.73]
+  - from:
+      owner: 213200004
+      pin: 213020005
+    to:
+      owner: 100000414
+      pin: 213100064
+    connection: 0
+    points:
+      - [10.8, 0]
+      - [-4, 0]
+      - [-4, -3.74]
+  - from:
+      owner: 100000411
+      pin: 0
+    to:
+      owner: 213200004
+      pin: 213020004
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -4.23]
+      - [5.2, -4.23]
+      - [5.2, -2.19]
+  - from:
+      owner: 100000414
+      pin: 100000347
+    to:
+      owner: 100000415
+      pin: 100000243
+    connection: 0
+    points:
+      - [4, 3.74]
+      - [-10.4, 3.74]
+      - [-10.4, 0]
+  - from:
+      owner: 100000415
+      pin: 100000244
+    to:
+      owner: 100000414
+      pin: 100000345
+    connection: 0
+    points:
+      - [-5.6, 0]
+      - [-4, 0]
+      - [-4, 3.74]
