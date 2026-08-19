@@ -1,0 +1,214 @@
+format: dls-chip
+version: 1
+name: BOARD-11-MICRO-OPS
+short_name: 'CPU11 BOARD'
+description: 'Run this architecture on the shared SebLague cellular-automaton program. Outputs are live architectural probes.'
+symbol:
+  colour: [0.14, 0.22, 0.34, 1]
+  size: [18, 10]
+  name_location: centre
+layout:
+  program_rom_model_backed: true
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100001087
+      position: [-14, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: PC
+      id: 100001409
+      position: [15, 3.2]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: A
+      id: 100001410
+      position: [15, 1.6]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001411
+      position: [15, 0]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: MAR
+      id: 100001412
+      position: [15, -1.6]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: HALT
+      id: 100001413
+      position: [15, -3.2]
+      bits: 1
+      colour: orange
+      value_display: 0
+components:
+  - id: 100001088
+    chip: CPU-11-MICRO-OPS
+    label: CPU
+    semantic: cpu.core
+    implementation: CPU-11-MICRO-OPS
+    position: [0, 0]
+  - id: 191000011
+    chip: E-CAP-PROGRAM-ROM
+    label: 'CAP ROM'
+    semantic: memory.program_rom
+    implementation: E-CAP-PROGRAM-ROM
+    position: [-8, 0]
+  - id: 213200011
+    chip: E-CAP-DATA-RAM256X8
+    label: 'CAP RAM'
+    semantic: memory.data_ram
+    implementation: E-CAP-DATA-RAM256X8
+    position: [8, 0]
+wires:
+  - from:
+      owner: 100001087
+      pin: 0
+    to:
+      owner: 100001088
+      pin: 100001078
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, 5.465]
+      - [-4, 5.465]
+  - from:
+      owner: 100001088
+      pin: 100001404
+    to:
+      owner: 100001409
+      pin: 0
+    connection: 0
+    points:
+      - [4, 5.465]
+      - [15, 5.465]
+      - [15, 3.2]
+  - from:
+      owner: 100001088
+      pin: 100001405
+    to:
+      owner: 100001410
+      pin: 0
+    connection: 0
+    points:
+      - [4, 4.09875]
+      - [15, 4.09875]
+      - [15, 1.6]
+  - from:
+      owner: 100001088
+      pin: 100001406
+    to:
+      owner: 100001411
+      pin: 0
+    connection: 0
+    points:
+      - [4, 2.7325]
+      - [15, 2.7325]
+      - [15, 0]
+  - from:
+      owner: 100001088
+      pin: 100001407
+    to:
+      owner: 100001412
+      pin: 0
+    connection: 0
+    points:
+      - [4, 1.36625]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -1.6]
+  - from:
+      owner: 100001088
+      pin: 100001408
+    to:
+      owner: 100001413
+      pin: 0
+    connection: 0
+    points:
+      - [4, 0]
+      - [4, -3.2]
+      - [15, -3.2]
+  - from:
+      owner: 100001088
+      pin: 213100177
+    to:
+      owner: 213200011
+      pin: 213020001
+    connection: 0
+    points:
+      - [4, -2.7325]
+      - [5.2, -2.7325]
+      - [5.2, 2.19]
+  - from:
+      owner: 100001088
+      pin: 213100178
+    to:
+      owner: 213200011
+      pin: 213020002
+    connection: 0
+    points:
+      - [4, -4.09875]
+      - [5.2, -4.09875]
+      - [5.2, 0.73]
+  - from:
+      owner: 100001088
+      pin: 213100179
+    to:
+      owner: 213200011
+      pin: 213020003
+    connection: 0
+    points:
+      - [4, -5.465]
+      - [5.2, -5.465]
+      - [5.2, -0.73]
+  - from:
+      owner: 213200011
+      pin: 213020005
+    to:
+      owner: 100001088
+      pin: 213100176
+    connection: 0
+    points:
+      - [10.8, 0]
+      - [-4, 0]
+      - [-4, -5.465]
+  - from:
+      owner: 100001087
+      pin: 0
+    to:
+      owner: 213200011
+      pin: 213020004
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -5.955]
+      - [5.2, -5.955]
+      - [5.2, -2.19]
+  - from:
+      owner: 100001088
+      pin: 212100111
+    to:
+      owner: 191000011
+      pin: 100000243
+    connection: 0
+    points:
+      - [4, -1.36625]
+      - [-10.4, -1.36625]
+      - [-10.4, 0]
+  - from:
+      owner: 191000011
+      pin: 100000244
+    to:
+      owner: 100001088
+      pin: 212100110
+    connection: 0
+    points:
+      - [-5.6, 0]
+      - [-4, 0]
