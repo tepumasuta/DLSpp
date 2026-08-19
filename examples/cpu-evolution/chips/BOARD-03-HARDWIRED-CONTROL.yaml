@@ -1,0 +1,250 @@
+format: dls-chip
+version: 1
+name: BOARD-03-HARDWIRED-CONTROL
+short_name: 'CPU03 BOARD'
+description: 'Run the connected hardwired-control teaching circuit with the shared program ROM.'
+symbol:
+  colour: [0.14, 0.22, 0.34, 1]
+  size: [18, 10]
+  name_location: centre
+pins:
+  inputs:
+    - name: CLOCK
+      id: 193001001
+      position: [-14, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: PC
+      id: 193001002
+      position: [15, 4]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: ACC
+      id: 193001003
+      position: [15, 2.6666667]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: S0
+      id: 193001004
+      position: [15, 1.3333334]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S1
+      id: 193001005
+      position: [15, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S2
+      id: 193001006
+      position: [15, -1.3333334]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S3
+      id: 193001007
+      position: [15, -2.6666667]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S4
+      id: 193001008
+      position: [15, -4]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001011
+    chip: CPU-03-HARDWIRED-CONTROL
+    label: CPU
+    semantic: cpu.core
+    implementation: CPU-03-HARDWIRED-CONTROL
+    position: [0, 0]
+  - id: 191000003
+    chip: E-CAP-PROGRAM-ROM
+    label: 'CAP ROM'
+    semantic: memory.program_rom
+    implementation: E-CAP-PROGRAM-ROM
+    position: [-8, 0]
+  - id: 213200003
+    chip: E-CAP-DATA-RAM256X8
+    label: 'CAP RAM'
+    semantic: memory.data_ram
+    implementation: E-CAP-DATA-RAM256X8
+    position: [8, 0]
+wires:
+  - from:
+      owner: 193001001
+      pin: 0
+    to:
+      owner: 100001011
+      pin: 193000002
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -1.78]
+      - [-4, -1.78]
+      - [-4, 0]
+  - from:
+      owner: 100001011
+      pin: 193000003
+    to:
+      owner: 193001002
+      pin: 0
+    connection: 0
+    points:
+      - [4, 6.04]
+      - [15, 6.04]
+      - [15, 4]
+  - from:
+      owner: 100001011
+      pin: 193000004
+    to:
+      owner: 193001003
+      pin: 0
+    connection: 0
+    points:
+      - [4, 4.697778]
+      - [15, 4.697778]
+      - [15, 2.666667]
+  - from:
+      owner: 100001011
+      pin: 193000005
+    to:
+      owner: 193001004
+      pin: 0
+    connection: 0
+    points:
+      - [4, 3.355556]
+      - [15, 3.355556]
+      - [15, 1.333333]
+  - from:
+      owner: 100001011
+      pin: 193000006
+    to:
+      owner: 193001005
+      pin: 0
+    connection: 0
+    points:
+      - [4, 2.013333]
+      - [4, 2.68]
+      - [15, 2.68]
+      - [15, 0]
+  - from:
+      owner: 100001011
+      pin: 193000007
+    to:
+      owner: 193001006
+      pin: 0
+    connection: 0
+    points:
+      - [4, 0.671111]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -1.333333]
+  - from:
+      owner: 100001011
+      pin: 193000008
+    to:
+      owner: 193001007
+      pin: 0
+    connection: 0
+    points:
+      - [4, -0.671111]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -2.666667]
+  - from:
+      owner: 100001011
+      pin: 193000009
+    to:
+      owner: 193001008
+      pin: 0
+    connection: 0
+    points:
+      - [4, -2.013333]
+      - [4, -4]
+      - [15, -4]
+  - from:
+      owner: 100001011
+      pin: 213100049
+    to:
+      owner: 213200003
+      pin: 213020001
+    connection: 0
+    points:
+      - [4, -3.355556]
+      - [5.2, -3.355556]
+      - [5.2, 2.19]
+  - from:
+      owner: 100001011
+      pin: 213100050
+    to:
+      owner: 213200003
+      pin: 213020002
+    connection: 0
+    points:
+      - [4, -4.697778]
+      - [5.2, -4.697778]
+      - [5.2, 0.73]
+  - from:
+      owner: 100001011
+      pin: 213100051
+    to:
+      owner: 213200003
+      pin: 213020003
+    connection: 0
+    points:
+      - [4, -6.04]
+      - [5.2, -6.04]
+      - [5.2, -0.73]
+  - from:
+      owner: 213200003
+      pin: 213020005
+    to:
+      owner: 100001011
+      pin: 213100048
+    connection: 0
+    points:
+      - [10.8, 0]
+      - [-4, 0]
+      - [-4, -6.04]
+  - from:
+      owner: 193001001
+      pin: 0
+    to:
+      owner: 213200003
+      pin: 213020004
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -6.53]
+      - [5.2, -6.53]
+      - [5.2, -2.19]
+  - from:
+      owner: 100001011
+      pin: 193000003
+    to:
+      owner: 191000003
+      pin: 100000243
+    connection: 0
+    points:
+      - [4, 6.04]
+      - [-10.4, 6.04]
+      - [-10.4, 0]
+  - from:
+      owner: 191000003
+      pin: 100000244
+    to:
+      owner: 100001011
+      pin: 193000001
+    connection: 0
+    points:
+      - [-5.6, 0]
+      - [-4, 0]
+      - [-4, 6.04]
