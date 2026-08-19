@@ -1,0 +1,231 @@
+format: dls-project
+version: 1
+name: 'CPU Evolution'
+compatibility:
+  dls:
+    last_saved: '2.1.5'
+    earliest_compatible: '2.0.0'
+metadata:
+  created_at: '2026-08-13T06:16:02.000+03:00'
+  last_saved_at: '2026-08-17T19:12:19.000+03:00'
+preferences:
+  pin_names:
+    chip: 1
+    main: 1
+  grid: 1
+  snapping: 0
+  straight_wires: 1
+  simulation:
+    paused: true
+    target_steps_per_second: 150
+    steps_per_clock_tick: 16
+chips:
+  - BOARD-01-LITERAL-FDE
+  - BOARD-02-MULTICYCLE
+  - BOARD-03-HARDWIRED-CONTROL
+  - BOARD-04-MICROCODED
+  - BOARD-05-PIPELINE3
+  - BOARD-06-PIPELINE5
+  - BOARD-07-HAZARD-DETECTION
+  - BOARD-08-FORWARDING
+  - BOARD-09-BRANCH-PREDICTION
+  - BOARD-10-SUPERSCALAR2
+  - BOARD-11-MICRO-OPS
+  - BOARD-12-REGISTER-RENAMING
+  - BOARD-13-OUT-OF-ORDER
+  - BOARD-14-MULTIPLE-UNITS
+  - BOARD-15-ROB-RETIREMENT
+  - CPU-01-LITERAL-FDE
+  - CPU-02-MULTICYCLE
+  - CPU-03-HARDWIRED-CONTROL
+  - CPU-04-MICROCODED
+  - CPU-05-PIPELINE3
+  - CPU-06-PIPELINE5
+  - CPU-07-HAZARD-DETECTION
+  - CPU-08-FORWARDING
+  - CPU-09-BRANCH-PREDICTION
+  - CPU-10-SUPERSCALAR2
+  - CPU-11-MICRO-OPS
+  - CPU-12-REGISTER-RENAMING
+  - CPU-13-OUT-OF-ORDER
+  - CPU-14-MULTIPLE-UNITS
+  - CPU-15-ROB-RETIREMENT
+  - E-ADD4
+  - E-ADD8
+  - E-ALU4
+  - E-AND
+  - E-AND3
+  - E-AND4
+  - E-AND6
+  - E-BITAND4
+  - E-BITOR4
+  - E-BITXOR4
+  - E-CONST
+  - E-DEC16
+  - E-DEC2
+  - E-DFF
+  - E-DLATCH
+  - E-EQ1
+  - E-EQ4
+  - E-FSM5
+  - E-FULLADD
+  - E-HALFADD
+  - E-INC4
+  - E-INSTR-SPLIT
+  - E-MICROCODE-ROM
+  - E-MUX1
+  - E-MUX4
+  - E-MUX8
+  - E-NOT
+  - E-OPDECODE
+  - E-OR
+  - E-PHASE3
+  - E-RAM4X4
+  - E-REG1
+  - E-REG4
+  - E-REG8
+  - E-UDECODE6
+  - E-XOR
+  - E-CAPCELL1
+  - E-CAPWORD4
+  - E-CAPROMWORD8-00
+  - E-CAPROMWORD8-11
+  - E-CAPROMWORD8-21
+  - E-CAPROMWORD8-31
+  - E-CAP-PROGRAM-ROM
+  - E-CAPBYTE8
+  - E-CAPROW16X8
+  - E-CAP-DATA-RAM256X8
+  - FOUNDATION-00-NAND
+  - FOUNDATION-01-NOT
+  - FOUNDATION-02-AND
+  - FOUNDATION-03-OR
+  - FOUNDATION-04-XOR
+  - FOUNDATION-05-MUX
+  - FOUNDATION-06-MUX4
+  - FOUNDATION-07-EQ
+  - FOUNDATION-08-EQ4
+  - FOUNDATION-09-DEC2
+  - FOUNDATION-10-HADD
+  - FOUNDATION-11-FADD
+  - FOUNDATION-12-ADD4
+  - FOUNDATION-13-ADD8
+  - FOUNDATION-14-INC4
+  - FOUNDATION-15-DLATCH
+  - FOUNDATION-16-DFF
+  - FOUNDATION-17-REG4
+  - FOUNDATION-18-REG8
+  - FOUNDATION-19-RAM4x4
+  - FOUNDATION-20-ALU4
+  - FOUNDATION-21-PHASE3
+stars:
+  - name: FOUNDATIONS
+    collection: true
+  - name: 'RUN THESE'
+    collection: true
+collections:
+  - name: FOUNDATIONS
+    chips:
+      - FOUNDATION-00-NAND
+      - FOUNDATION-01-NOT
+      - FOUNDATION-02-AND
+      - FOUNDATION-03-OR
+      - FOUNDATION-04-XOR
+      - FOUNDATION-05-MUX
+      - FOUNDATION-06-MUX4
+      - FOUNDATION-07-EQ
+      - FOUNDATION-08-EQ4
+      - FOUNDATION-09-DEC2
+      - FOUNDATION-10-HADD
+      - FOUNDATION-11-FADD
+      - FOUNDATION-12-ADD4
+      - FOUNDATION-13-ADD8
+      - FOUNDATION-14-INC4
+      - FOUNDATION-15-DLATCH
+      - FOUNDATION-16-DFF
+      - FOUNDATION-17-REG4
+      - FOUNDATION-18-REG8
+      - FOUNDATION-19-RAM4x4
+      - FOUNDATION-20-ALU4
+      - FOUNDATION-21-PHASE3
+    open: true
+  - name: 'EVO GATES'
+    chips:
+      - NAND
+      - E-NOT
+      - E-AND
+      - E-OR
+      - E-XOR
+      - E-MUX1
+      - E-MUX4
+    open: false
+  - name: 'EVO STORAGE'
+    chips:
+      - E-DLATCH
+      - E-DFF
+      - E-REG1
+      - E-REG4
+      - E-REG8
+      - E-CAPCELL1
+      - E-CAPWORD4
+      - E-RAM4X4
+      - E-CAPROMWORD8-00
+      - E-CAPROMWORD8-11
+      - E-CAPROMWORD8-21
+      - E-CAPROMWORD8-31
+      - E-CAP-PROGRAM-ROM
+      - E-CAPBYTE8
+      - E-CAPROW16X8
+      - E-CAP-DATA-RAM256X8
+    open: false
+  - name: 'EVO DATAPATH'
+    chips:
+      - E-HALFADD
+      - E-FULLADD
+      - E-ADD4
+      - E-INC4
+      - E-OPDECODE
+      - E-INSTR-SPLIT
+    open: false
+  - name: 'EVO CONTROL'
+    chips: [E-PHASE3, E-FSM5, E-UDECODE6, E-MICROCODE-ROM]
+    open: false
+  - name: 'BUILTIN BUS'
+    chips: ['4-1BIT', '1-4BIT', '8-1BIT', '1-8BIT']
+    open: false
+  - name: 'RUN THESE'
+    chips:
+      - BOARD-01-LITERAL-FDE
+      - BOARD-02-MULTICYCLE
+      - BOARD-03-HARDWIRED-CONTROL
+      - BOARD-04-MICROCODED
+      - BOARD-05-PIPELINE3
+      - BOARD-06-PIPELINE5
+      - BOARD-07-HAZARD-DETECTION
+      - BOARD-08-FORWARDING
+      - BOARD-09-BRANCH-PREDICTION
+      - BOARD-10-SUPERSCALAR2
+      - BOARD-11-MICRO-OPS
+      - BOARD-12-REGISTER-RENAMING
+      - BOARD-13-OUT-OF-ORDER
+      - BOARD-14-MULTIPLE-UNITS
+      - BOARD-15-ROB-RETIREMENT
+    open: true
+  - name: 'CPU CORES'
+    chips:
+      - CPU-01-LITERAL-FDE
+      - CPU-02-MULTICYCLE
+      - CPU-03-HARDWIRED-CONTROL
+      - CPU-04-MICROCODED
+      - CPU-05-PIPELINE3
+      - CPU-06-PIPELINE5
+      - CPU-07-HAZARD-DETECTION
+      - CPU-08-FORWARDING
+      - CPU-09-BRANCH-PREDICTION
+      - CPU-10-SUPERSCALAR2
+      - CPU-11-MICRO-OPS
+      - CPU-12-REGISTER-RENAMING
+      - CPU-13-OUT-OF-ORDER
+      - CPU-14-MULTIPLE-UNITS
+      - CPU-15-ROB-RETIREMENT
+    open: false

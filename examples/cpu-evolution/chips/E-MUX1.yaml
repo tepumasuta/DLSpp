@@ -1,0 +1,168 @@
+format: dls-chip
+version: 1
+name: E-MUX1
+short_name: MUX
+description: 'Select B when SEL=1, otherwise A'
+math_model: 'Y = (~S & A) | (S & B)'
+symbol:
+  colour: [0.22, 0.36, 0.53, 1]
+  size: [1.8, 1.3]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100000022
+      position: [-5, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100000023
+      position: [-5, 0]
+      bits: 1
+      colour: green
+      value_display: 0
+    - name: SEL
+      id: 100000024
+      position: [-5, -1]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100000025
+      position: [5, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000026
+    chip: NAND
+    position: [-2, -1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000027
+    chip: NAND
+    position: [0, 1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000028
+    chip: NAND
+    position: [0, -1]
+    output_colours:
+      - colour: red
+        pin: 2
+  - id: 100000029
+    chip: NAND
+    position: [2, 0]
+    output_colours:
+      - colour: red
+        pin: 2
+wires:
+  - from:
+      owner: 100000024
+      pin: 0
+    to:
+      owner: 100000026
+      pin: 0
+    connection: 0
+    points:
+      - [-5, -1]
+      - [-2.7, -1]
+      - [-2.7, -0.71]
+  - from:
+      owner: 100000024
+      pin: 0
+    to:
+      owner: 100000026
+      pin: 1
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-5, -1]
+      - [-2.7, -1]
+      - [-2.7, -1.29]
+  - from:
+      owner: 100000022
+      pin: 0
+    to:
+      owner: 100000027
+      pin: 0
+    connection: 0
+    points:
+      - [-5, 1]
+      - [-0.7, 1]
+      - [-0.7, 1.29]
+  - from:
+      owner: 100000026
+      pin: 2
+    to:
+      owner: 100000027
+      pin: 1
+    connection: 0
+    points:
+      - [-1.3, -1]
+      - [-1.3, 0.71]
+      - [-0.7, 0.71]
+  - from:
+      owner: 100000023
+      pin: 0
+    to:
+      owner: 100000028
+      pin: 0
+    connection: 0
+    points:
+      - [-5, 0]
+      - [-0.7, 0]
+      - [-0.7, -0.71]
+  - from:
+      owner: 100000024
+      pin: 0
+    to:
+      owner: 100000028
+      pin: 1
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-5, -1]
+      - [-5, -1.78]
+      - [-0.7, -1.78]
+      - [-0.7, -1.29]
+  - from:
+      owner: 100000027
+      pin: 2
+    to:
+      owner: 100000029
+      pin: 0
+    connection: 0
+    points:
+      - [0.7, 1]
+      - [1.3, 1]
+      - [1.3, 0.29]
+  - from:
+      owner: 100000028
+      pin: 2
+    to:
+      owner: 100000029
+      pin: 1
+    connection: 0
+    points:
+      - [0.7, -1]
+      - [1.3, -1]
+      - [1.3, -0.29]
+  - from:
+      owner: 100000029
+      pin: 2
+    to:
+      owner: 100000025
+      pin: 0
+    connection: 0
+    points:
+      - [2.7, 0]
+      - [5, 0]

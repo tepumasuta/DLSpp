@@ -1,0 +1,269 @@
+format: dls-chip
+version: 1
+name: BOARD-02-MULTICYCLE
+short_name: 'CPU02 BOARD'
+symbol:
+  colour: [0.16, 0.4, 0.56, 1]
+  size: [3, 2.3]
+  name_location: centre
+layout:
+  program_rom_model_backed: true
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100000401
+      position: [-14, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: PC
+      id: 100000402
+      position: [15, 4]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: ACC
+      id: 100000403
+      position: [15, 2.6666667]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: S0
+      id: 100000406
+      position: [15, 1.3333334]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S1
+      id: 100000407
+      position: [15, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S2
+      id: 100000408
+      position: [15, -1.3333334]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S3
+      id: 100000409
+      position: [15, -2.6666667]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: S4
+      id: 100000410
+      position: [15, -4]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000404
+    chip: CPU-02-MULTICYCLE
+    label: CPU
+    semantic: cpu.core
+    implementation: CPU-02-MULTICYCLE
+    position: [0, 0]
+    output_colours:
+      - colour: red
+        pin: 100000323
+      - colour: red
+        pin: 100000324
+      - colour: red
+        pin: 100000325
+      - colour: red
+        pin: 100000326
+      - colour: red
+        pin: 100000327
+      - colour: red
+        pin: 100000328
+      - colour: red
+        pin: 100000329
+  - id: 100000405
+    chip: E-CAP-PROGRAM-ROM
+    label: 'CAP ROM'
+    semantic: memory.program_rom
+    implementation: E-CAP-PROGRAM-ROM
+    position: [-8, 0]
+    output_colours:
+      - colour: red
+        pin: 100000244
+  - id: 213200002
+    chip: E-CAP-DATA-RAM256X8
+    label: 'CAP RAM'
+    semantic: memory.data_ram
+    implementation: E-CAP-DATA-RAM256X8
+    position: [8, 0]
+wires:
+  - from:
+      owner: 100000401
+      pin: 0
+    to:
+      owner: 100000404
+      pin: 100000322
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -1.78]
+      - [-4, -1.78]
+      - [-4, 0]
+  - from:
+      owner: 100000404
+      pin: 100000323
+    to:
+      owner: 100000402
+      pin: 0
+    connection: 1
+    points:
+      - [4, 6.04]
+      - [15, 6.04]
+      - [15, 4]
+  - from:
+      owner: 100000404
+      pin: 100000324
+    to:
+      owner: 100000403
+      pin: 0
+    connection: 0
+    points:
+      - [4, 4.697778]
+      - [15, 4.697778]
+      - [15, 2.666667]
+  - from:
+      owner: 100000404
+      pin: 100000325
+    to:
+      owner: 100000406
+      pin: 0
+    connection: 0
+    points:
+      - [4, 3.355556]
+      - [15, 3.355556]
+      - [15, 1.333333]
+  - from:
+      owner: 100000404
+      pin: 100000326
+    to:
+      owner: 100000407
+      pin: 0
+    connection: 0
+    points:
+      - [4, 2.013333]
+      - [4, 2.68]
+      - [15, 2.68]
+      - [15, 0]
+  - from:
+      owner: 100000404
+      pin: 100000327
+    to:
+      owner: 100000408
+      pin: 0
+    connection: 0
+    points:
+      - [4, 0.671111]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -1.333333]
+  - from:
+      owner: 100000404
+      pin: 100000328
+    to:
+      owner: 100000409
+      pin: 0
+    connection: 0
+    points:
+      - [4, -0.671111]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -2.666667]
+  - from:
+      owner: 100000404
+      pin: 100000329
+    to:
+      owner: 100000410
+      pin: 0
+    connection: 0
+    points:
+      - [4, -2.013333]
+      - [4, -4]
+      - [15, -4]
+  - from:
+      owner: 100000404
+      pin: 213100033
+    to:
+      owner: 213200002
+      pin: 213020001
+    connection: 0
+    points:
+      - [4, -3.355556]
+      - [5.2, -3.355556]
+      - [5.2, 2.19]
+  - from:
+      owner: 100000404
+      pin: 213100034
+    to:
+      owner: 213200002
+      pin: 213020002
+    connection: 0
+    points:
+      - [4, -4.697778]
+      - [5.2, -4.697778]
+      - [5.2, 0.73]
+  - from:
+      owner: 100000404
+      pin: 213100035
+    to:
+      owner: 213200002
+      pin: 213020003
+    connection: 0
+    points:
+      - [4, -6.04]
+      - [5.2, -6.04]
+      - [5.2, -0.73]
+  - from:
+      owner: 213200002
+      pin: 213020005
+    to:
+      owner: 100000404
+      pin: 213100032
+    connection: 0
+    points:
+      - [10.8, 0]
+      - [-4, 0]
+      - [-4, -6.04]
+  - from:
+      owner: 100000401
+      pin: 0
+    to:
+      owner: 213200002
+      pin: 213020004
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -6.53]
+      - [5.2, -6.53]
+      - [5.2, -2.19]
+  - from:
+      owner: 100000404
+      pin: 100000323
+    to:
+      owner: 100000405
+      pin: 100000243
+    connection: 0
+    points:
+      - [4, 6.04]
+      - [-10.4, 6.04]
+      - [-10.4, 0]
+  - from:
+      owner: 100000405
+      pin: 100000244
+    to:
+      owner: 100000404
+      pin: 100000321
+    connection: 0
+    points:
+      - [-5.6, 0]
+      - [-4, 0]
+      - [-4, 6.04]

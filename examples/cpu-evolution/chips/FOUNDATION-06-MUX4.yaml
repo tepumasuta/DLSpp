@@ -1,0 +1,88 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-06-MUX4
+short_name: '06 MUX4'
+description: 'Foundation 6: MUX4'
+math_model: 'Y[i] = S?B[i]:A[i]'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001265
+      position: [-7, 2]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001266
+      position: [-7, 0]
+      bits: 4
+      colour: green
+      value_display: 1
+    - name: SEL
+      id: 100001267
+      position: [-7, -2]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001268
+      position: [7, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001264
+    chip: E-MUX4
+    label: MUX4
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000065
+wires:
+  - from:
+      owner: 100001265
+      pin: 0
+    to:
+      owner: 100001264
+      pin: 100000062
+    connection: 0
+    points:
+      - [-7, 2]
+      - [-1, 2]
+      - [-1, 0.54]
+  - from:
+      owner: 100001266
+      pin: 0
+    to:
+      owner: 100001264
+      pin: 100000063
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-1, 0]
+  - from:
+      owner: 100001267
+      pin: 0
+    to:
+      owner: 100001264
+      pin: 100000064
+    connection: 0
+    points:
+      - [-7, -2]
+      - [-1, -2]
+      - [-1, -0.54]
+  - from:
+      owner: 100001264
+      pin: 100000065
+    to:
+      owner: 100001268
+      pin: 0
+    connection: 0
+    points:
+      - [1, 0]
+      - [7, 0]

@@ -1,0 +1,298 @@
+format: dls-chip
+version: 1
+name: E-ADD4
+short_name: ADD4
+description: 'Four-bit ripple-carry adder'
+math_model: 'S = (A+B) mod 16'
+symbol:
+  colour: [0.2, 0.48, 0.42, 1]
+  size: [2.5, 1.8]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100000134
+      position: [-10, 1]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100000135
+      position: [-10, -1]
+      bits: 4
+      colour: green
+      value_display: 1
+  outputs:
+    - name: SUM
+      id: 100000136
+      position: [10, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100000137
+    chip: '4-1BIT'
+    position: [-1.325, 3.6]
+    output_colours:
+      - colour: red
+        pin: 1
+      - colour: red
+        pin: 2
+      - colour: red
+        pin: 3
+      - colour: red
+        pin: 4
+  - id: 100000138
+    chip: '4-1BIT'
+    position: [-1.075, -3.75]
+    output_colours:
+      - colour: red
+        pin: 1
+      - colour: red
+        pin: 2
+      - colour: red
+        pin: 3
+      - colour: red
+        pin: 4
+  - id: 100000139
+    chip: '1-4BIT'
+    position: [0, -0.15]
+    output_colours:
+      - colour: red
+        pin: 4
+  - id: 100000140
+    chip: E-HALFADD
+    position: [1.025, -3.75]
+    output_colours:
+      - colour: red
+        pin: 100000120
+      - colour: red
+        pin: 100000121
+  - id: 100000141
+    chip: E-FULLADD
+    position: [0, -1.95]
+    output_colours:
+      - colour: red
+        pin: 100000127
+      - colour: red
+        pin: 100000128
+  - id: 100000142
+    chip: E-FULLADD
+    position: [0, 1.65]
+    output_colours:
+      - colour: red
+        pin: 100000127
+      - colour: red
+        pin: 100000128
+  - id: 100000143
+    chip: E-FULLADD
+    position: [1.025, 3.6]
+    output_colours:
+      - colour: red
+        pin: 100000127
+      - colour: red
+        pin: 100000128
+wires:
+  - from:
+      owner: 100000134
+      pin: 0
+    to:
+      owner: 100000137
+      pin: 0
+    connection: 0
+    points:
+      - [-10, 1]
+      - [-2.125, 1]
+      - [-2.125, 3.6]
+  - from:
+      owner: 100000135
+      pin: 0
+    to:
+      owner: 100000138
+      pin: 0
+    connection: 0
+    points:
+      - [-10, -1]
+      - [-1.875, -1]
+      - [-1.875, -3.75]
+  - from:
+      owner: 100000137
+      pin: 4
+    to:
+      owner: 100000140
+      pin: 100000118
+    connection: 0
+    points:
+      - [-0.525, 3.21]
+      - [-2.155, 3.21]
+      - [-2.155, -4.63]
+      - [0.175, -4.63]
+      - [0.175, -3.36]
+  - from:
+      owner: 100000138
+      pin: 4
+    to:
+      owner: 100000140
+      pin: 100000119
+    connection: 0
+    points:
+      - [-0.275, -4.14]
+      - [0.175, -4.14]
+  - from:
+      owner: 100000140
+      pin: 100000120
+    to:
+      owner: 100000139
+      pin: 3
+    connection: 0
+    points:
+      - [1.875, -3.36]
+      - [1.875, -0.54]
+      - [-0.8, -0.54]
+  - from:
+      owner: 100000137
+      pin: 3
+    to:
+      owner: 100000141
+      pin: 100000124
+    connection: 0
+    points:
+      - [-0.525, 3.47]
+      - [-1.38, 3.47]
+      - [-1.38, -1.41]
+      - [-1.1, -1.41]
+  - from:
+      owner: 100000138
+      pin: 3
+    to:
+      owner: 100000141
+      pin: 100000125
+    connection: 0
+    points:
+      - [-0.275, -3.88]
+      - [-1.1, -3.88]
+      - [-1.1, -1.95]
+  - from:
+      owner: 100000140
+      pin: 100000121
+    to:
+      owner: 100000141
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.875, -4.14]
+      - [1.875, -2.49]
+      - [-1.1, -2.49]
+  - from:
+      owner: 100000141
+      pin: 100000127
+    to:
+      owner: 100000139
+      pin: 2
+    connection: 0
+    points:
+      - [1.1, -1.41]
+      - [-0.8, -1.41]
+      - [-0.8, -0.28]
+  - from:
+      owner: 100000137
+      pin: 2
+    to:
+      owner: 100000142
+      pin: 100000124
+    connection: 0
+    points:
+      - [-0.525, 3.73]
+      - [-1.1, 3.73]
+      - [-1.1, 2.19]
+  - from:
+      owner: 100000138
+      pin: 2
+    to:
+      owner: 100000142
+      pin: 100000125
+    connection: 0
+    points:
+      - [-0.275, -3.62]
+      - [-1.38, -3.62]
+      - [-1.38, 1.65]
+      - [-1.1, 1.65]
+  - from:
+      owner: 100000141
+      pin: 100000128
+    to:
+      owner: 100000142
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, -2.49]
+      - [-1.1, -2.49]
+      - [-1.1, 1.11]
+  - from:
+      owner: 100000142
+      pin: 100000127
+    to:
+      owner: 100000139
+      pin: 1
+    connection: 0
+    points:
+      - [1.1, 2.19]
+      - [-0.8, 2.19]
+      - [-0.8, -0.02]
+  - from:
+      owner: 100000137
+      pin: 1
+    to:
+      owner: 100000143
+      pin: 100000124
+    connection: 0
+    points:
+      - [-0.525, 3.99]
+      - [-0.075, 3.99]
+      - [-0.075, 4.14]
+  - from:
+      owner: 100000138
+      pin: 1
+    to:
+      owner: 100000143
+      pin: 100000125
+    connection: 0
+    points:
+      - [-0.275, -3.36]
+      - [-1.38, -3.36]
+      - [-1.38, 2.72]
+      - [-0.075, 2.72]
+      - [-0.075, 3.6]
+  - from:
+      owner: 100000142
+      pin: 100000128
+    to:
+      owner: 100000143
+      pin: 100000126
+    connection: 0
+    points:
+      - [1.1, 1.11]
+      - [-0.075, 1.11]
+      - [-0.075, 3.06]
+  - from:
+      owner: 100000143
+      pin: 100000127
+    to:
+      owner: 100000139
+      pin: 0
+    connection: 0
+    points:
+      - [2.125, 4.14]
+      - [2.125, 0.24]
+      - [-0.8, 0.24]
+  - from:
+      owner: 100000139
+      pin: 4
+    to:
+      owner: 100000136
+      pin: 0
+    connection: 0
+    points:
+      - [0.8, -0.15]
+      - [10, -0.15]
+      - [10, 0]

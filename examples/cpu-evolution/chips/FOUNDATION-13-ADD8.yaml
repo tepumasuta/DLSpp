@@ -1,0 +1,92 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-13-ADD8
+short_name: '13 ADD8'
+description: 'Foundation 13: ADD8'
+math_model: 'S=(A+B) mod 256'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001300
+      position: [-7, 1]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001301
+      position: [-7, -1]
+      bits: 8
+      colour: green
+      value_display: 1
+  outputs:
+    - name: SUM
+      id: 100001302
+      position: [7, 1]
+      bits: 8
+      colour: white
+      value_display: 1
+    - name: COUT
+      id: 100001303
+      position: [7, -1]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001299
+    chip: E-ADD8
+    label: ADD8
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100001197
+      - colour: white
+        pin: 100001198
+wires:
+  - from:
+      owner: 100001300
+      pin: 0
+    to:
+      owner: 100001299
+      pin: 100001195
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-1.5, 1]
+      - [-1.5, 0.79]
+  - from:
+      owner: 100001301
+      pin: 0
+    to:
+      owner: 100001299
+      pin: 100001196
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-1.5, -1]
+      - [-1.5, -0.79]
+  - from:
+      owner: 100001299
+      pin: 100001197
+    to:
+      owner: 100001302
+      pin: 0
+    connection: 0
+    points:
+      - [1.5, 0.79]
+      - [7, 0.79]
+      - [7, 1]
+  - from:
+      owner: 100001299
+      pin: 100001198
+    to:
+      owner: 100001303
+      pin: 0
+    connection: 0
+    points:
+      - [1.5, -0.79]
+      - [7, -0.79]
+      - [7, -1]

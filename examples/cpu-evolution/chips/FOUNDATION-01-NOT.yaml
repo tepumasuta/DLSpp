@@ -1,0 +1,54 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-01-NOT
+short_name: '01 NOT'
+description: 'Foundation 1: NOT'
+math_model: 'Y = ~A'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001245
+      position: [-7, 0]
+      bits: 1
+      colour: blue
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001246
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001244
+    chip: E-NOT
+    label: NOT
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000002
+wires:
+  - from:
+      owner: 100001245
+      pin: 0
+    to:
+      owner: 100001244
+      pin: 100000001
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-0.65, 0]
+  - from:
+      owner: 100001244
+      pin: 100000002
+    to:
+      owner: 100001246
+      pin: 0
+    connection: 0
+    points:
+      - [0.65, 0]
+      - [7, 0]
