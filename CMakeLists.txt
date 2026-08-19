@@ -12,6 +12,7 @@ option(DLS_FETCH_GLFW "Fetch GLFW if it is not installed" OFF)
 
 add_library(dls_core
     src/core/json.cpp
+    src/core/yaml.cpp
     src/core/model.cpp
     src/core/logic.cpp
     src/core/netlist.cpp
