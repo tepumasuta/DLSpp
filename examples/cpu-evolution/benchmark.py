@@ -115,6 +115,7 @@ def stats(row):
         f"cycles={row['cycles']} retired={row['retired']} CPI={row['cpi']} "
         f"stalls={row['stalls']} fwd={row['fwd']} pred={row['pred']}/{row['miss']} "
         f"ooo={row['ooo']} lsq={row['lsq_fwd']} RAM={row['ram_wait']} "
+        f"ROM={row['rom_wait']}/{row['rom_reads']} I$={row['ic_hit']}/{row['ic_miss']} "
         f"A={row['a']} B={row['b']} MAR={row['mar']}"
     )
 

@@ -1,0 +1,195 @@
+format: dls-chip
+version: 1
+name: E-SRAM-ICACHE
+short_name: 'SRAM I$'
+description: 'Direct-mapped four-line instruction cache. Each line holds four instruction words in static register storage; tags and valid bits are SRAM-like state. A miss refills one line from the capacitor-backed program store.'
+math_model: 'line=ADDR>>2; index=line mod 4; tag=line div 4; hit=V[index] and TAG[index]=tag; miss refills four words from capacitor program memory'
+symbol:
+  colour: [0.22, 0.34, 0.27, 1]
+  size: [5.6, 4.2]
+  name_location: centre
+pins:
+  inputs:
+    - name: CPU_ADDR
+      id: 214000001
+      position: [-12, 2]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: ROM_DATA
+      id: 214000002
+      position: [-12, 0]
+      bits: 8
+      colour: blue
+      value_display: 3
+    - name: CLOCK
+      id: 214000003
+      position: [-12, -2]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: ROM_ADDR
+      id: 214000004
+      position: [12, 2]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: INSTR
+      id: 214000005
+      position: [12, 0]
+      bits: 8
+      colour: white
+      value_display: 3
+    - name: HIT
+      id: 214000006
+      position: [12, -2]
+      bits: 1
+      colour: green
+      value_display: 0
+components:
+  - id: 214001000
+    chip: E-REG4
+    label: 'L0 TAG'
+    semantic: icache.line0.tag
+    implementation: E-REG4
+    position: [-7.4, 8.4]
+  - id: 214001010
+    chip: E-DFF
+    label: 'L0 V'
+    semantic: icache.line0.valid
+    implementation: E-DFF
+    position: [-4.8, 8.4]
+  - id: 214001100
+    chip: E-REG8
+    label: 'L0 W0'
+    semantic: icache.line0.word0
+    implementation: E-REG8
+    position: [-1.2, 8.4]
+  - id: 214001101
+    chip: E-REG8
+    label: 'L0 W1'
+    semantic: icache.line0.word1
+    implementation: E-REG8
+    position: [1.8, 8.4]
+  - id: 214001102
+    chip: E-REG8
+    label: 'L0 W2'
+    semantic: icache.line0.word2
+    implementation: E-REG8
+    position: [4.8, 8.4]
+  - id: 214001103
+    chip: E-REG8
+    label: 'L0 W3'
+    semantic: icache.line0.word3
+    implementation: E-REG8
+    position: [7.8, 8.4]
+  - id: 214001001
+    chip: E-REG4
+    label: 'L1 TAG'
+    semantic: icache.line1.tag
+    implementation: E-REG4
+    position: [-7.4, 2.8]
+  - id: 214001011
+    chip: E-DFF
+    label: 'L1 V'
+    semantic: icache.line1.valid
+    implementation: E-DFF
+    position: [-4.8, 2.8]
+  - id: 214001104
+    chip: E-REG8
+    label: 'L1 W0'
+    semantic: icache.line1.word0
+    implementation: E-REG8
+    position: [-1.2, 2.8]
+  - id: 214001105
+    chip: E-REG8
+    label: 'L1 W1'
+    semantic: icache.line1.word1
+    implementation: E-REG8
+    position: [1.8, 2.8]
+  - id: 214001106
+    chip: E-REG8
+    label: 'L1 W2'
+    semantic: icache.line1.word2
+    implementation: E-REG8
+    position: [4.8, 2.8]
+  - id: 214001107
+    chip: E-REG8
+    label: 'L1 W3'
+    semantic: icache.line1.word3
+    implementation: E-REG8
+    position: [7.8, 2.8]
+  - id: 214001002
+    chip: E-REG4
+    label: 'L2 TAG'
+    semantic: icache.line2.tag
+    implementation: E-REG4
+    position: [-7.4, -2.8]
+  - id: 214001012
+    chip: E-DFF
+    label: 'L2 V'
+    semantic: icache.line2.valid
+    implementation: E-DFF
+    position: [-4.8, -2.8]
+  - id: 214001108
+    chip: E-REG8
+    label: 'L2 W0'
+    semantic: icache.line2.word0
+    implementation: E-REG8
+    position: [-1.2, -2.8]
+  - id: 214001109
+    chip: E-REG8
+    label: 'L2 W1'
+    semantic: icache.line2.word1
+    implementation: E-REG8
+    position: [1.8, -2.8]
+  - id: 214001110
+    chip: E-REG8
+    label: 'L2 W2'
+    semantic: icache.line2.word2
+    implementation: E-REG8
+    position: [4.8, -2.8]
+  - id: 214001111
+    chip: E-REG8
+    label: 'L2 W3'
+    semantic: icache.line2.word3
+    implementation: E-REG8
+    position: [7.8, -2.8]
+  - id: 214001003
+    chip: E-REG4
+    label: 'L3 TAG'
+    semantic: icache.line3.tag
+    implementation: E-REG4
+    position: [-7.4, -8.4]
+  - id: 214001013
+    chip: E-DFF
+    label: 'L3 V'
+    semantic: icache.line3.valid
+    implementation: E-DFF
+    position: [-4.8, -8.4]
+  - id: 214001112
+    chip: E-REG8
+    label: 'L3 W0'
+    semantic: icache.line3.word0
+    implementation: E-REG8
+    position: [-1.2, -8.4]
+  - id: 214001113
+    chip: E-REG8
+    label: 'L3 W1'
+    semantic: icache.line3.word1
+    implementation: E-REG8
+    position: [1.8, -8.4]
+  - id: 214001114
+    chip: E-REG8
+    label: 'L3 W2'
+    semantic: icache.line3.word2
+    implementation: E-REG8
+    position: [4.8, -8.4]
+  - id: 214001115
+    chip: E-REG8
+    label: 'L3 W3'
+    semantic: icache.line3.word3
+    implementation: E-REG8
+    position: [7.8, -8.4]
+wires: []

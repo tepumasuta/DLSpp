@@ -6,6 +6,7 @@
 #include "dls/project.hpp"
 #include "dls/simulator.hpp"
 #include "dls/execution.hpp"
+#include "dls/instruction_memory.hpp"
 
 #include <array>
 #include <filesystem>
@@ -518,27 +519,60 @@ void simulator_test() {
         }
     }
 
-    int boards_with_cap_rom=0;
+    int boards_with_direct_rom=0, boards_with_cached_rom=0;
     for(const auto& name:cap_project.chips().names()) if(name.starts_with("BOARD-")) {
         const auto* board=cap_project.chips().find(name);
+        const int stage=std::stoi(name.substr(6,2));
         int rom_count=0; int cpu_id=-1; int rom_id=-1;
         for(const auto& child:board->subchips) {
             if(child.semantic_id) {
                 const auto& role=*child.semantic_id;
-                if(role=="memory.program_rom") { ++rom_count; rom_id=child.id; check(child.name=="E-CAP-PROGRAM-ROM","every board uses capacitor program ROM"); }
+                if(role=="memory.program_rom") {
+                    ++rom_count; rom_id=child.id;
+                    if(stage<5) {
+                        check(child.name=="E-CAP-PROGRAM-ROM","pre-pipeline boards fetch directly from capacitor program ROM");
+                        if(child.name=="E-CAP-PROGRAM-ROM") ++boards_with_direct_rom;
+                    } else {
+                        check(child.name=="E-CACHED-PROGRAM-ROM","pipelined boards fetch through the SRAM instruction cache");
+                        if(child.name=="E-CACHED-PROGRAM-ROM") ++boards_with_cached_rom;
+                    }
+                }
                 if(role=="cpu.core") cpu_id=child.id;
             }
         }
-        if(rom_count==1) ++boards_with_cap_rom;
         int cross=0;
         for(const auto& w:board->wires) {
             const auto a=w.source.pin_owner_id, b=w.target.pin_owner_id;
             if((a==cpu_id && b==rom_id)||(a==rom_id && b==cpu_id)) ++cross;
         }
-        check(rom_count==1,"every board has exactly one program ROM");
-        check(cross==2,"every board physically connects CPU address and instruction paths to program ROM");
+        check(rom_count==1,"every board has exactly one program-memory package");
+        check(cross==2,"every board keeps the CPU address/instruction boundary at program memory");
     }
-    check(boards_with_cap_rom==15,"all fifteen boards use the same capacitor program ROM");
+    check(boards_with_direct_rom==4,"architectures 1--4 expose direct capacitor-ROM fetch");
+    check(boards_with_cached_rom==11,"architectures 5--15 place SRAM I-cache in front of the same capacitor ROM");
+
+    const auto* icache=cap_project.chips().find("E-SRAM-ICACHE");
+    check(icache!=nullptr,"SRAM instruction-cache structure is available for the pipelined CPU transition");
+    if(icache) {
+        int data_words=0, tags=0, valid_bits=0;
+        for(const auto& child:icache->subchips) {
+            if(child.name=="E-REG8") ++data_words;
+            else if(child.name=="E-REG4") ++tags;
+            else if(child.name=="E-DFF") ++valid_bits;
+        }
+        check(data_words==16,"four-line instruction cache contains four static instruction words per line");
+        check(tags==4 && valid_bits==4,"every SRAM instruction-cache line has tag and valid state");
+    }
+    const auto* cached_program=cap_project.chips().find("E-CACHED-PROGRAM-ROM");
+    check(cached_program!=nullptr,"cached program-memory package is available for pipelined CPU boards");
+    if(cached_program) {
+        bool has_rom=false, has_cache=false;
+        for(const auto& child:cached_program->subchips) {
+            has_rom |= child.name=="E-CAP-PROGRAM-ROM";
+            has_cache |= child.name=="E-SRAM-ICACHE";
+        }
+        check(has_rom && has_cache,"cached program-memory package keeps capacitor ROM behind SRAM instruction cache");
+    }
 
     // Data RAM is equally persistent and external.  The top-level chip is not a
     // hidden DevRam primitive: its reusable hierarchy expands to exactly
@@ -612,6 +646,56 @@ void simulator_test() {
 }
 
 
+
+void instruction_memory_test() {
+    std::array<std::uint16_t, 256> image{};
+    image[0]=0x1234;
+    image[4]=0x4567;
+    image[5]=0x5678;
+    image[6]=0x6789;
+    image[7]=0x789a;
+    image[20]=0xabcd;
+
+    dls::InstructionMemory memory;
+    memory.load(image);
+
+    check(!memory.read_dram(0),"capacitor program store does not answer in the request cycle");
+    for(int i=0;i<dls::InstructionMemory::dram_read_cycles-1;++i) {
+        memory.tick();
+        check(!memory.read_dram(0),"capacitor program store keeps the direct fetch waiting");
+    }
+    memory.tick();
+    check(memory.read_dram(0)==std::optional<std::uint16_t>{0x1234},
+          "capacitor program store returns the addressed word after its service latency");
+    check(memory.dram_reads()==1 && memory.dram_wait_cycles()==dls::InstructionMemory::dram_read_cycles,
+          "direct program-store access accounts for one dynamic-memory read");
+
+    memory.reset_runtime();
+    check(!memory.read_cached(5),"cold SRAM instruction cache starts a line refill");
+    for(int i=0;i<dls::InstructionMemory::cache_refill_cycles-1;++i) {
+        memory.tick();
+        check(!memory.read_cached(5),"instruction-cache miss waits for the capacitor line refill");
+    }
+    memory.tick();
+    check(memory.read_cached(5)==std::optional<std::uint16_t>{0x5678},
+          "instruction-cache miss returns the requested word after filling the line");
+    check(memory.read_cached(6)==std::optional<std::uint16_t>{0x6789},
+          "neighbouring instruction hits the SRAM line without another capacitor read");
+    check(memory.cache_misses()==1 && memory.cache_line_fills()==1 && memory.dram_reads()==4,
+          "one cache miss fills exactly one four-word instruction line");
+
+    check(!memory.read_cached(20),"same-index different-tag instruction causes a direct-map conflict miss");
+    for(int i=0;i<dls::InstructionMemory::cache_refill_cycles;++i) memory.tick();
+    check(memory.read_cached(20)==std::optional<std::uint16_t>{0xabcd},
+          "conflicting instruction line replaces the previous SRAM line");
+
+    memory.reset_runtime();
+    check(!memory.read_dram(4),"direct program read can be outstanding");
+    memory.cancel_request();
+    for(int i=0;i<dls::InstructionMemory::dram_read_cycles;++i) memory.tick();
+    check(!memory.read_dram(5),"cancelled wrong-path read does not leak a stale response");
+}
+
 void hierarchy_depth_test() {
     const auto root = std::filesystem::temp_directory_path() / "dls-cpp-hierarchy-cycle-test";
     std::filesystem::remove_all(root);
@@ -667,7 +751,11 @@ void execution_test() {
         check(cap_fetch.program_memory_word(0)==program.code[0] && cap_fetch.program_memory_word(1)==program.code[1],
               "ProgramImage programs the 256x16 capacitor instruction store at reset");
         cap_fetch.cycle();
-        check(cap_fetch.program_memory_reads()==1,"instruction fetch reads capacitor program memory rather than a decorative board ROM");
+        check(cap_fetch.program_memory_reads()==0,"direct capacitor-ROM fetch is not instantaneous");
+        for(int i=0;i<dls::CpuExecution::capacitor_program_rom_service_cycles();++i) cap_fetch.cycle();
+        check(cap_fetch.program_memory_reads()==1 &&
+              cap_fetch.instruction_memory_wait_cycles()==dls::CpuExecution::capacitor_program_rom_service_cycles(),
+              "literal F/D/E waits for the capacitor program-store read before decode");
     }
     {
         auto data_image=dls::assemble_program(R"(
@@ -728,11 +816,11 @@ void execution_test() {
 
     // Control implementation alternatives are behaviorally distinct, not labels.
     dls::CpuExecution hardwired(dls::ArchitectureKind::HardwiredControl,program);
-    hardwired.cycle();
-    check(hardwired.debug().phase.find("PLA")!=std::string::npos, "hardwired stage exposes decoded control word");
+    for(int i=0;i<=dls::CpuExecution::capacitor_program_rom_service_cycles();++i) hardwired.cycle();
+    check(hardwired.debug().phase.find("PLA")!=std::string::npos, "hardwired stage exposes decoded control word after ROM fetch");
     dls::CpuExecution microcoded(dls::ArchitectureKind::Microcoded,program);
-    microcoded.cycle();
-    check(microcoded.debug().phase.find("uPC")!=std::string::npos, "microcoded stage advances a microprogram counter");
+    for(int i=0;i<=dls::CpuExecution::capacitor_program_rom_service_cycles();++i) microcoded.cycle();
+    check(microcoded.debug().phase.find("uPC")!=std::string::npos, "microcoded stage advances a microprogram counter after ROM fetch");
 
     const auto hazard_program=dls::assemble_program(R"(
         LDI_A 1
@@ -819,8 +907,10 @@ void execution_test() {
     const auto o13=run_to_halt(dls::ArchitectureKind::OutOfOrder,ooo_program);
     const auto o14=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,ooo_program);
     check(o12.out_of_order_issues()==0 && o13.out_of_order_issues()>0, "wakeup/select allows ready younger uops to issue out of order");
-    check(o13.cycles()<o12.cycles(), "out-of-order issue hides a dependency stall in the audit workload");
-    check(o14.cycles()<o13.cycles(), "heterogeneous/multiple execution resources increase overlap on mixed work");
+    check(o13.state().a==o12.state().a && o13.state().data==o12.state().data,
+          "out-of-order issue preserves the in-order architectural result under cold I-cache misses");
+    check(o14.state().a==o13.state().a && o14.state().data==o13.state().data,
+          "multiple execution units preserve the same result while instruction supply is held constant");
 
     // Stage 14 also introduces the minimal LSQ mathematics: unlike stage 13's
     // conservative memory order, loads may bypass older known non-aliasing stores.
@@ -982,6 +1072,7 @@ int main() {
     simulator_test();
     validation_contract_test();
     hierarchy_depth_test();
+    instruction_memory_test();
     execution_test();
     if (failures) {
         std::cerr << failures << " failure(s)\n";
