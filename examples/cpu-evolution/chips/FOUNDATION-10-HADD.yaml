@@ -1,0 +1,92 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-10-HADD
+short_name: '10 HADD'
+description: 'Foundation 10: HADD'
+math_model: 'S=A^B; C=A&B'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001285
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001286
+      position: [-7, -1]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: SUM
+      id: 100001287
+      position: [7, 1]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: CARRY
+      id: 100001288
+      position: [7, -1]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001284
+    chip: E-HALFADD
+    label: HADD
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000120
+      - colour: white
+        pin: 100000121
+wires:
+  - from:
+      owner: 100001285
+      pin: 0
+    to:
+      owner: 100001284
+      pin: 100000118
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-0.85, 1]
+      - [-0.85, 0.39]
+  - from:
+      owner: 100001286
+      pin: 0
+    to:
+      owner: 100001284
+      pin: 100000119
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-0.85, -1]
+      - [-0.85, -0.39]
+  - from:
+      owner: 100001284
+      pin: 100000120
+    to:
+      owner: 100001287
+      pin: 0
+    connection: 0
+    points:
+      - [0.85, 0.39]
+      - [7, 0.39]
+      - [7, 1]
+  - from:
+      owner: 100001284
+      pin: 100000121
+    to:
+      owner: 100001288
+      pin: 0
+    connection: 0
+    points:
+      - [0.85, -0.39]
+      - [7, -0.39]
+      - [7, -1]
