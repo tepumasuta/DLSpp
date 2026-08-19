@@ -1,0 +1,122 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-19-RAM4x4
+short_name: '19 CAP RAM'
+description: 'Foundation 19: capacitor RAM built from selected capacitor cells, not registers/cache storage'
+math_model: 'selected capacitor word is sensed on read and charged on write'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100001327
+      position: [-7, 4]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: A0
+      id: 100001328
+      position: [-7, 2]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: A1
+      id: 100001329
+      position: [-7, 0]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: WE
+      id: 100001330
+      position: [-7, -2]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: CLK
+      id: 100001331
+      position: [-7, -4]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001332
+      position: [7, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001326
+    chip: E-RAM4X4
+    label: 'CAP RAM4x4'
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100001215
+wires:
+  - from:
+      owner: 100001327
+      pin: 0
+    to:
+      owner: 100001326
+      pin: 100001210
+    connection: 0
+    points:
+      - [-7, 4]
+      - [-8, 4]
+      - [-8, 8.79]
+  - from:
+      owner: 100001328
+      pin: 0
+    to:
+      owner: 100001326
+      pin: 100001211
+    connection: 0
+    points:
+      - [-7, 2]
+      - [-8, 2]
+      - [-8, 4.395]
+  - from:
+      owner: 100001329
+      pin: 0
+    to:
+      owner: 100001326
+      pin: 100001212
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-8, 0]
+  - from:
+      owner: 100001330
+      pin: 0
+    to:
+      owner: 100001326
+      pin: 100001213
+    connection: 0
+    points:
+      - [-7, -2]
+      - [-8, -2]
+      - [-8, -4.395]
+  - from:
+      owner: 100001331
+      pin: 0
+    to:
+      owner: 100001326
+      pin: 100001214
+    connection: 0
+    points:
+      - [-7, -4]
+      - [-8, -4]
+      - [-8, -8.79]
+  - from:
+      owner: 100001326
+      pin: 100001215
+    to:
+      owner: 100001332
+      pin: 0
+    connection: 0
+    points:
+      - [8, 0]
+      - [7, 0]

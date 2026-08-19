@@ -1,0 +1,125 @@
+format: dls-chip
+version: 1
+name: E-DFF
+short_name: DFF
+description: 'Edge-triggered D flip-flop'
+math_model: 'Q+ = D on rising CLK'
+symbol:
+  colour: [0.36, 0.27, 0.5, 1]
+  size: [2.2, 1.4]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100000082
+      position: [-7, 0.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: CLOCK
+      id: 100000083
+      position: [-7, -0.5]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 100000084
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000085
+    chip: E-NOT
+    position: [-4, -1]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000086
+    chip: E-DLATCH
+    position: [-1, 1]
+    output_colours:
+      - colour: red
+        pin: 100000075
+      - colour: red
+        pin: 100000076
+  - id: 100000087
+    chip: E-DLATCH
+    position: [3, 0]
+    output_colours:
+      - colour: red
+        pin: 100000075
+      - colour: red
+        pin: 100000076
+wires:
+  - from:
+      owner: 100000083
+      pin: 0
+    to:
+      owner: 100000085
+      pin: 100000001
+    connection: 0
+    points:
+      - [-7, -0.5]
+      - [-4.65, -0.5]
+      - [-4.65, -1]
+  - from:
+      owner: 100000082
+      pin: 0
+    to:
+      owner: 100000086
+      pin: 100000073
+    connection: 0
+    points:
+      - [-7, 0.5]
+      - [-2.1, 0.5]
+      - [-2.1, 1.54]
+  - from:
+      owner: 100000085
+      pin: 100000002
+    to:
+      owner: 100000086
+      pin: 100000074
+    connection: 0
+    points:
+      - [-3.35, -1]
+      - [-2.1, -1]
+      - [-2.1, 0.46]
+  - from:
+      owner: 100000086
+      pin: 100000075
+    to:
+      owner: 100000087
+      pin: 100000073
+    connection: 0
+    points:
+      - [0.1, 1.54]
+      - [1.9, 1.54]
+      - [1.9, 0.54]
+  - from:
+      owner: 100000083
+      pin: 0
+    to:
+      owner: 100000087
+      pin: 100000074
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-7, -0.5]
+      - [-7, -0.32]
+      - [1.9, -0.32]
+      - [1.9, -0.54]
+  - from:
+      owner: 100000087
+      pin: 100000075
+    to:
+      owner: 100000084
+      pin: 0
+    connection: 0
+    points:
+      - [4.1, 0.54]
+      - [7, 0.54]
+      - [7, 0]
