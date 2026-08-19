@@ -553,6 +553,16 @@ void simulator_test() {
         check(data_words==16,"four-line instruction cache contains four static instruction words per line");
         check(tags==4 && valid_bits==4,"every SRAM instruction-cache line has tag and valid state");
     }
+    const auto* cached_program=cap_project.chips().find("E-CACHED-PROGRAM-ROM");
+    check(cached_program!=nullptr,"cached program-memory package is available for pipelined CPU boards");
+    if(cached_program) {
+        bool has_rom=false, has_cache=false;
+        for(const auto& child:cached_program->subchips) {
+            has_rom |= child.name=="E-CAP-PROGRAM-ROM";
+            has_cache |= child.name=="E-SRAM-ICACHE";
+        }
+        check(has_rom && has_cache,"cached program-memory package keeps capacitor ROM behind SRAM instruction cache");
+    }
 
     // Data RAM is equally persistent and external.  The top-level chip is not a
     // hidden DevRam primitive: its reusable hierarchy expands to exactly
