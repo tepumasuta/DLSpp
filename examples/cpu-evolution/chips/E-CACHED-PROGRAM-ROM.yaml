@@ -8,10 +8,6 @@ symbol:
   colour: [0.28, 0.32, 0.24, 1]
   size: [6.2, 3.8]
   name_location: centre
-layout:
-  instruction_memory_package: true
-  backing: E-CAP-PROGRAM-ROM
-  cache: E-SRAM-ICACHE
 pins:
   inputs:
     - name: ADDR
@@ -56,7 +52,8 @@ wires:
     connection: 0
     points:
       - [-12, 1]
-      - [1.2, 1]
+      - [-12, 3]
+      - [1.2, 3]
       - [1.2, 2]
   - from:
       owner: 214010101
@@ -88,7 +85,8 @@ wires:
     connection: 0
     points:
       - [-12, -1]
-      - [1.2, -1]
+      - [-12, -3]
+      - [1.2, -3]
       - [1.2, -2]
   - from:
       owner: 214010101

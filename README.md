@@ -2,7 +2,7 @@
 
 C++23 digital logic simulator/editor inspired by Sebastian Lague's Digital Logic Sim ([GitHub](https://github.com/SebLague/Digital-Logic-Sim), [itch.io](https://sebastian.itch.io/digital-logic-sim)). The original project was the starting point for the idea and interaction model; DLS++ is an independent implementation and substantially reworks the simulator, editor, circuit model, and CPU experiments. The main example builds a small CPU from basic gates and then changes its execution model from literal fetch/decode/execute to an out-of-order backend with a ROB.
 
-The CPU boards use the same assembler, program ROM and data RAM, so different stages can run the same program and be compared by cycle count and architectural state.
+The CPU boards use the same assembler, capacitor-backed program image and data RAM, so different stages can run the same program and be compared by cycle count and architectural state. Stages 01–04 fetch directly from the six-cycle program store; stages 05–15 place the same small SRAM instruction cache in front of it so the first pipeline is not fed by an unrealistically instantaneous ROM.
 
 ![CPU board](screenshots/board.png)
 

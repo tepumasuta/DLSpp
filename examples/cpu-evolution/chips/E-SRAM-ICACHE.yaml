@@ -8,12 +8,6 @@ symbol:
   colour: [0.22, 0.34, 0.27, 1]
   size: [5.6, 4.2]
   name_location: centre
-layout:
-  instruction_cache_model_backed: true
-  mapping: direct
-  lines: 4
-  words_per_line: 4
-  storage: static-bistable
 pins:
   inputs:
     - name: CPU_ADDR
