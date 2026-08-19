@@ -1,9 +1,9 @@
 format: dls-chip
 version: 1
 name: E-CAP-PROGRAM-ROM
-short_name: 'CAP ROM'
-description: 'The fixed teaching program memory used by every BOARD stage. During CPU execution it is read-only, but each stored bit is an ideal capacitor charge. This replaces the former decoder/constant/OR pseudo-ROM without changing its 16x8 truth table.'
-math_model: 'INSTR = CAPROM[ADDR]; stored bits are capacitor charges; CPU has no write path'
+short_name: 'DRAM ROM'
+description: 'Capacitor-backed dynamic program store with a read-only CPU interface. The saved 16x8 teaching array exposes the storage technology; executable CPU timing models a six-cycle DRAM-like read service. Program bits are loaded before execution and are never written by the CPU.'
+math_model: 'INSTR = DRAM[ADDR] after 6-cycle read service; stored bits are capacitor charges; CPU has no write path'
 symbol:
   colour: [0.34, 0.3, 0.16, 1]
   size: [4.8, 3]
