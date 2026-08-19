@@ -1,0 +1,314 @@
+format: dls-chip
+version: 1
+name: E-CAPWORD4
+short_name: 'CAP×4'
+description: 'Four-bit word made only by four identical capacitor cells. No cache line, row buffer, or register file is hidden inside it.'
+math_model: 'Q_i = CAPCELL(D_i, WL, WE, CLK), i=0..3'
+symbol:
+  colour: [0.36, 0.31, 0.16, 1]
+  size: [12, 13]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 211001001
+      position: [-8, 2]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: WL
+      id: 211001002
+      position: [-8, 0.7]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: WE
+      id: 211001003
+      position: [-8, -0.7]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: CLK
+      id: 211001004
+      position: [-8, -2]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 211001005
+      position: [8, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 211001010
+    chip: '4-1BIT'
+    label: 'D[3:0]'
+    position: [-1.025, 0]
+  - id: 211001020
+    chip: E-CAPCELL1
+    label: C0
+    position: [0, 8.4]
+  - id: 211001021
+    chip: E-CAPCELL1
+    label: C1
+    position: [0, 3.35]
+  - id: 211001022
+    chip: E-CAPCELL1
+    label: C2
+    position: [0, -3.35]
+  - id: 211001023
+    chip: E-CAPCELL1
+    label: C3
+    position: [0, -8.4]
+  - id: 211001011
+    chip: '1-4BIT'
+    label: 'Q[3:0]'
+    position: [1.025, 0]
+wires:
+  - from:
+      owner: 211001001
+      pin: 0
+    to:
+      owner: 211001010
+      pin: 0
+    connection: 0
+    points:
+      - [-8, 2]
+      - [-8, 0]
+      - [-1.825, 0]
+  - from:
+      owner: 211001010
+      pin: 1
+    to:
+      owner: 211001020
+      pin: 211000001
+    connection: 0
+    points:
+      - [-0.225, 0.39]
+      - [-4.78, 0.39]
+      - [-4.78, 10.49]
+      - [-4.5, 10.49]
+  - from:
+      owner: 211001002
+      pin: 0
+    to:
+      owner: 211001020
+      pin: 211000002
+    connection: 0
+    points:
+      - [-8, 0.7]
+      - [-8, 9.096667]
+      - [-4.5, 9.096667]
+  - from:
+      owner: 211001003
+      pin: 0
+    to:
+      owner: 211001020
+      pin: 211000003
+    connection: 0
+    points:
+      - [-8, -0.7]
+      - [-8, 7.703333]
+      - [-4.5, 7.703333]
+  - from:
+      owner: 211001004
+      pin: 0
+    to:
+      owner: 211001020
+      pin: 211000004
+    connection: 0
+    points:
+      - [-8, -2]
+      - [-8, 6.31]
+      - [-4.5, 6.31]
+  - from:
+      owner: 211001020
+      pin: 211000005
+    to:
+      owner: 211001011
+      pin: 0
+    connection: 0
+    points:
+      - [4.5, 8.4]
+      - [4.78, 8.4]
+      - [4.78, 0.39]
+      - [0.225, 0.39]
+  - from:
+      owner: 211001010
+      pin: 2
+    to:
+      owner: 211001021
+      pin: 211000001
+    connection: 0
+    points:
+      - [-0.225, 0.13]
+      - [-4.5, 0.13]
+      - [-4.5, 5.44]
+  - from:
+      owner: 211001002
+      pin: 0
+    to:
+      owner: 211001021
+      pin: 211000002
+    connection: 0
+    points:
+      - [-8, 0.7]
+      - [-4.5, 0.7]
+      - [-4.5, 4.046667]
+  - from:
+      owner: 211001003
+      pin: 0
+    to:
+      owner: 211001021
+      pin: 211000003
+    connection: 0
+    points:
+      - [-8, -0.7]
+      - [-4.5, -0.7]
+      - [-4.5, 2.653333]
+  - from:
+      owner: 211001004
+      pin: 0
+    to:
+      owner: 211001021
+      pin: 211000004
+    connection: 0
+    points:
+      - [-8, -2]
+      - [-8, 1.26]
+      - [-4.5, 1.26]
+  - from:
+      owner: 211001021
+      pin: 211000005
+    to:
+      owner: 211001011
+      pin: 1
+    connection: 0
+    points:
+      - [4.5, 3.35]
+      - [0.225, 3.35]
+      - [0.225, 0.13]
+  - from:
+      owner: 211001010
+      pin: 3
+    to:
+      owner: 211001022
+      pin: 211000001
+    connection: 0
+    points:
+      - [-0.225, -0.13]
+      - [-4.5, -0.13]
+      - [-4.5, -1.26]
+  - from:
+      owner: 211001002
+      pin: 0
+    to:
+      owner: 211001022
+      pin: 211000002
+    connection: 0
+    points:
+      - [-8, 0.7]
+      - [-4.5, 0.7]
+      - [-4.5, -2.653333]
+  - from:
+      owner: 211001003
+      pin: 0
+    to:
+      owner: 211001022
+      pin: 211000003
+    connection: 0
+    points:
+      - [-8, -0.7]
+      - [-4.5, -0.7]
+      - [-4.5, -4.046667]
+  - from:
+      owner: 211001004
+      pin: 0
+    to:
+      owner: 211001022
+      pin: 211000004
+    connection: 0
+    points:
+      - [-8, -2]
+      - [-4.5, -2]
+      - [-4.5, -5.44]
+  - from:
+      owner: 211001022
+      pin: 211000005
+    to:
+      owner: 211001011
+      pin: 2
+    connection: 0
+    points:
+      - [4.5, -3.35]
+      - [0.225, -3.35]
+      - [0.225, -0.13]
+  - from:
+      owner: 211001010
+      pin: 4
+    to:
+      owner: 211001023
+      pin: 211000001
+    connection: 0
+    points:
+      - [-0.225, -0.39]
+      - [-4.78, -0.39]
+      - [-4.78, -6.31]
+      - [-4.5, -6.31]
+  - from:
+      owner: 211001002
+      pin: 0
+    to:
+      owner: 211001023
+      pin: 211000002
+    connection: 0
+    points:
+      - [-8, 0.7]
+      - [-8, -7.703333]
+      - [-4.5, -7.703333]
+  - from:
+      owner: 211001003
+      pin: 0
+    to:
+      owner: 211001023
+      pin: 211000003
+    connection: 0
+    points:
+      - [-8, -0.7]
+      - [-8, -9.096667]
+      - [-4.5, -9.096667]
+  - from:
+      owner: 211001004
+      pin: 0
+    to:
+      owner: 211001023
+      pin: 211000004
+    connection: 0
+    points:
+      - [-8, -2]
+      - [-8, -10.49]
+      - [-4.5, -10.49]
+  - from:
+      owner: 211001023
+      pin: 211000005
+    to:
+      owner: 211001011
+      pin: 3
+    connection: 0
+    points:
+      - [4.5, -8.4]
+      - [4.78, -8.4]
+      - [4.78, -0.39]
+      - [0.225, -0.39]
+  - from:
+      owner: 211001011
+      pin: 4
+    to:
+      owner: 211001005
+      pin: 0
+    connection: 0
+    points:
+      - [1.825, 0]
+      - [8, 0]

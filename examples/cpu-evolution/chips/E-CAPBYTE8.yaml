@@ -1,0 +1,233 @@
+format: dls-chip
+version: 1
+name: E-CAPBYTE8
+short_name: 'CAP BYTE'
+description: 'One byte of data memory made from two four-bit capacitor words. All eight stored charges remain readable; SELECT and WE gate only charging the addressed byte, while muxes select which byte reaches the RAM output.'
+math_model: 'Q[7:0] = eight capacitor charges; q_i^+=D_i only when SELECT & WE & CLK'
+symbol:
+  colour: [0.31, 0.3, 0.16, 1]
+  size: [5.6, 4.4]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 213000001
+      position: [-11, 1.8]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: SELECT
+      id: 213000002
+      position: [-11, 0.6]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: WE
+      id: 213000003
+      position: [-11, -0.6]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: CLK
+      id: 213000004
+      position: [-11, -1.8]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 213000005
+      position: [12, 0]
+      bits: 8
+      colour: white
+      value_display: 1
+components:
+  - id: 213000010
+    chip: '8-4BIT'
+    label: 'D[7:0]'
+    position: [-1.025, 0]
+  - id: 213000012
+    chip: E-CONST
+    label: '1'
+    position: [-10.65, -7.45]
+  - id: 213000013
+    chip: E-AND
+    label: 'SEL·WE'
+    position: [-8.75, -7.45]
+  - id: 213000020
+    chip: E-CAPWORD4
+    label: 'C[7:4]'
+    position: [1, 7.45]
+  - id: 213000021
+    chip: E-CAPWORD4
+    label: 'C[3:0]'
+    position: [-1.6, -7.45]
+  - id: 213000011
+    chip: '4-8BIT'
+    label: 'Q[7:0]'
+    position: [1.025, 0]
+wires:
+  - from:
+      owner: 213000001
+      pin: 0
+    to:
+      owner: 213000010
+      pin: 0
+    connection: 0
+    points:
+      - [-11, 1.8]
+      - [-11, 0]
+      - [-1.825, 0]
+  - from:
+      owner: 213000010
+      pin: 1
+    to:
+      owner: 213000020
+      pin: 211001001
+    connection: 0
+    points:
+      - [-0.225, 0.29]
+      - [-5, 0.29]
+      - [-5, 13.74]
+  - from:
+      owner: 213000010
+      pin: 2
+    to:
+      owner: 213000021
+      pin: 211001001
+    connection: 0
+    points:
+      - [-0.225, -0.29]
+      - [-7.6, -0.29]
+      - [-7.6, -1.16]
+  - from:
+      owner: 213000003
+      pin: 0
+    to:
+      owner: 213000012
+      pin: 100000030
+    connection: 0
+    points:
+      - [-11, -0.6]
+      - [-11.4, -0.6]
+      - [-11.4, -7.45]
+  - from:
+      owner: 213000012
+      pin: 100000032
+    to:
+      owner: 213000020
+      pin: 211001002
+    connection: 0
+    points:
+      - [-9.9, -7.74]
+      - [-9.9, 9.546667]
+      - [-5, 9.546667]
+  - from:
+      owner: 213000012
+      pin: 100000032
+    to:
+      owner: 213000021
+      pin: 211001002
+    connection: 0
+    points:
+      - [-9.9, -7.74]
+      - [-9.9, -5.353333]
+      - [-7.6, -5.353333]
+  - from:
+      owner: 213000002
+      pin: 0
+    to:
+      owner: 213000013
+      pin: 100000004
+    connection: 0
+    points:
+      - [-11, 0.6]
+      - [-9.45, 0.6]
+      - [-9.45, -7.16]
+  - from:
+      owner: 213000003
+      pin: 0
+    to:
+      owner: 213000013
+      pin: 100000005
+    connection: 0
+    points:
+      - [-11, -0.6]
+      - [-9.45, -0.6]
+      - [-9.45, -7.74]
+  - from:
+      owner: 213000013
+      pin: 100000006
+    to:
+      owner: 213000020
+      pin: 211001003
+    connection: 0
+    points:
+      - [-8.05, -7.45]
+      - [-8.05, 5.353333]
+      - [-5, 5.353333]
+  - from:
+      owner: 213000013
+      pin: 100000006
+    to:
+      owner: 213000021
+      pin: 211001003
+    connection: 0
+    points:
+      - [-8.05, -7.45]
+      - [-7.6, -7.45]
+      - [-7.6, -9.546667]
+  - from:
+      owner: 213000004
+      pin: 0
+    to:
+      owner: 213000020
+      pin: 211001004
+    connection: 0
+    points:
+      - [-11, -1.8]
+      - [-11, 1.16]
+      - [-5, 1.16]
+  - from:
+      owner: 213000004
+      pin: 0
+    to:
+      owner: 213000021
+      pin: 211001004
+    connection: 0
+    points:
+      - [-11, -1.8]
+      - [-7.6, -1.8]
+      - [-7.6, -13.74]
+  - from:
+      owner: 213000020
+      pin: 211001005
+    to:
+      owner: 213000011
+      pin: 0
+    connection: 0
+    points:
+      - [7, 7.45]
+      - [0.225, 7.45]
+      - [0.225, 0.29]
+  - from:
+      owner: 213000021
+      pin: 211001005
+    to:
+      owner: 213000011
+      pin: 1
+    connection: 0
+    points:
+      - [4.4, -7.45]
+      - [0.225, -7.45]
+      - [0.225, -0.29]
+  - from:
+      owner: 213000011
+      pin: 2
+    to:
+      owner: 213000005
+      pin: 0
+    connection: 0
+    points:
+      - [1.825, 0]
+      - [12, 0]
