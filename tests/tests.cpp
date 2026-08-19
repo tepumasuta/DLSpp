@@ -6,6 +6,7 @@
 #include "dls/project.hpp"
 #include "dls/simulator.hpp"
 #include "dls/execution.hpp"
+#include "dls/instruction_memory.hpp"
 
 #include <array>
 #include <filesystem>
@@ -612,6 +613,56 @@ void simulator_test() {
 }
 
 
+
+void instruction_memory_test() {
+    std::array<std::uint16_t, 256> image{};
+    image[0]=0x1234;
+    image[4]=0x4567;
+    image[5]=0x5678;
+    image[6]=0x6789;
+    image[7]=0x789a;
+    image[20]=0xabcd;
+
+    dls::InstructionMemory memory;
+    memory.load(image);
+
+    check(!memory.read_dram(0),"capacitor program store does not answer in the request cycle");
+    for(int i=0;i<dls::InstructionMemory::dram_read_cycles-1;++i) {
+        memory.tick();
+        check(!memory.read_dram(0),"capacitor program store keeps the direct fetch waiting");
+    }
+    memory.tick();
+    check(memory.read_dram(0)==std::optional<std::uint16_t>{0x1234},
+          "capacitor program store returns the addressed word after its service latency");
+    check(memory.dram_reads()==1 && memory.dram_wait_cycles()==dls::InstructionMemory::dram_read_cycles,
+          "direct program-store access accounts for one dynamic-memory read");
+
+    memory.reset_runtime();
+    check(!memory.read_cached(5),"cold SRAM instruction cache starts a line refill");
+    for(int i=0;i<dls::InstructionMemory::cache_refill_cycles-1;++i) {
+        memory.tick();
+        check(!memory.read_cached(5),"instruction-cache miss waits for the capacitor line refill");
+    }
+    memory.tick();
+    check(memory.read_cached(5)==std::optional<std::uint16_t>{0x5678},
+          "instruction-cache miss returns the requested word after filling the line");
+    check(memory.read_cached(6)==std::optional<std::uint16_t>{0x6789},
+          "neighbouring instruction hits the SRAM line without another capacitor read");
+    check(memory.cache_misses()==1 && memory.cache_line_fills()==1 && memory.dram_reads()==4,
+          "one cache miss fills exactly one four-word instruction line");
+
+    check(!memory.read_cached(20),"same-index different-tag instruction causes a direct-map conflict miss");
+    for(int i=0;i<dls::InstructionMemory::cache_refill_cycles;++i) memory.tick();
+    check(memory.read_cached(20)==std::optional<std::uint16_t>{0xabcd},
+          "conflicting instruction line replaces the previous SRAM line");
+
+    memory.reset_runtime();
+    check(!memory.read_dram(4),"direct program read can be outstanding");
+    memory.cancel_request();
+    for(int i=0;i<dls::InstructionMemory::dram_read_cycles;++i) memory.tick();
+    check(!memory.read_dram(5),"cancelled wrong-path read does not leak a stale response");
+}
+
 void hierarchy_depth_test() {
     const auto root = std::filesystem::temp_directory_path() / "dls-cpp-hierarchy-cycle-test";
     std::filesystem::remove_all(root);
@@ -982,6 +1033,7 @@ int main() {
     simulator_test();
     validation_contract_test();
     hierarchy_depth_test();
+    instruction_memory_test();
     execution_test();
     if (failures) {
         std::cerr << failures << " failure(s)\n";
