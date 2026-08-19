@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
             if (!input) throw std::runtime_error("cannot open assembly source: " + std::string(argv[3]));
             std::ostringstream source; source << input.rdbuf();
             const auto image=dls::assemble_program(source.str());
-            std::cout << "stage\thalted\tcycles\tretired\tcpi\tstalls\tfwd\tpred\tmiss\tuops\tooo\tlsq_fwd\tram_wait\ta\tb\tmar\n";
+            std::cout << "stage\thalted\tcycles\tretired\tcpi\tstalls\tfwd\tpred\tmiss\tuops\tooo\tlsq_fwd\tram_wait\trom_wait\trom_reads\tic_hit\tic_miss\tic_fill\ta\tb\tmar\n";
             for(int raw=1;raw<=15;++raw) {
                 dls::CpuExecution cpu(static_cast<dls::ArchitectureKind>(raw),image);
                 while(!cpu.halted() && cpu.cycles()<static_cast<std::uint64_t>(max_cycles)) cpu.cycle();
@@ -109,6 +109,8 @@ int main(int argc, char** argv) {
                           << std::fixed << std::setprecision(3) << cpi << '\t' << cpu.stalls() << '\t' << cpu.forwarded_operands() << '\t'
                           << cpu.branch_predictions() << '\t' << cpu.branch_mispredictions() << '\t' << cpu.issued_uops() << '\t'
                           << cpu.out_of_order_issues() << '\t' << cpu.load_store_forwards() << '\t' << cpu.memory_wait_cycles() << '\t'
+                          << cpu.instruction_memory_wait_cycles() << '\t' << cpu.program_memory_reads() << '\t'
+                          << cpu.instruction_cache_hits() << '\t' << cpu.instruction_cache_misses() << '\t' << cpu.instruction_cache_line_fills() << '\t'
                           << static_cast<unsigned>(cpu.state().a) << '\t' << static_cast<unsigned>(cpu.state().b) << '\t'
                           << static_cast<unsigned>(cpu.state().ram_address) << '\n';
             }
@@ -139,7 +141,11 @@ int main(int argc, char** argv) {
                       << " uops=" << cpu.issued_uops()
                       << " ooo=" << cpu.out_of_order_issues()
                       << " lsq-fwd=" << cpu.load_store_forwards()
-                      << " ram-wait=" << cpu.memory_wait_cycles() << '\n'
+                      << " ram-wait=" << cpu.memory_wait_cycles()
+                      << " rom-wait=" << cpu.instruction_memory_wait_cycles()
+                      << " rom-reads=" << cpu.program_memory_reads()
+                      << " ic-hit=" << cpu.instruction_cache_hits()
+                      << " ic-miss=" << cpu.instruction_cache_misses() << '\n'
                       << "pc=" << static_cast<unsigned>(cpu.state().pc)
                       << " a=" << static_cast<unsigned>(cpu.state().a)
                       << " b=" << static_cast<unsigned>(cpu.state().b)

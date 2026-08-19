@@ -56,10 +56,10 @@ components:
     implementation: CPU-07-HAZARD-DETECTION
     position: [0, 0]
   - id: 191000007
-    chip: E-CAP-PROGRAM-ROM
-    label: 'CAP ROM'
+    chip: E-CACHED-PROGRAM-ROM
+    label: 'ROM + I$'
     semantic: memory.program_rom
-    implementation: E-CAP-PROGRAM-ROM
+    implementation: E-CACHED-PROGRAM-ROM
     position: [-8, 0]
   - id: 213200007
     chip: E-CAP-DATA-RAM256X8
@@ -196,7 +196,7 @@ wires:
       pin: 212100071
     to:
       owner: 191000007
-      pin: 100000243
+      pin: 214010001
     connection: 0
     points:
       - [4, -1.36625]
@@ -204,7 +204,7 @@ wires:
       - [-10.4, 0]
   - from:
       owner: 191000007
-      pin: 100000244
+      pin: 214010003
     to:
       owner: 100001036
       pin: 212100070
@@ -212,3 +212,15 @@ wires:
     points:
       - [-5.6, 0]
       - [-4, 0]
+  - from:
+      owner: 100001035
+      pin: 0
+    to:
+      owner: 191000007
+      pin: 214010002
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -6]
+      - [-10.5, -6]
+      - [-10.5, -1]

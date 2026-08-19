@@ -26,8 +26,11 @@ void InstructionMemory::tick() noexcept {
     if (!pending_ || pending_->remaining <= 0) return;
     --pending_->remaining;
     ++dram_wait_cycles_;
-    if (pending_->remaining == 0 && pending_->kind == RequestKind::CacheLine)
-        complete_cache_fill(pending_->address);
+    if (pending_->remaining == 0 && pending_->kind == RequestKind::CacheLine) {
+        const auto line_base = pending_->address;
+        complete_cache_fill(line_base);
+        pending_.reset();
+    }
 }
 
 std::optional<std::uint16_t> InstructionMemory::read_dram(std::uint8_t address) noexcept {
