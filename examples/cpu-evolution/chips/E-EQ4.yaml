@@ -1,0 +1,260 @@
+format: dls-chip
+version: 1
+name: E-EQ4
+short_name: EQ4
+description: 'Four-bit equality comparator'
+math_model: 'EQ = &_{i=0..3} ~(A[i]^B[i])'
+symbol:
+  colour: [0.2, 0.43, 0.46, 1]
+  size: [2.5, 1.8]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001143
+      position: [-8, 1]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001144
+      position: [-8, -1]
+      bits: 4
+      colour: green
+      value_display: 1
+  outputs:
+    - name: EQ
+      id: 100001145
+      position: [8, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001146
+    chip: '4-1BIT'
+    label: 'A SPLIT'
+    position: [-4, 1.4]
+    output_colours:
+      - colour: white
+        pin: 1
+      - colour: white
+        pin: 2
+      - colour: white
+        pin: 3
+      - colour: white
+        pin: 4
+  - id: 100001147
+    chip: '4-1BIT'
+    label: 'B SPLIT'
+    position: [-4, -1.4]
+    output_colours:
+      - colour: white
+        pin: 1
+      - colour: white
+        pin: 2
+      - colour: white
+        pin: 3
+      - colour: white
+        pin: 4
+  - id: 100001148
+    chip: E-AND4
+    label: 'ALL BITS'
+    position: [4, 0]
+    output_colours:
+      - colour: white
+        pin: 100000046
+  - id: 100001149
+    chip: E-EQ1
+    label: 'BIT 0'
+    position: [0, 2.4]
+    output_colours:
+      - colour: white
+        pin: 100001140
+  - id: 100001150
+    chip: E-EQ1
+    label: 'BIT 1'
+    position: [0, 0.8]
+    output_colours:
+      - colour: white
+        pin: 100001140
+  - id: 100001151
+    chip: E-EQ1
+    label: 'BIT 2'
+    position: [0, -0.8]
+    output_colours:
+      - colour: white
+        pin: 100001140
+  - id: 100001152
+    chip: E-EQ1
+    label: 'BIT 3'
+    position: [0, -2.4]
+    output_colours:
+      - colour: white
+        pin: 100001140
+wires:
+  - from:
+      owner: 100001143
+      pin: 0
+    to:
+      owner: 100001146
+      pin: 0
+    connection: 0
+    points:
+      - [-8, 1]
+      - [-4.8, 1]
+      - [-4.8, 1.4]
+  - from:
+      owner: 100001144
+      pin: 0
+    to:
+      owner: 100001147
+      pin: 0
+    connection: 0
+    points:
+      - [-8, -1]
+      - [-4.8, -1]
+      - [-4.8, -1.4]
+  - from:
+      owner: 100001146
+      pin: 4
+    to:
+      owner: 100001149
+      pin: 100001138
+    connection: 0
+    points:
+      - [-3.2, 1.01]
+      - [-3.2, 2.765]
+      - [-0.9, 2.765]
+  - from:
+      owner: 100001147
+      pin: 4
+    to:
+      owner: 100001149
+      pin: 100001139
+    connection: 0
+    points:
+      - [-3.2, -1.79]
+      - [-1.18, -1.79]
+      - [-1.18, 2.035]
+      - [-0.9, 2.035]
+  - from:
+      owner: 100001149
+      pin: 100001140
+    to:
+      owner: 100001148
+      pin: 100000042
+    connection: 0
+    points:
+      - [0.9, 2.4]
+      - [3.3, 2.4]
+      - [3.3, 0.29]
+  - from:
+      owner: 100001146
+      pin: 3
+    to:
+      owner: 100001150
+      pin: 100001138
+    connection: 0
+    points:
+      - [-3.2, 1.27]
+      - [-0.9, 1.27]
+      - [-0.9, 1.165]
+  - from:
+      owner: 100001147
+      pin: 3
+    to:
+      owner: 100001150
+      pin: 100001139
+    connection: 0
+    points:
+      - [-3.2, -1.53]
+      - [-3.2, 0.435]
+      - [-0.9, 0.435]
+  - from:
+      owner: 100001150
+      pin: 100001140
+    to:
+      owner: 100001148
+      pin: 100000043
+    connection: 0
+    points:
+      - [0.9, 0.8]
+      - [3.3, 0.8]
+      - [3.3, 0.096667]
+  - from:
+      owner: 100001146
+      pin: 2
+    to:
+      owner: 100001151
+      pin: 100001138
+    connection: 0
+    points:
+      - [-3.2, 1.53]
+      - [-3.2, -0.435]
+      - [-0.9, -0.435]
+  - from:
+      owner: 100001147
+      pin: 2
+    to:
+      owner: 100001151
+      pin: 100001139
+    connection: 0
+    points:
+      - [-3.2, -1.27]
+      - [-0.9, -1.27]
+      - [-0.9, -1.165]
+  - from:
+      owner: 100001151
+      pin: 100001140
+    to:
+      owner: 100001148
+      pin: 100000044
+    connection: 0
+    points:
+      - [0.9, -0.8]
+      - [3.3, -0.8]
+      - [3.3, -0.096667]
+  - from:
+      owner: 100001146
+      pin: 1
+    to:
+      owner: 100001152
+      pin: 100001138
+    connection: 0
+    points:
+      - [-3.2, 1.79]
+      - [-1.18, 1.79]
+      - [-1.18, -2.035]
+      - [-0.9, -2.035]
+  - from:
+      owner: 100001147
+      pin: 1
+    to:
+      owner: 100001152
+      pin: 100001139
+    connection: 0
+    points:
+      - [-3.2, -1.01]
+      - [-3.2, -2.765]
+      - [-0.9, -2.765]
+  - from:
+      owner: 100001152
+      pin: 100001140
+    to:
+      owner: 100001148
+      pin: 100000045
+    connection: 0
+    points:
+      - [0.9, -2.4]
+      - [3.3, -2.4]
+      - [3.3, -0.29]
+  - from:
+      owner: 100001148
+      pin: 100000046
+    to:
+      owner: 100001145
+      pin: 0
+    connection: 0
+    points:
+      - [4.7, 0]
+      - [8, 0]
