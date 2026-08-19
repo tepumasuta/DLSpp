@@ -1,0 +1,106 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-20-ALU4
+short_name: '20 ALU4'
+description: 'Foundation 20: ALU4'
+math_model: 'OP=00:A&B; 01:A|B; 10:A^B; 11:(A+B) mod 16'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001334
+      position: [-7, 3]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001335
+      position: [-7, 1]
+      bits: 4
+      colour: green
+      value_display: 1
+    - name: OP0
+      id: 100001336
+      position: [-7, -1]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: OP1
+      id: 100001337
+      position: [-7, -3]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001338
+      position: [7, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001333
+    chip: E-ALU4
+    label: ALU4
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100001232
+wires:
+  - from:
+      owner: 100001334
+      pin: 0
+    to:
+      owner: 100001333
+      pin: 100001228
+    connection: 0
+    points:
+      - [-7, 3]
+      - [-1.6, 3]
+      - [-1.6, 0.89]
+  - from:
+      owner: 100001335
+      pin: 0
+    to:
+      owner: 100001333
+      pin: 100001229
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-1.6, 1]
+      - [-1.6, 0.296667]
+  - from:
+      owner: 100001336
+      pin: 0
+    to:
+      owner: 100001333
+      pin: 100001230
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-1.6, -1]
+      - [-1.6, -0.296667]
+  - from:
+      owner: 100001337
+      pin: 0
+    to:
+      owner: 100001333
+      pin: 100001231
+    connection: 0
+    points:
+      - [-7, -3]
+      - [-1.6, -3]
+      - [-1.6, -0.89]
+  - from:
+      owner: 100001333
+      pin: 100001232
+    to:
+      owner: 100001338
+      pin: 0
+    connection: 0
+    points:
+      - [1.6, 0]
+      - [7, 0]

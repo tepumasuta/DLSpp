@@ -1,0 +1,72 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-02-AND
+short_name: '02 AND'
+description: 'Foundation 2: AND'
+math_model: 'Y = A & B'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001248
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001249
+      position: [-7, -1]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001250
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001247
+    chip: E-AND
+    label: AND
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000006
+wires:
+  - from:
+      owner: 100001248
+      pin: 0
+    to:
+      owner: 100001247
+      pin: 100000004
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-0.7, 1]
+      - [-0.7, 0.29]
+  - from:
+      owner: 100001249
+      pin: 0
+    to:
+      owner: 100001247
+      pin: 100000005
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-0.7, -1]
+      - [-0.7, -0.29]
+  - from:
+      owner: 100001247
+      pin: 100000006
+    to:
+      owner: 100001250
+      pin: 0
+    connection: 0
+    points:
+      - [0.7, 0]
+      - [7, 0]

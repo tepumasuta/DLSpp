@@ -1,0 +1,105 @@
+format: dls-chip
+version: 1
+name: E-OR
+short_name: OR
+description: 'Two-input inclusive disjunction'
+math_model: 'Y = A | B'
+symbol:
+  colour: [0.46, 0.34, 0.2, 1]
+  size: [1.4, 1]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100000009
+      position: [-4, 0.5]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100000010
+      position: [-4, -0.5]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100000011
+      position: [4, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000012
+    chip: E-NOT
+    position: [-2, 1]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000013
+    chip: E-NOT
+    position: [-2, -1]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000014
+    chip: NAND
+    position: [1, 0]
+    output_colours:
+      - colour: red
+        pin: 2
+wires:
+  - from:
+      owner: 100000009
+      pin: 0
+    to:
+      owner: 100000012
+      pin: 100000001
+    connection: 0
+    points:
+      - [-4, 0.5]
+      - [-2.65, 0.5]
+      - [-2.65, 1]
+  - from:
+      owner: 100000010
+      pin: 0
+    to:
+      owner: 100000013
+      pin: 100000001
+    connection: 0
+    points:
+      - [-4, -0.5]
+      - [-2.65, -0.5]
+      - [-2.65, -1]
+  - from:
+      owner: 100000012
+      pin: 100000002
+    to:
+      owner: 100000014
+      pin: 0
+    connection: 0
+    points:
+      - [-1.35, 1]
+      - [0.3, 1]
+      - [0.3, 0.29]
+  - from:
+      owner: 100000013
+      pin: 100000002
+    to:
+      owner: 100000014
+      pin: 1
+    connection: 0
+    points:
+      - [-1.35, -1]
+      - [0.3, -1]
+      - [0.3, -0.29]
+  - from:
+      owner: 100000014
+      pin: 2
+    to:
+      owner: 100000011
+      pin: 0
+    connection: 0
+    points:
+      - [1.7, 0]
+      - [4, 0]

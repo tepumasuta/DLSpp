@@ -1,0 +1,284 @@
+format: dls-chip
+version: 1
+name: CPU-11-MICRO-OPS
+short_name: CPU11
+description: 'The two-wide machine is retained while ISA operations are decomposed into regular micro-operations and sequenced through a uop queue.'
+math_model: 'ISA op -> one or more uops; up to two current in-order uops may issue per cycle.'
+symbol:
+  colour: [0.18, 0.3, 0.48, 1]
+  size: [8, 11.35]
+  name_location: centre
+layout:
+  model: stable-functional-slots-v8
+  functional_groups:
+    - 'FRONT END'
+    - 'DECODE / CONTROL'
+    - 'RENAME / DISPATCH'
+    - 'ISSUE / READ'
+    - 'EXECUTE / BYPASS'
+    - MEMORY
+    - 'COMMIT / STATE'
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100001078
+      position: [-16, 3]
+      bits: 1
+      colour: yellow
+      value_display: 0
+    - name: INSTR
+      id: 212100110
+      position: [-16, 1.5]
+      bits: 8
+      colour: blue
+      value_display: 3
+    - name: RAM_RDATA
+      id: 213100176
+      position: [-16, 0]
+      bits: 8
+      colour: blue
+      value_display: 1
+  outputs:
+    - name: PC
+      id: 100001404
+      position: [7.75, 4.8]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: A
+      id: 100001405
+      position: [7.75, 3.6]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001406
+      position: [7.75, 2.4]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: MAR
+      id: 100001407
+      position: [7.75, 1.2]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: HALT
+      id: 100001408
+      position: [7.75, 0]
+      bits: 1
+      colour: orange
+      value_display: 0
+    - name: ROM_ADDR
+      id: 212100111
+      position: [7.75, -1.2]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: RAM_ADDR
+      id: 213100177
+      position: [7.75, -2.4]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: RAM_WDATA
+      id: 213100178
+      position: [7.75, -3.6]
+      bits: 8
+      colour: blue
+      value_display: 1
+    - name: RAM_WE
+      id: 213100179
+      position: [7.75, -4.8]
+      bits: 1
+      colour: violet
+      value_display: 0
+components:
+  - id: 190011001
+    chip: E-REG4
+    label: PRED
+    group: 'FRONT END'
+    semantic: branch.predictor
+    implementation: E-REG4
+    position: [-12.75, 4.75]
+  - id: 190011002
+    chip: E-REG8
+    label: BTGT
+    group: 'FRONT END'
+    semantic: branch.target
+    implementation: E-REG8
+    position: [-12.75, 2.2]
+  - id: 190011003
+    chip: E-MUX8
+    label: 'NEXT PC'
+    group: 'FRONT END'
+    semantic: frontend.next_pc
+    implementation: E-MUX8
+    position: [-12.75, -0.3]
+  - id: 190011004
+    chip: E-AND
+    label: REC
+    group: 'FRONT END'
+    semantic: branch.mispredict
+    implementation: E-AND
+    position: [-12.75, -2.4]
+  - id: 190011005
+    chip: E-REG8
+    label: FETCH2
+    group: 'FRONT END'
+    semantic: frontend.fetch
+    implementation: E-REG8
+    position: [-12.75, -4.65]
+  - id: 190011006
+    chip: E-OPDECODE
+    label: DECODE
+    group: 'DECODE / CONTROL'
+    semantic: decode.opcode
+    implementation: 'E-OPDECODE:two-wide'
+    position: [-8.5, 10.35]
+  - id: 190011007
+    chip: E-AND
+    label: IN-ORD
+    group: 'ISSUE / READ'
+    semantic: issue.in_order
+    implementation: E-AND
+    position: [0, 0.475]
+  - id: 190011008
+    chip: E-ADD8
+    label: 'ALU 0'
+    group: 'EXECUTE / BYPASS'
+    semantic: execute.alu0
+    implementation: E-ADD8
+    position: [4.25, 8.075]
+  - id: 190011009
+    chip: E-ADD8
+    label: 'ALU 1'
+    group: 'EXECUTE / BYPASS'
+    semantic: execute.alu1
+    implementation: E-ADD8
+    position: [4.25, 5.225]
+  - id: 190011010
+    chip: E-MUX8
+    label: 'BYP A'
+    group: 'EXECUTE / BYPASS'
+    semantic: forward.bypass
+    implementation: E-MUX8
+    position: [4.25, -5.975]
+  - id: 190011011
+    chip: E-REG8
+    label: 'REG FILE'
+    group: 'ISSUE / READ'
+    semantic: state.register_file
+    implementation: E-REG8
+    position: [0, 5.775]
+  - id: 190011012
+    chip: E-REG8
+    label: PC
+    group: 'FRONT END'
+    semantic: frontend.pc
+    implementation: E-REG8
+    position: [-12.75, 7.3]
+  - id: 190011013
+    chip: E-INSTR-SPLIT
+    label: uDEC
+    group: 'DECODE / CONTROL'
+    semantic: uop.decode
+    implementation: E-INSTR-SPLIT
+    position: [-8.5, 12.7]
+  - id: 190011014
+    chip: E-REG8
+    label: uBUF
+    group: 'DECODE / CONTROL'
+    semantic: uop.queue
+    implementation: E-REG8
+    position: [-8.5, 7.55]
+  - id: 190011015
+    chip: E-FSM5
+    label: uSEQ
+    group: 'DECODE / CONTROL'
+    semantic: uop.sequencer
+    implementation: E-FSM5
+    position: [-8.5, 4.6]
+wires:
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011001
+      pin: 100000096
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 4.16]
+      - [-13.9, 4.16]
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011002
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-14, 3]
+      - [-14, 1.51]
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011005
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, -5.34]
+      - [-14, -5.34]
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011011
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 3.38]
+      - [-10.18, 3.38]
+      - [-10.18, 3.27]
+      - [-1.25, 3.27]
+      - [-1.25, 5.085]
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011012
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 6.61]
+      - [-14, 6.61]
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011014
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 6.12]
+      - [-9.75, 6.12]
+      - [-9.75, 6.86]
+  - from:
+      owner: 100001078
+      pin: 0
+    to:
+      owner: 190011015
+      pin: 100000186
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 3.67]
+      - [-9.9, 3.67]
+      - [-9.9, 4.6]

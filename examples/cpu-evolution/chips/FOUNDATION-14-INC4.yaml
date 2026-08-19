@@ -1,0 +1,54 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-14-INC4
+short_name: '14 INC4'
+description: 'Foundation 14: INC4'
+math_model: 'Y=(A+1) mod 16'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: X
+      id: 100001305
+      position: [-7, 0]
+      bits: 4
+      colour: violet
+      value_display: 1
+  outputs:
+    - name: 'Y'
+      id: 100001306
+      position: [7, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001304
+    chip: E-INC4
+    label: INC4
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000145
+wires:
+  - from:
+      owner: 100001305
+      pin: 0
+    to:
+      owner: 100001304
+      pin: 100000144
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-1.15, 0]
+  - from:
+      owner: 100001304
+      pin: 100000145
+    to:
+      owner: 100001306
+      pin: 0
+    connection: 0
+    points:
+      - [1.15, 0]
+      - [7, 0]

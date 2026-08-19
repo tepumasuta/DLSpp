@@ -1,0 +1,72 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-04-XOR
+short_name: '04 XOR'
+description: 'Foundation 4: XOR'
+math_model: 'Y = A ^ B'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001256
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: B
+      id: 100001257
+      position: [-7, -1]
+      bits: 1
+      colour: green
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100001258
+      position: [7, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001255
+    chip: E-XOR
+    label: XOR
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000017
+wires:
+  - from:
+      owner: 100001256
+      pin: 0
+    to:
+      owner: 100001255
+      pin: 100000015
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-0.9, 1]
+      - [-0.9, 0.39]
+  - from:
+      owner: 100001257
+      pin: 0
+    to:
+      owner: 100001255
+      pin: 100000016
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-0.9, -1]
+      - [-0.9, -0.39]
+  - from:
+      owner: 100001255
+      pin: 100000017
+    to:
+      owner: 100001258
+      pin: 0
+    connection: 0
+    points:
+      - [0.9, 0]
+      - [7, 0]

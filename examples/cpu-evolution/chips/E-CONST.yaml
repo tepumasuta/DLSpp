@@ -1,0 +1,134 @@
+format: dls-chip
+version: 1
+name: E-CONST
+symbol:
+  colour: [0.42, 0.42, 0.42, 1]
+  size: [1.5, 1]
+  name_location: centre
+pins:
+  inputs:
+    - name: X
+      id: 100000030
+      position: [-4, 0]
+      bits: 1
+      colour: violet
+      value_display: 0
+  outputs:
+    - name: ZERO
+      id: 100000031
+      position: [4, -0.5]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: ONE
+      id: 100000032
+      position: [4, 0.5]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000033
+    chip: E-NOT
+    position: [-1, 1]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000034
+    chip: E-AND
+    position: [1, -1]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000035
+    chip: E-OR
+    position: [1, 1]
+    output_colours:
+      - colour: red
+        pin: 100000011
+wires:
+  - from:
+      owner: 100000030
+      pin: 0
+    to:
+      owner: 100000033
+      pin: 100000001
+    connection: 0
+    points:
+      - [-4, 0]
+      - [-1.65, 0]
+      - [-1.65, 1]
+  - from:
+      owner: 100000030
+      pin: 0
+    to:
+      owner: 100000034
+      pin: 100000004
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-4, 0]
+      - [0.3, 0]
+      - [0.3, -0.71]
+  - from:
+      owner: 100000033
+      pin: 100000002
+    to:
+      owner: 100000034
+      pin: 100000005
+    connection: 0
+    points:
+      - [-0.35, 1]
+      - [-0.35, -1.29]
+      - [0.3, -1.29]
+  - from:
+      owner: 100000034
+      pin: 100000006
+    to:
+      owner: 100000031
+      pin: 0
+    connection: 0
+    points:
+      - [1.7, -1]
+      - [4, -1]
+      - [4, -0.5]
+  - from:
+      owner: 100000030
+      pin: 0
+    to:
+      owner: 100000035
+      pin: 100000009
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [-4, 0]
+      - [0.3, 0]
+      - [0.3, 1.29]
+  - from:
+      owner: 100000033
+      pin: 100000002
+    to:
+      owner: 100000035
+      pin: 100000010
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-0.35, 1]
+      - [0.3, 1]
+      - [0.3, 0.71]
+  - from:
+      owner: 100000035
+      pin: 100000011
+    to:
+      owner: 100000032
+      pin: 0
+    connection: 0
+    points:
+      - [1.7, 1]
+      - [4, 1]
+      - [4, 0.5]

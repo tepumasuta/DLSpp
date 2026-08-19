@@ -1,0 +1,206 @@
+format: dls-chip
+version: 1
+name: E-AND6
+symbol:
+  colour: [0.3, 0.5, 0.6, 1]
+  size: [1.4, 1.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: I0
+      id: 100000050
+      position: [-5, 2.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I1
+      id: 100000051
+      position: [-5, 1.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I2
+      id: 100000052
+      position: [-5, 0.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I3
+      id: 100000053
+      position: [-5, -0.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I4
+      id: 100000054
+      position: [-5, -1.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+    - name: I5
+      id: 100000055
+      position: [-5, -2.5]
+      bits: 1
+      colour: violet
+      value_display: 0
+  outputs:
+    - name: 'Y'
+      id: 100000056
+      position: [5, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000057
+    chip: E-AND
+    position: [-3.7, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000058
+    chip: E-AND
+    position: [-1.85, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000059
+    chip: E-AND
+    position: [0, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000060
+    chip: E-AND
+    position: [1.85, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000061
+    chip: E-AND
+    position: [3.7, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+wires:
+  - from:
+      owner: 100000050
+      pin: 0
+    to:
+      owner: 100000057
+      pin: 100000004
+    connection: 0
+    points:
+      - [-5, 2.5]
+      - [-4.4, 2.5]
+      - [-4.4, 0.29]
+  - from:
+      owner: 100000051
+      pin: 0
+    to:
+      owner: 100000057
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, 1.5]
+      - [-4.4, 1.5]
+      - [-4.4, -0.29]
+  - from:
+      owner: 100000057
+      pin: 100000006
+    to:
+      owner: 100000058
+      pin: 100000004
+    connection: 0
+    points:
+      - [-3, 0]
+      - [-2.55, 0]
+      - [-2.55, 0.29]
+  - from:
+      owner: 100000052
+      pin: 0
+    to:
+      owner: 100000058
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, 0.5]
+      - [-5, 0.78]
+      - [-2.55, 0.78]
+      - [-2.55, -0.29]
+  - from:
+      owner: 100000058
+      pin: 100000006
+    to:
+      owner: 100000059
+      pin: 100000004
+    connection: 0
+    points:
+      - [-1.15, 0]
+      - [-0.7, 0]
+      - [-0.7, 0.29]
+  - from:
+      owner: 100000053
+      pin: 0
+    to:
+      owner: 100000059
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, -0.5]
+      - [-5, -0.78]
+      - [-0.7, -0.78]
+      - [-0.7, -0.29]
+  - from:
+      owner: 100000059
+      pin: 100000006
+    to:
+      owner: 100000060
+      pin: 100000004
+    connection: 0
+    points:
+      - [0.7, 0]
+      - [1.15, 0]
+      - [1.15, 0.29]
+  - from:
+      owner: 100000054
+      pin: 0
+    to:
+      owner: 100000060
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, -1.5]
+      - [1.15, -1.5]
+      - [1.15, -0.29]
+  - from:
+      owner: 100000060
+      pin: 100000006
+    to:
+      owner: 100000061
+      pin: 100000004
+    connection: 0
+    points:
+      - [2.55, 0]
+      - [3, 0]
+      - [3, 0.29]
+  - from:
+      owner: 100000055
+      pin: 0
+    to:
+      owner: 100000061
+      pin: 100000005
+    connection: 0
+    points:
+      - [-5, -2.5]
+      - [3, -2.5]
+      - [3, -0.29]
+  - from:
+      owner: 100000061
+      pin: 100000006
+    to:
+      owner: 100000056
+      pin: 0
+    connection: 0
+    points:
+      - [4.4, 0]
+      - [5, 0]

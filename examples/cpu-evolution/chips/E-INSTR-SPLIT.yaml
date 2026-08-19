@@ -1,0 +1,180 @@
+format: dls-chip
+version: 1
+name: E-INSTR-SPLIT
+symbol:
+  colour: [0.44, 0.44, 0.66, 1]
+  size: [1.8, 1.2]
+  name_location: centre
+pins:
+  inputs:
+    - name: INSTR
+      id: 100000155
+      position: [-7, 0]
+      bits: 8
+      colour: blue
+      value_display: 1
+  outputs:
+    - name: OPCODE
+      id: 100000156
+      position: [7, 1]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: OPERAND
+      id: 100000157
+      position: [7, -1]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100000158
+    chip: '8-1BIT'
+    position: [-4, 0]
+    output_colours:
+      - colour: red
+        pin: 1
+      - colour: red
+        pin: 2
+      - colour: red
+        pin: 3
+      - colour: red
+        pin: 4
+      - colour: red
+        pin: 5
+      - colour: red
+        pin: 6
+      - colour: red
+        pin: 7
+      - colour: red
+        pin: 8
+  - id: 100000159
+    chip: '1-4BIT'
+    position: [3, 1]
+    output_colours:
+      - colour: red
+        pin: 4
+  - id: 100000160
+    chip: '1-4BIT'
+    position: [3, -1]
+    output_colours:
+      - colour: red
+        pin: 4
+wires:
+  - from:
+      owner: 100000155
+      pin: 0
+    to:
+      owner: 100000158
+      pin: 0
+    connection: 0
+    points:
+      - [-7, 0]
+      - [-4.8, 0]
+  - from:
+      owner: 100000158
+      pin: 4
+    to:
+      owner: 100000159
+      pin: 3
+    connection: 0
+    points:
+      - [-3.2, 0.098571]
+      - [2.2, 0.098571]
+      - [2.2, 0.61]
+  - from:
+      owner: 100000158
+      pin: 8
+    to:
+      owner: 100000160
+      pin: 3
+    connection: 0
+    points:
+      - [-3.2, -0.69]
+      - [2.2, -0.69]
+      - [2.2, -1.39]
+  - from:
+      owner: 100000158
+      pin: 3
+    to:
+      owner: 100000159
+      pin: 2
+    connection: 0
+    points:
+      - [-3.2, 0.295714]
+      - [2.2, 0.295714]
+      - [2.2, 0.87]
+  - from:
+      owner: 100000158
+      pin: 7
+    to:
+      owner: 100000160
+      pin: 2
+    connection: 0
+    points:
+      - [-3.2, -0.492857]
+      - [2.2, -0.492857]
+      - [2.2, -1.13]
+  - from:
+      owner: 100000158
+      pin: 2
+    to:
+      owner: 100000159
+      pin: 1
+    connection: 0
+    points:
+      - [-3.2, 0.492857]
+      - [2.2, 0.492857]
+      - [2.2, 1.13]
+  - from:
+      owner: 100000158
+      pin: 6
+    to:
+      owner: 100000160
+      pin: 1
+    connection: 0
+    points:
+      - [-3.2, -0.295714]
+      - [2.2, -0.295714]
+      - [2.2, -0.87]
+  - from:
+      owner: 100000158
+      pin: 1
+    to:
+      owner: 100000159
+      pin: 0
+    connection: 0
+    points:
+      - [-3.2, 0.69]
+      - [2.2, 0.69]
+      - [2.2, 1.39]
+  - from:
+      owner: 100000158
+      pin: 5
+    to:
+      owner: 100000160
+      pin: 0
+    connection: 0
+    points:
+      - [-3.2, -0.098571]
+      - [2.2, -0.098571]
+      - [2.2, -0.61]
+  - from:
+      owner: 100000159
+      pin: 4
+    to:
+      owner: 100000156
+      pin: 0
+    connection: 0
+    points:
+      - [3.8, 1]
+      - [7, 1]
+  - from:
+      owner: 100000160
+      pin: 4
+    to:
+      owner: 100000157
+      pin: 0
+    connection: 0
+    points:
+      - [3.8, -1]
+      - [7, -1]

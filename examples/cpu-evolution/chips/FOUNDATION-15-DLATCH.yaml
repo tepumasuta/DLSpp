@@ -1,0 +1,92 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-15-DLATCH
+short_name: '15 DLATCH'
+description: 'Foundation 15: DLATCH'
+math_model: 'Q+ = EN?D:Q'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: D
+      id: 100001308
+      position: [-7, 1]
+      bits: 1
+      colour: blue
+      value_display: 0
+    - name: EN
+      id: 100001309
+      position: [-7, -1]
+      bits: 1
+      colour: orange
+      value_display: 0
+  outputs:
+    - name: Q
+      id: 100001310
+      position: [7, 1]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: QB
+      id: 100001311
+      position: [7, -1]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100001307
+    chip: E-DLATCH
+    label: DLATCH
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000075
+      - colour: white
+        pin: 100000076
+wires:
+  - from:
+      owner: 100001308
+      pin: 0
+    to:
+      owner: 100001307
+      pin: 100000073
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-1.1, 1]
+      - [-1.1, 0.54]
+  - from:
+      owner: 100001309
+      pin: 0
+    to:
+      owner: 100001307
+      pin: 100000074
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-1.1, -1]
+      - [-1.1, -0.54]
+  - from:
+      owner: 100001307
+      pin: 100000075
+    to:
+      owner: 100001310
+      pin: 0
+    connection: 0
+    points:
+      - [1.1, 0.54]
+      - [7, 0.54]
+      - [7, 1]
+  - from:
+      owner: 100001307
+      pin: 100000076
+    to:
+      owner: 100001311
+      pin: 0
+    connection: 0
+    points:
+      - [1.1, -0.54]
+      - [7, -0.54]
+      - [7, -1]

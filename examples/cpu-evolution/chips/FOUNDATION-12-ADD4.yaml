@@ -1,0 +1,72 @@
+format: dls-chip
+version: 1
+name: FOUNDATION-12-ADD4
+short_name: '12 ADD4'
+description: 'Foundation 12: ADD4'
+math_model: 'S=(A+B) mod 16'
+symbol:
+  colour: [0.12, 0.17, 0.23, 1]
+  size: [3.4, 2.5]
+  name_location: centre
+pins:
+  inputs:
+    - name: A
+      id: 100001296
+      position: [-7, 1]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: B
+      id: 100001297
+      position: [-7, -1]
+      bits: 4
+      colour: green
+      value_display: 1
+  outputs:
+    - name: SUM
+      id: 100001298
+      position: [7, 0]
+      bits: 4
+      colour: white
+      value_display: 1
+components:
+  - id: 100001295
+    chip: E-ADD4
+    label: ADD4
+    position: [0, 0]
+    output_colours:
+      - colour: white
+        pin: 100000136
+wires:
+  - from:
+      owner: 100001296
+      pin: 0
+    to:
+      owner: 100001295
+      pin: 100000134
+    connection: 0
+    points:
+      - [-7, 1]
+      - [-1.25, 1]
+      - [-1.25, 0.69]
+  - from:
+      owner: 100001297
+      pin: 0
+    to:
+      owner: 100001295
+      pin: 100000135
+    connection: 0
+    points:
+      - [-7, -1]
+      - [-1.25, -1]
+      - [-1.25, -0.69]
+  - from:
+      owner: 100001295
+      pin: 100000136
+    to:
+      owner: 100001298
+      pin: 0
+    connection: 0
+    points:
+      - [1.25, 0]
+      - [7, 0]
