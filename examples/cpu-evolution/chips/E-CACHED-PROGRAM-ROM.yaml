@@ -1,0 +1,102 @@
+format: dls-chip
+version: 1
+name: E-CACHED-PROGRAM-ROM
+short_name: 'ROM + I$'
+description: 'Instruction-memory package used by pipelined CPUs: the program remains in capacitor-backed dynamic storage while a small SRAM instruction cache serves CPU fetches and refills on misses.'
+math_model: 'CPU_ADDR -> SRAM I$; hit -> INSTR, miss -> DRAM ROM line refill -> SRAM I$ -> INSTR'
+symbol:
+  colour: [0.28, 0.32, 0.24, 1]
+  size: [6.2, 3.8]
+  name_location: centre
+layout:
+  instruction_memory_package: true
+  backing: E-CAP-PROGRAM-ROM
+  cache: E-SRAM-ICACHE
+pins:
+  inputs:
+    - name: ADDR
+      id: 214010001
+      position: [-12, 1]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: CLOCK
+      id: 214010002
+      position: [-12, -1]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: INSTR
+      id: 214010003
+      position: [12, 0]
+      bits: 8
+      colour: white
+      value_display: 3
+components:
+  - id: 214010100
+    chip: E-CAP-PROGRAM-ROM
+    label: 'DRAM ROM'
+    semantic: memory.program_rom.backing
+    implementation: E-CAP-PROGRAM-ROM
+    position: [-4, 0]
+  - id: 214010101
+    chip: E-SRAM-ICACHE
+    label: 'SRAM I$'
+    semantic: memory.instruction_cache
+    implementation: E-SRAM-ICACHE
+    position: [4, 0]
+wires:
+  - from:
+      owner: 214010001
+      pin: 0
+    to:
+      owner: 214010101
+      pin: 214000001
+    connection: 0
+    points:
+      - [-12, 1]
+      - [1.2, 1]
+      - [1.2, 2]
+  - from:
+      owner: 214010101
+      pin: 214000004
+    to:
+      owner: 214010100
+      pin: 100000243
+    connection: 0
+    points:
+      - [6.8, 2]
+      - [-6.4, 2]
+      - [-6.4, 0]
+  - from:
+      owner: 214010100
+      pin: 100000244
+    to:
+      owner: 214010101
+      pin: 214000002
+    connection: 0
+    points:
+      - [-1.6, 0]
+      - [1.2, 0]
+  - from:
+      owner: 214010002
+      pin: 0
+    to:
+      owner: 214010101
+      pin: 214000003
+    connection: 0
+    points:
+      - [-12, -1]
+      - [1.2, -1]
+      - [1.2, -2]
+  - from:
+      owner: 214010101
+      pin: 214000005
+    to:
+      owner: 214010003
+      pin: 0
+    connection: 0
+    points:
+      - [6.8, 0]
+      - [12, 0]
