@@ -1,0 +1,271 @@
+format: dls-chip
+version: 1
+name: E-PHASE3
+short_name: PHASE3
+description: 'Three-state fetch/decode/execute phase machine'
+math_model: 'F->D->E->F'
+symbol:
+  colour: [0.23, 0.36, 0.52, 1]
+  size: [2.4, 1.8]
+  name_location: centre
+pins:
+  inputs:
+    - name: CLOCK
+      id: 100000175
+      position: [-9, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: FETCH
+      id: 100000176
+      position: [9, 1]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: DECODE
+      id: 100000177
+      position: [9, 0]
+      bits: 1
+      colour: white
+      value_display: 0
+    - name: EXECUTE
+      id: 100000178
+      position: [9, -1]
+      bits: 1
+      colour: white
+      value_display: 0
+components:
+  - id: 100000179
+    chip: E-DFF
+    position: [2, -1]
+    output_colours:
+      - colour: red
+        pin: 100000084
+  - id: 100000180
+    chip: E-DFF
+    position: [2, 1]
+    output_colours:
+      - colour: red
+        pin: 100000084
+  - id: 100000181
+    chip: E-NOT
+    position: [-4, -1]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000182
+    chip: E-NOT
+    position: [-4, 1]
+    output_colours:
+      - colour: red
+        pin: 100000002
+  - id: 100000183
+    chip: E-AND
+    position: [-1, 2]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000184
+    chip: E-AND
+    position: [-1, 0]
+    output_colours:
+      - colour: red
+        pin: 100000006
+  - id: 100000185
+    chip: E-AND
+    position: [-1, -2]
+    output_colours:
+      - colour: red
+        pin: 100000006
+wires:
+  - from:
+      owner: 100000179
+      pin: 100000084
+    to:
+      owner: 100000181
+      pin: 100000001
+    connection: 0
+    points:
+      - [3.1, -1]
+      - [-4.65, -1]
+  - from:
+      owner: 100000180
+      pin: 100000084
+    to:
+      owner: 100000182
+      pin: 100000001
+    connection: 0
+    points:
+      - [3.1, 1]
+      - [-4.65, 1]
+  - from:
+      owner: 100000182
+      pin: 100000002
+    to:
+      owner: 100000183
+      pin: 100000004
+    connection: 0
+    points:
+      - [-3.35, 1]
+      - [-1.7, 1]
+      - [-1.7, 2.29]
+  - from:
+      owner: 100000181
+      pin: 100000002
+    to:
+      owner: 100000183
+      pin: 100000005
+    connection: 0
+    points:
+      - [-3.35, -1]
+      - [-1.98, -1]
+      - [-1.98, 1.71]
+      - [-1.7, 1.71]
+  - from:
+      owner: 100000182
+      pin: 100000002
+    to:
+      owner: 100000184
+      pin: 100000004
+    connection: 1
+    branch:
+      wire: 2
+      segment: 0
+    points:
+      - [-3.35, 1]
+      - [-1.7, 1]
+      - [-1.7, 0.29]
+  - from:
+      owner: 100000179
+      pin: 100000084
+    to:
+      owner: 100000184
+      pin: 100000005
+    connection: 1
+    branch:
+      wire: 0
+      segment: 0
+    points:
+      - [3.1, -1]
+      - [-1.7, -1]
+      - [-1.7, -0.29]
+  - from:
+      owner: 100000180
+      pin: 100000084
+    to:
+      owner: 100000185
+      pin: 100000004
+    connection: 1
+    branch:
+      wire: 1
+      segment: 0
+    points:
+      - [3.1, 1]
+      - [-0.02, 1]
+      - [-0.02, -1.71]
+      - [-1.7, -1.71]
+  - from:
+      owner: 100000181
+      pin: 100000002
+    to:
+      owner: 100000185
+      pin: 100000005
+    connection: 1
+    branch:
+      wire: 3
+      segment: 0
+    points:
+      - [-3.35, -1]
+      - [-1.7, -1]
+      - [-1.7, -2.29]
+  - from:
+      owner: 100000183
+      pin: 100000006
+    to:
+      owner: 100000179
+      pin: 100000082
+    connection: 0
+    points:
+      - [-0.3, 2]
+      - [0.62, 2]
+      - [0.62, -0.51]
+      - [0.9, -0.51]
+  - from:
+      owner: 100000184
+      pin: 100000006
+    to:
+      owner: 100000180
+      pin: 100000082
+    connection: 0
+    points:
+      - [-0.3, 0]
+      - [0.9, 0]
+      - [0.9, 1.49]
+  - from:
+      owner: 100000175
+      pin: 0
+    to:
+      owner: 100000179
+      pin: 100000083
+    connection: 0
+    points:
+      - [-9, 0]
+      - [-1.98, 0]
+      - [-1.98, -1.22]
+      - [0.9, -1.22]
+      - [0.9, -1.49]
+  - from:
+      owner: 100000175
+      pin: 0
+    to:
+      owner: 100000180
+      pin: 100000083
+    connection: 1
+    branch:
+      wire: 10
+      segment: 0
+    points:
+      - [-9, 0]
+      - [-1.98, 0]
+      - [-1.98, 0.78]
+      - [0.9, 0.78]
+      - [0.9, 0.51]
+  - from:
+      owner: 100000183
+      pin: 100000006
+    to:
+      owner: 100000176
+      pin: 0
+    connection: 1
+    branch:
+      wire: 8
+      segment: 0
+    points:
+      - [-0.3, 2]
+      - [9, 2]
+      - [9, 1]
+  - from:
+      owner: 100000184
+      pin: 100000006
+    to:
+      owner: 100000177
+      pin: 0
+    connection: 1
+    branch:
+      wire: 9
+      segment: 0
+    points:
+      - [-0.3, 0]
+      - [9, 0]
+  - from:
+      owner: 100000185
+      pin: 100000006
+    to:
+      owner: 100000178
+      pin: 0
+    connection: 0
+    points:
+      - [-0.3, -2]
+      - [9, -2]
+      - [9, -1]
