@@ -201,20 +201,20 @@ void validation_contract_test() {
     const auto root=std::filesystem::temp_directory_path()/"dls-cpp-validation-contract-test";
     std::filesystem::remove_all(root);
     std::filesystem::create_directories(root/"Chips");
-    dls::ProjectDescription pd;
-    pd.project_name="invalid-contract";
-    pd.custom_chip_names={"BAD"};
-    dls::project_to_json(pd).save(root/"ProjectDescription.json");
-    dls::ChipDescription bad;
-    bad.name="BAD";
-    bad.size={4.0F,3.0F};
-    bad.input_pins={pin("IN",42,dls::PinDirection::Input)};
-    bad.output_pins={pin("OUT",43,dls::PinDirection::Output)};
-    bad.subchips={{.name="NAND",.id=42}}; // collides with root pin ID
-    auto w=wire({42,0},{43,0});
-    w.points={{-1.0F,0.0F},{1.0F,0.0F}};
-    bad.wires.push_back(w);
-    dls::chip_to_json(bad).save(root/"Chips"/"BAD.json");
+    dls::Json::parse(R"({"ProjectName":"invalid-contract","AllCustomChipNames":["BAD"]})")
+        .save(root/"ProjectDescription.json");
+    dls::Json::parse(R"({
+      "Name":"BAD",
+      "Size":{"x":4,"y":3},
+      "InputPins":[{"Name":"IN","ID":42,"Position":{"x":-1,"y":0},"BitCount":1}],
+      "OutputPins":[{"Name":"OUT","ID":43,"Position":{"x":1,"y":0},"BitCount":1}],
+      "SubChips":[{"Name":"NAND","ID":42,"Position":{"x":0,"y":0}}],
+      "Wires":[{
+        "SourcePinAddress":{"PinID":0,"PinOwnerID":42},
+        "TargetPinAddress":{"PinID":0,"PinOwnerID":43},
+        "Points":[{"x":-1,"y":0},{"x":1,"y":0}]
+      }]
+    })").save(root/"Chips"/"BAD.json");
     const auto project=dls::Project::load(root);
     const auto issues=project.validate();
     bool collision_found{};
@@ -451,18 +451,11 @@ void hierarchy_depth_test() {
     std::filesystem::remove_all(root);
     std::filesystem::create_directories(root / "Chips");
 
-    dls::ProjectDescription description;
-    description.project_name = "hierarchy-cycle";
-    dls::project_to_json(description).save(root / "ProjectDescription.json");
-
-    dls::ChipDescription a;
-    a.name = "A";
-    a.subchips.push_back({.name="B", .id=1});
-    dls::ChipDescription b;
-    b.name = "B";
-    b.subchips.push_back({.name="A", .id=2});
-    dls::chip_to_json(a).save(root / "Chips" / "A.json");
-    dls::chip_to_json(b).save(root / "Chips" / "B.json");
+    dls::Json::parse(R"({"ProjectName":"hierarchy-cycle"})").save(root / "ProjectDescription.json");
+    dls::Json::parse(R"({"Name":"A","SubChips":[{"Name":"B","ID":1,"Position":{"x":0,"y":0}}]})")
+        .save(root / "Chips" / "A.json");
+    dls::Json::parse(R"({"Name":"B","SubChips":[{"Name":"A","ID":2,"Position":{"x":0,"y":0}}]})")
+        .save(root / "Chips" / "B.json");
 
     bool rejected{};
     try {

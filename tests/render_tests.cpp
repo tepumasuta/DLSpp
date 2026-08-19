@@ -129,10 +129,13 @@ void audit_project_save_fidelity(const std::filesystem::path& project_dir) {
         before[key]=dls::Json::load(entry.path()).dump();
     }
     auto project=dls::Project::load(temp);
-    project.save_all();
+    bool write_rejected{};
+    try { project.save_all(); }
+    catch (const std::runtime_error&) { write_rejected=true; }
+    require(write_rejected,"legacy project storage is read-only while current storage is replaced");
     for (const auto& [key,expected]:before) {
         const auto actual=dls::Json::load(temp/key).dump();
-        require(actual==expected,"load/save changed JSON structure or values in "+key);
+        require(actual==expected,"rejected legacy save changed JSON structure or values in "+key);
     }
     std::filesystem::remove_all(temp);
 }

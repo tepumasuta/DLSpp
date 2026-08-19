@@ -147,21 +147,13 @@ struct ProjectDescription {
 };
 
 [[nodiscard]] Vec2 vec2_from_json(const Json& json);
-[[nodiscard]] Json vec2_to_json(Vec2 value);
 [[nodiscard]] Color color_from_json(const Json& json);
-[[nodiscard]] Json color_to_json(Color value);
 [[nodiscard]] PinAddress pin_address_from_json(const Json& json);
-[[nodiscard]] Json pin_address_to_json(PinAddress value);
 [[nodiscard]] PinDescription pin_description_from_json(const Json& json);
-[[nodiscard]] Json pin_description_to_json(const PinDescription& value);
 [[nodiscard]] SubChipDescription subchip_from_json(const Json& json);
-[[nodiscard]] Json subchip_to_json(const SubChipDescription& value);
 [[nodiscard]] WireDescription wire_from_json(const Json& json);
-[[nodiscard]] Json wire_to_json(const WireDescription& value);
 [[nodiscard]] ChipDescription chip_from_json(const Json& json);
-[[nodiscard]] Json chip_to_json(const ChipDescription& value);
 [[nodiscard]] ProjectDescription project_from_json(const Json& json);
-[[nodiscard]] Json project_to_json(const ProjectDescription& value);
 
 [[nodiscard]] std::string chip_type_name(ChipType type);
 

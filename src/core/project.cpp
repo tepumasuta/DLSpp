@@ -197,18 +197,15 @@ Project Project::load(const std::filesystem::path& directory) {
 }
 
 void Project::save_project_description() const {
-    project_to_json(description_).save(directory_ / "ProjectDescription.json");
+    throw std::runtime_error("legacy JSON project storage is read-only");
 }
 
 void Project::save_chip(std::string_view name) const {
-    const auto* chip = chips_.find(name);
-    if (!chip) throw std::runtime_error("cannot save unknown chip: " + std::string(name));
-    chip_to_json(*chip).save(directory_ / "Chips" / (chip->name + ".json"));
+    throw std::runtime_error("legacy JSON project storage is read-only");
 }
 
 void Project::save_all() const {
-    save_project_description();
-    for (const auto& name : chips_.names()) save_chip(name);
+    throw std::runtime_error("legacy JSON project storage is read-only");
 }
 
 
