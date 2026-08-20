@@ -500,7 +500,7 @@ std::string browser_label(const ChipDescription* chip, std::string_view fallback
             case ArchitectureKind::Multicycle: return "02 Multicycle";
             case ArchitectureKind::HardwiredControl: return "03 Hardwired control";
             case ArchitectureKind::Microcoded: return "04 Microcoded";
-            case ArchitectureKind::InstructionCache: return "05 SRAM instruction cache";
+            case ArchitectureKind::InstructionCache: return "05 SRAM I-cache";
             case ArchitectureKind::Pipeline3: return "06 3-stage pipeline";
             case ArchitectureKind::Pipeline5: return "07 5-stage pipeline";
             case ArchitectureKind::HazardDetection: return "08 Interlocks";
