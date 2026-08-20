@@ -500,17 +500,18 @@ std::string browser_label(const ChipDescription* chip, std::string_view fallback
             case ArchitectureKind::Multicycle: return "02 Multicycle";
             case ArchitectureKind::HardwiredControl: return "03 Hardwired control";
             case ArchitectureKind::Microcoded: return "04 Microcoded";
-            case ArchitectureKind::Pipeline3: return "05 3-stage pipeline";
-            case ArchitectureKind::Pipeline5: return "06 5-stage pipeline";
-            case ArchitectureKind::HazardDetection: return "07 Interlocks";
-            case ArchitectureKind::Forwarding: return "08 Forwarding";
-            case ArchitectureKind::BranchPrediction: return "09 Branch prediction";
-            case ArchitectureKind::Superscalar2: return "10 2-wide superscalar";
-            case ArchitectureKind::MicroOps: return "11 Micro-ops";
-            case ArchitectureKind::RegisterRenaming: return "12 Register renaming";
-            case ArchitectureKind::OutOfOrder: return "13 Out-of-order issue";
-            case ArchitectureKind::MultipleExecutionUnits: return "14 Multiple units + LSQ";
-            case ArchitectureKind::ReorderBuffer: return "15 ROB retirement";
+            case ArchitectureKind::InstructionCache: return "05 SRAM instruction cache";
+            case ArchitectureKind::Pipeline3: return "06 3-stage pipeline";
+            case ArchitectureKind::Pipeline5: return "07 5-stage pipeline";
+            case ArchitectureKind::HazardDetection: return "08 Interlocks";
+            case ArchitectureKind::Forwarding: return "09 Forwarding";
+            case ArchitectureKind::BranchPrediction: return "10 Branch prediction";
+            case ArchitectureKind::Superscalar2: return "11 2-wide superscalar";
+            case ArchitectureKind::MicroOps: return "12 Micro-ops";
+            case ArchitectureKind::RegisterRenaming: return "13 Register renaming";
+            case ArchitectureKind::OutOfOrder: return "14 Out-of-order issue";
+            case ArchitectureKind::MultipleExecutionUnits: return "15 Multiple units + LSQ";
+            case ArchitectureKind::ReorderBuffer: return "16 ROB retirement";
         }
     }
     if(chip && !chip->short_name.empty()) return chip->short_name;
@@ -748,7 +749,8 @@ ArchitectureNarrative architecture_narrative(ArchitectureKind kind) {
         case ArchitectureKind::Multicycle: return {"SOME INSTRUCTIONS HAVE LONG DATAPATH PATHS","SPLIT INSTRUCTIONS INTO SMALLER MICRO-STEPS","MORE CONTROL STATES AND MORE CYCLES PER INSTRUCTION"};
         case ArchitectureKind::HardwiredControl: return {"MICRO-STEPS NEED EXPLICIT CONTROL","DECODE OPCODE AND STATE DIRECTLY INTO CONTROL SIGNALS","CONTROL LOGIC IS FAST BUT RIGID"};
         case ArchitectureKind::Microcoded: return {"HARDWIRED CONTROL GROWS WITH THE STATE GRAPH","READ CONTROL WORDS FROM A MICROPROGRAM STORE","CONTROL IS EASIER TO CHANGE BUT MICRO-STEPS ADD OVERHEAD"};
-        case ArchitectureKind::Pipeline3: return {"SERIAL F/D/E ALSO WAITS ON THE CAPACITOR PROGRAM STORE","ADD SRAM I$ AND OVERLAP FETCH / DECODE / EXECUTE","OVERLAP INTRODUCES DEPENDENCIES BETWEEN IN-FLIGHT INSTRUCTIONS"};
+        case ArchitectureKind::InstructionCache: return {"SEQUENTIAL FETCH REPEATS SLOW CAPACITOR-ROM READS","KEEP RECENT INSTRUCTION LINES IN SRAM I$","COLD AND CONFLICT MISSES STILL REFILL FROM CAPACITOR ROM"};
+        case ArchitectureKind::Pipeline3: return {"THE CACHED FRONT END STILL EXECUTES ONE INSTRUCTION AT A TIME","OVERLAP FETCH / DECODE / EXECUTE","IN-FLIGHT DEPENDENCIES BECOME VISIBLE"};
         case ArchitectureKind::Pipeline5: return {"THE THREE-STAGE EXECUTE REGION CONTAINS TOO MUCH WORK","SEPARATE IF / ID / EX / MEM / WB","NO INTERLOCKS YET; DEPENDENT CODE CAN READ STALE VALUES"};
         case ArchitectureKind::HazardDetection: return {"DEPENDENT INSTRUCTIONS CAN READ A VALUE TOO EARLY","STALL UNTIL THE PRODUCER MAKES THE VALUE SAFE TO READ","CORRECT BUT BUBBLES CONSUME CYCLES"};
         case ArchitectureKind::Forwarding: return {"SOME STALLS ONLY WAIT FOR REGISTER WRITEBACK","BYPASS READY RESULTS DIRECTLY TO CONSUMERS","LOAD LATENCY AND OTHER NOT-YET-READY VALUES STILL STALL"};
@@ -2900,8 +2902,8 @@ void Editor::draw_comparison_hierarchy(const ChipDescription& circuit, const Cpu
             portal(PinDirection::Output,type->output_pins);
 
             // If the abstraction boundary represents the same semantic role
-            // with a different implementation (for example CPU stage 8 vs
-            // CPU stage 9 inside two BOARD views), continue the comparison
+            // with a different implementation (for example CPU stage 9 vs
+            // CPU stage 10 inside two BOARD views), continue the comparison
             // through that boundary.  Retained identical components keep
             // their native colours instead of turning every NAND blue.
             const ChipDescription* child_peer=nullptr;
