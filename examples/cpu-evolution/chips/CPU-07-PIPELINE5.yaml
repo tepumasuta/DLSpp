@@ -1,7 +1,7 @@
 format: dls-chip
 version: 1
-name: CPU-09-BRANCH-PREDICTION
-short_name: CPU09
+name: CPU-07-PIPELINE5
+short_name: CPU07
 description: 'Live block-level architecture view driven by the shared execution model. Open named blocks to inspect their construction where available.'
 math_model: 'same ISA state (PC,A,B,MAR,RAM,display); different internal scheduling/control organization'
 symbol:
@@ -21,312 +21,201 @@ layout:
 pins:
   inputs:
     - name: CLOCK
-      id: 100001051
+      id: 100001012
       position: [-16, 3]
       bits: 1
       colour: yellow
       value_display: 0
     - name: INSTR
-      id: 212100090
+      id: 212100060
       position: [-16, 1.5]
       bits: 8
       colour: blue
       value_display: 3
     - name: RAM_RDATA
-      id: 213100144
+      id: 213100096
       position: [-16, 0]
       bits: 8
       colour: blue
       value_display: 1
   outputs:
     - name: PC
-      id: 100001384
+      id: 100001354
       position: [16, 4.8]
       bits: 8
       colour: blue
       value_display: 1
     - name: A
-      id: 100001385
+      id: 100001355
       position: [16, 3.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: B
-      id: 100001386
+      id: 100001356
       position: [16, 2.4]
       bits: 8
       colour: blue
       value_display: 1
     - name: MAR
-      id: 100001387
+      id: 100001357
       position: [16, 1.2]
       bits: 8
       colour: blue
       value_display: 1
     - name: HALT
-      id: 100001388
+      id: 100001358
       position: [16, 0]
       bits: 1
       colour: orange
       value_display: 0
     - name: ROM_ADDR
-      id: 212100091
+      id: 212100061
       position: [16, -1.2]
       bits: 4
       colour: white
       value_display: 1
     - name: RAM_ADDR
-      id: 213100145
+      id: 213100097
       position: [16, -2.4]
       bits: 8
       colour: blue
       value_display: 1
     - name: RAM_WDATA
-      id: 213100146
+      id: 213100098
       position: [16, -3.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: RAM_WE
-      id: 213100147
+      id: 213100099
       position: [16, -4.8]
       bits: 1
       colour: violet
       value_display: 0
 components:
-  - id: 190009001
+  - id: 100001013
     chip: E-REG8
     label: IF/ID
     group: 'FRONT END'
     semantic: pipeline.if_id
     implementation: E-REG8
     position: [-12.75, -7.3]
-  - id: 190009002
+  - id: 100001014
     chip: E-REG8
     label: ID/EX
     group: 'DECODE / CONTROL'
     semantic: pipeline.id_ex
     implementation: E-REG8
     position: [-8.5, -0.45]
-  - id: 190009003
+  - id: 100001015
     chip: E-REG8
     label: EX/MEM
     group: 'EXECUTE / BYPASS'
     semantic: pipeline.ex_mem
     implementation: E-REG8
     position: [4.25, 2.475]
-  - id: 190009004
+  - id: 100001016
     chip: E-REG8
     label: MEM/WB
     group: MEMORY
     semantic: pipeline.mem_wb
     implementation: E-REG8
     position: [8.5, 1.325]
-  - id: 190009005
+  - id: 100001017
     chip: E-OPDECODE
     label: DECODE
     group: 'DECODE / CONTROL'
     semantic: decode.opcode
     implementation: E-OPDECODE
     position: [-8.5, 10.35]
-  - id: 190009006
-    chip: E-XOR
-    label: 'RAW CMP'
-    group: 'ISSUE / READ'
-    semantic: hazard.compare
-    implementation: E-XOR
-    position: [0, 3.125]
-  - id: 190009007
-    chip: E-NOT
-    label: 'RAW EQ'
-    group: 'ISSUE / READ'
-    semantic: hazard.equal
-    implementation: E-NOT
-    position: [0, -1.875]
-  - id: 190009008
-    chip: E-AND
-    label: STALL
-    group: 'ISSUE / READ'
-    semantic: hazard.stall
-    implementation: E-AND
-    position: [0, -3.825]
-  - id: 190009009
-    chip: E-MUX8
-    label: HOLD
-    group: 'ISSUE / READ'
-    semantic: hazard.bubble
-    implementation: E-MUX8
-    position: [0, -5.925]
-  - id: 190009010
-    chip: E-XOR
-    label: 'CMP A'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.compare.a
-    implementation: E-XOR
-    position: [4.25, -1.725]
-  - id: 190009011
-    chip: E-XOR
-    label: 'CMP B'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.compare.b
-    implementation: E-XOR
-    position: [4.25, -3.775]
-  - id: 190009012
-    chip: E-MUX8
-    label: 'BYP A'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.bypass
-    implementation: E-MUX8
-    position: [4.25, -5.975]
-  - id: 190009013
-    chip: E-MUX8
-    label: 'BYP B'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.mux.b
-    implementation: E-MUX8
-    position: [4.25, -8.325]
-  - id: 190009014
+  - id: 100001018
     chip: E-ADD8
     label: 'ALU 0'
     group: 'EXECUTE / BYPASS'
     semantic: execute.alu0
     implementation: E-ADD8
     position: [4.25, 8.075]
-  - id: 190009015
+  - id: 100001019
     chip: E-REG8
     label: PC
     group: 'FRONT END'
     semantic: frontend.pc
     implementation: E-REG8
     position: [-12.75, 7.3]
-  - id: 190009016
+  - id: 100001020
     chip: E-REG8
     label: ACC
     group: 'COMMIT / STATE'
     semantic: state.a
     implementation: E-REG8
     position: [12.75, 2.25]
-  - id: 190009017
-    chip: E-REG4
-    label: PRED
-    group: 'FRONT END'
-    semantic: branch.predictor
-    implementation: E-REG4
-    position: [-12.75, 4.75]
-  - id: 190009018
-    chip: E-REG8
-    label: BTGT
-    group: 'FRONT END'
-    semantic: branch.target
-    implementation: E-REG8
-    position: [-12.75, 2.2]
-  - id: 190009019
-    chip: E-MUX8
-    label: 'NEXT PC'
-    group: 'FRONT END'
-    semantic: frontend.next_pc
-    implementation: E-MUX8
-    position: [-12.75, -0.3]
-  - id: 190009020
-    chip: E-AND
-    label: REC
-    group: 'FRONT END'
-    semantic: branch.mispredict
-    implementation: E-AND
-    position: [-12.75, -2.4]
 wires:
   - from:
-      owner: 100001051
+      owner: 100001012
       pin: 0
     to:
-      owner: 190009001
-      pin: 100000106
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, -7.99]
-      - [-14, -7.99]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009002
-      pin: 100000106
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, 0.73]
-      - [-9.75, 0.73]
-      - [-9.75, -1.14]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009003
-      pin: 100000106
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, 3.38]
-      - [-1.18, 3.38]
-      - [-1.18, 1.785]
-      - [3, 1.785]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009004
-      pin: 100000106
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, 0.73]
-      - [7.25, 0.73]
-      - [7.25, 0.635]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009015
-      pin: 100000106
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, 6.61]
-      - [-14, 6.61]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009016
-      pin: 100000106
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, 3.67]
-      - [-1.18, 3.67]
-      - [-1.18, 4.005]
-      - [11.5, 4.005]
-      - [11.5, 1.56]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009017
-      pin: 100000096
-    connection: 0
-    points:
-      - [-16, 3]
-      - [-16, 4.16]
-      - [-13.9, 4.16]
-  - from:
-      owner: 100001051
-      pin: 0
-    to:
-      owner: 190009018
+      owner: 100001013
       pin: 100000106
     connection: 0
     points:
       - [-16, 3]
       - [-14, 3]
-      - [-14, 1.51]
+      - [-14, -7.99]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001014
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-9.75, 3]
+      - [-9.75, -1.14]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001015
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [3, 3]
+      - [3, 1.785]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001016
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [2.72, 3]
+      - [2.72, 0.635]
+      - [7.25, 0.635]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001019
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-14, 3]
+      - [-14, 6.61]
+  - from:
+      owner: 100001012
+      pin: 0
+    to:
+      owner: 100001020
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 3.655]
+      - [11.5, 3.655]
+      - [11.5, 1.56]

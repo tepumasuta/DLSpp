@@ -1,7 +1,7 @@
 format: dls-chip
 version: 1
-name: BOARD-05-PIPELINE3
-short_name: 'CPU05 BOARD'
+name: BOARD-06-PIPELINE3
+short_name: 'CPU06 BOARD'
 symbol:
   colour: [0.16, 0.4, 0.56, 1]
   size: [3, 2.3]
@@ -49,10 +49,10 @@ pins:
       value_display: 0
 components:
   - id: 100000420
-    chip: CPU-05-PIPELINE3
+    chip: CPU-06-PIPELINE3
     label: CPU
     semantic: cpu.core
-    implementation: CPU-05-PIPELINE3
+    implementation: CPU-06-PIPELINE3
     position: [0, 0]
     output_colours:
       - colour: red
@@ -66,14 +66,14 @@ components:
       - colour: red
         pin: 100000371
   - id: 100000421
-    chip: E-CAP-PROGRAM-ROM
-    label: 'CAP ROM'
+    chip: E-CACHED-PROGRAM-ROM
+    label: 'ROM + I$'
     semantic: memory.program_rom
-    implementation: E-CAP-PROGRAM-ROM
+    implementation: E-CACHED-PROGRAM-ROM
     position: [-8, 0]
     output_colours:
       - colour: red
-        pin: 100000244
+        pin: 214010003
   - id: 213200005
     chip: E-CAP-DATA-RAM256X8
     label: 'CAP RAM'
@@ -90,8 +90,8 @@ wires:
     connection: 0
     points:
       - [-14, 0]
-      - [-14, -1.78]
-      - [-4, -1.78]
+      - [-14, -6.4]
+      - [-4, -6.4]
       - [-4, 0]
   - from:
       owner: 100000420
@@ -211,7 +211,7 @@ wires:
       pin: 100000367
     to:
       owner: 100000421
-      pin: 100000243
+      pin: 214010001
     connection: 0
     points:
       - [4, 4.89]
@@ -219,7 +219,7 @@ wires:
       - [-10.4, 0]
   - from:
       owner: 100000421
-      pin: 100000244
+      pin: 214010003
     to:
       owner: 100000420
       pin: 100000365
@@ -228,3 +228,15 @@ wires:
       - [-5.6, 0]
       - [-4, 0]
       - [-4, 4.89]
+  - from:
+      owner: 100000417
+      pin: 0
+    to:
+      owner: 100000421
+      pin: 214010002
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -6]
+      - [-10.5, -6]
+      - [-10.5, -1]

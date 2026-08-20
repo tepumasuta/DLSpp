@@ -289,12 +289,12 @@ std::string_view architecture_name(ArchitectureKind kind) noexcept {
     switch (kind) {
         case ArchitectureKind::LiteralFde:return "01 LITERAL F/D/E"; case ArchitectureKind::Multicycle:return "02 MULTICYCLE";
         case ArchitectureKind::HardwiredControl:return "03 HARDWIRED CONTROL"; case ArchitectureKind::Microcoded:return "04 MICROCODED";
-        case ArchitectureKind::Pipeline3:return "05 3-STAGE PIPELINE"; case ArchitectureKind::Pipeline5:return "06 NAIVE 5-STAGE (HAZARDS)";
-        case ArchitectureKind::HazardDetection:return "07 HAZARD DETECTION"; case ArchitectureKind::Forwarding:return "08 FORWARDING";
-        case ArchitectureKind::BranchPrediction:return "09 BRANCH PREDICTION"; case ArchitectureKind::Superscalar2:return "10 2-WIDE SUPERSCALAR";
-        case ArchitectureKind::MicroOps:return "11 MICRO-OPS"; case ArchitectureKind::RegisterRenaming:return "12 REGISTER RENAMING";
-        case ArchitectureKind::OutOfOrder:return "13 OUT-OF-ORDER ISSUE"; case ArchitectureKind::MultipleExecutionUnits:return "14 MULTIPLE EXECUTION UNITS";
-        case ArchitectureKind::ReorderBuffer:return "15 PRECISE ROB RETIREMENT";
+        case ArchitectureKind::InstructionCache:return "05 SRAM INSTRUCTION CACHE"; case ArchitectureKind::Pipeline3:return "06 3-STAGE PIPELINE";
+        case ArchitectureKind::Pipeline5:return "07 NAIVE 5-STAGE (HAZARDS)"; case ArchitectureKind::HazardDetection:return "08 HAZARD DETECTION";
+        case ArchitectureKind::Forwarding:return "09 FORWARDING"; case ArchitectureKind::BranchPrediction:return "10 BRANCH PREDICTION";
+        case ArchitectureKind::Superscalar2:return "11 2-WIDE SUPERSCALAR"; case ArchitectureKind::MicroOps:return "12 MICRO-OPS";
+        case ArchitectureKind::RegisterRenaming:return "13 REGISTER RENAMING"; case ArchitectureKind::OutOfOrder:return "14 OUT-OF-ORDER ISSUE";
+        case ArchitectureKind::MultipleExecutionUnits:return "15 MULTIPLE EXECUTION UNITS"; case ArchitectureKind::ReorderBuffer:return "16 PRECISE ROB RETIREMENT";
     }
     return "CPU";
 }
@@ -304,7 +304,7 @@ std::optional<ArchitectureKind> architecture_from_chip_name(std::string_view nam
     const auto start=name.starts_with("BOARD-")?6U:4U;
     if(start+2>name.size())return std::nullopt;
     unsigned number{}; const auto [ptr,ec]=std::from_chars(name.data()+start,name.data()+start+2,number);
-    if(ec!=std::errc{}||ptr!=name.data()+start+2||number<1||number>15)return std::nullopt;
+    if(ec!=std::errc{}||ptr!=name.data()+start+2||number<1||number>16)return std::nullopt;
     return static_cast<ArchitectureKind>(number);
 }
 
@@ -440,21 +440,6 @@ CpuExecution::CpuExecution(ArchitectureKind architecture, ProgramImage program)
 
 void CpuExecution::set_program(ProgramImage program) { program_=std::move(program); reset(); }
 
-void CpuExecution::charge_program_memory() noexcept {
-    for (std::size_t address=0; address<program_capacitors_.size(); ++address) {
-        const auto word=program_.code[address];
-        for (std::size_t bit=0; bit<16; ++bit)
-            program_capacitors_[address][bit]=static_cast<std::uint8_t>((word>>bit)&1U);
-    }
-}
-
-std::uint16_t CpuExecution::read_program_memory(std::uint8_t address) const noexcept {
-    std::uint16_t word=0;
-    for (std::size_t bit=0; bit<16; ++bit)
-        word|=static_cast<std::uint16_t>(program_capacitors_[address][bit]&1U)<<bit;
-    return word;
-}
-
 void CpuExecution::charge_data_memory() noexcept {
     for (std::size_t address=0; address<data_capacitors_.size(); ++address) {
         const auto byte=program_.data[address];
@@ -501,8 +486,8 @@ void CpuExecution::reset() {
     clock_high_=false;
     cycles_=retired_=next_serial_=0;
     branch_predictions_=branch_mispredictions_=0;
-    stalls_=forwarded_operands_=issued_uops_=out_of_order_issues_=renamed_destinations_=load_store_forwards_=memory_wait_cycles_=program_memory_reads_=0;
-    charge_program_memory();
+    stalls_=forwarded_operands_=issued_uops_=out_of_order_issues_=renamed_destinations_=load_store_forwards_=memory_wait_cycles_=0;
+    instruction_memory_.load(program_.code);
     branch_predictor_.fill(1); // weakly not-taken
     fetch_pc_=0;
     phase_index_=micro_pc_=0;
@@ -524,12 +509,16 @@ void CpuExecution::instruction() {
     while(retired_==before && !state_.halted && guard++<16384) cycle();
 }
 
-CpuExecution::Token CpuExecution::fetch_token(bool prediction) {
+std::optional<CpuExecution::Token> CpuExecution::fetch_token(bool prediction) {
+    const auto encoding = architecture_ >= ArchitectureKind::InstructionCache
+        ? instruction_memory_.read_cached(fetch_pc_)
+        : instruction_memory_.read_dram(fetch_pc_);
+    if(!encoding) return std::nullopt;
+
     Token t;
     t.serial=next_serial_++;
     t.address=fetch_pc_;
-    t.encoding=read_program_memory(t.address);
-    ++program_memory_reads_;
+    t.encoding=*encoding;
     const auto op=decode_op(t.encoding);
     t.read_mask=read_mask_for(op);
     t.write_mask=write_mask_for(op);
@@ -711,7 +700,9 @@ bool CpuExecution::memory_port_busy(const std::vector<Token>& tokens, const Toke
 
 void CpuExecution::advance_sequential(int phases, std::string_view label) {
     if(!current_) {
-        current_=fetch_token(false);
+        auto fetched=fetch_token(false);
+        if(!fetched) { debug_.phase=architecture_>=ArchitectureKind::InstructionCache?"I$ REFILL WAIT":"DRAM ROM WAIT"; return; }
+        current_=std::move(*fetched);
         phase_index_=0;
     }
     if(phase_index_==0) state_.ir=current_->encoding;
@@ -742,7 +733,12 @@ void CpuExecution::advance_sequential(int phases, std::string_view label) {
 }
 
 void CpuExecution::advance_hardwired() {
-    if(!current_) { current_=fetch_token(false); phase_index_=0; }
+    if(!current_) {
+        auto fetched=fetch_token(false);
+        if(!fetched) { debug_.phase=architecture_>=ArchitectureKind::InstructionCache?"I$ REFILL WAIT":"DRAM ROM WAIT"; return; }
+        current_=std::move(*fetched);
+        phase_index_=0;
+    }
     static constexpr std::string_view phases[]{"FETCH-ADDR","FETCH-READ","DECODE","EXECUTE","WRITEBACK"};
     const auto op=decode_op(current_->encoding);
     const std::uint32_t control=(static_cast<std::uint32_t>(op)<<5U)|static_cast<std::uint32_t>(phase_index_&31);
@@ -772,7 +768,12 @@ void CpuExecution::advance_hardwired() {
 }
 
 void CpuExecution::advance_microcoded() {
-    if(!current_) { current_=fetch_token(false); micro_pc_=0; }
+    if(!current_) {
+        auto fetched=fetch_token(false);
+        if(!fetched) { debug_.phase=architecture_>=ArchitectureKind::InstructionCache?"I$ REFILL WAIT":"DRAM ROM WAIT"; return; }
+        current_=std::move(*fetched);
+        micro_pc_=0;
+    }
     const auto op=decode_op(current_->encoding);
     const int terminal=is_data_memory(op)||op==OpCode::DisplayWrite?5:4;
     if(micro_pc_>=terminal) {
@@ -800,6 +801,7 @@ void CpuExecution::advance_microcoded() {
 
 void CpuExecution::flush_pipeline_to(std::uint8_t pc) {
     fetch_pc_=pc;
+    instruction_memory_.cancel_request();
     for(auto& s:stages_) s.reset();
 }
 
@@ -833,7 +835,10 @@ void CpuExecution::advance_pipeline3() {
         if(state_.halted) { stages_[0].reset(); stages_[1].reset(); fetch_pc_=redirect_pc; debug_.phase="HALT"; return; }
     }
 
-    if(redirect) { stages_[0].reset(); stages_[1].reset(); fetch_pc_=redirect_pc; }
+    if(redirect) {
+        stages_[0].reset(); stages_[1].reset(); fetch_pc_=redirect_pc;
+        instruction_memory_.cancel_request();
+    }
 
     if(!stages_[2] && stages_[1]) {
         auto token=std::move(*stages_[1]);
@@ -842,7 +847,8 @@ void CpuExecution::advance_pipeline3() {
         stages_[1].reset();
     }
     if(!stages_[1] && stages_[0]) { stages_[1]=std::move(stages_[0]); stages_[0].reset(); }
-    if(!stages_[0] && !state_.halted) stages_[0]=fetch_token(false);
+    if(!stages_[0] && !state_.halted)
+        if(auto fetched=fetch_token(false)) stages_[0]=std::move(*fetched);
     debug_.phase=redirect?"BRANCH FLUSH":"3-STAGE";
 }
 
@@ -888,6 +894,7 @@ void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool predict
             stages_[0].reset();
             stages_[1].reset();
             fetch_pc_=redirect_pc;
+            instruction_memory_.cancel_request();
         }
     }
 
@@ -954,7 +961,8 @@ void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool predict
     if(!stages_[3] && stages_[2]) { stages_[3]=std::move(stages_[2]); stages_[2].reset(); }
     if(!stall && !redirect && !stages_[2] && stages_[1]) { stages_[2]=std::move(stages_[1]); stages_[1].reset(); }
     if(!redirect && !stages_[1] && stages_[0]) { stages_[1]=std::move(stages_[0]); stages_[0].reset(); }
-    if(!stages_[0] && !state_.halted) stages_[0]=fetch_token(prediction);
+    if(!stages_[0] && !state_.halted)
+        if(auto fetched=fetch_token(prediction)) stages_[0]=std::move(*fetched);
 
     debug_.phase=stall?"STALL":redirect?"BRANCH FLUSH":"5-STAGE";
 }
@@ -997,6 +1005,7 @@ void CpuExecution::advance_superscalar() {
         const auto pc=queue_[*redirect_index].effect.next_pc;
         queue_.erase(queue_.begin()+static_cast<std::ptrdiff_t>(*redirect_index+1),queue_.end());
         fetch_pc_=pc;
+        instruction_memory_.cancel_request();
     }
 
     int issue_budget=2;
@@ -1037,15 +1046,19 @@ void CpuExecution::advance_superscalar() {
     }
 
     while(queue_.size()<8 && !state_.halted) {
-        queue_.push_back(fetch_token(true));
+        auto first=fetch_token(true);
+        if(!first) break;
+        queue_.push_back(std::move(*first));
         if(queue_.size()>=8) break;
-        queue_.push_back(fetch_token(true));
+        auto second=fetch_token(true);
+        if(!second) break;
+        queue_.push_back(std::move(*second));
     }
     debug_.phase="2-WIDE IN-ORDER ISSUE";
 }
 
 void CpuExecution::advance_microops() {
-    // Stage 11 keeps the two-wide in-order front end from stage 10, but the
+    // Stage 12 keeps the two-wide in-order front end from stage 11, but the
     // scheduler now sees micro-operations. A macro-instruction may occupy more
     // than one issue opportunity (AGU + LOAD/STORE, PIXEL-ADDR + PIXEL-WRITE).
     int retire_budget=2;
@@ -1100,6 +1113,7 @@ void CpuExecution::advance_microops() {
         const auto pc=queue_[*redirect_index].effect.next_pc;
         queue_.erase(queue_.begin()+static_cast<std::ptrdiff_t>(*redirect_index+1),queue_.end());
         fetch_pc_=pc;
+        instruction_memory_.cancel_request();
     }
 
     int issue_budget=2;
@@ -1147,9 +1161,13 @@ void CpuExecution::advance_microops() {
     }
 
     while(queue_.size()<8 && !state_.halted) {
-        queue_.push_back(fetch_token(true));
+        auto first=fetch_token(true);
+        if(!first) break;
+        queue_.push_back(std::move(*first));
         if(queue_.size()>=8) break;
-        queue_.push_back(fetch_token(true));
+        auto second=fetch_token(true);
+        if(!second) break;
+        queue_.push_back(std::move(*second));
     }
     debug_.phase=queue_.empty()?"2-WIDE uOP FRONT-END":"2-WIDE uOP "+queue_.front().uop+" "+std::to_string(queue_.front().uop_index+1)+"/"+std::to_string(queue_.front().uop_count);
 }
@@ -1265,12 +1283,13 @@ void CpuExecution::flush_backend_after(std::size_t branch_index, const Token& br
         for(const int dest:rob_[i].destination_physical) if(dest>=0) release_physical(dest);
     rob_.erase(rob_.begin()+static_cast<std::ptrdiff_t>(branch_index+1),rob_.end());
     fetch_pc_=branch.effect.next_pc;
+    instruction_memory_.cancel_request();
 }
 
 void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_units, bool precise_rob) {
     const std::size_t capacity=precise_rob?16U:12U;
 
-    // Commit / ordered completion. Stages 12--15 all keep ISA-visible state
+    // Commit / ordered completion. Stages 13--16 all keep ISA-visible state
     // ordered; their physical register file may contain completed speculative
     // values earlier, but state_ changes only here.
     int commit_budget=2;
@@ -1322,7 +1341,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
             continue;
         }
         t.effect=evaluate_effect(t,true);
-        // Stages 14/15 have a small but real LSQ model. Architectural memory
+        // Stages 15/16 have a small but real LSQ model. Architectural memory
         // still lacks uncommitted stores, so a completing load explicitly checks
         // the youngest older ready store and forwards on an address match.
         if(multiple_units && is_load(decode_op(t.encoding))) {
@@ -1379,9 +1398,9 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
             }
         }
 
-        // Memory ordering evolves with the back end. Stage 12 is in-order,
-        // stage 13 uses a deliberately conservative memory queue, and stages
-        // 14/15 model the essential LSQ rule: loads may bypass older stores only
+        // Memory ordering evolves with the back end. Stage 13 is in-order,
+        // stage 14 uses a deliberately conservative memory queue, and stages
+        // 15/16 model the essential LSQ rule: loads may bypass older stores only
         // when those stores have known non-aliasing addresses; a matching ready
         // store forwards its value to the load at completion. Stores themselves
         // only update architectural memory at ordered completion/commit.
@@ -1447,7 +1466,9 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
     const int dispatch_width=2;
     int dispatched=0;
     while(rob_.size()<capacity && dispatched<dispatch_width && !state_.halted) {
-        Token t=fetch_token(true);
+        auto fetched=fetch_token(true);
+        if(!fetched) break;
+        auto t=std::move(*fetched);
         rename_token(t);
         rob_.push_back(std::move(t));
         ++dispatched;
@@ -1462,11 +1483,13 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
 void CpuExecution::rising_edge() {
     if(state_.halted) { debug_.phase="HALTED"; update_debug(); return; }
     ++cycles_;
+    instruction_memory_.tick();
     switch(architecture_) {
         case ArchitectureKind::LiteralFde: advance_sequential(3,"F/D/E"); break;
         case ArchitectureKind::Multicycle: advance_sequential(5,"MULTICYCLE"); break;
         case ArchitectureKind::HardwiredControl: advance_hardwired(); break;
         case ArchitectureKind::Microcoded: advance_microcoded(); break;
+        case ArchitectureKind::InstructionCache: advance_microcoded(); break;
         case ArchitectureKind::Pipeline3: advance_pipeline3(); break;
         case ArchitectureKind::Pipeline5: advance_pipeline5(false,false,false); break;
         case ArchitectureKind::HazardDetection: advance_pipeline5(true,false,false); break;
@@ -1485,7 +1508,9 @@ void CpuExecution::rising_edge() {
 void CpuExecution::update_debug() {
     debug_.lines.clear();
     debug_.lines.push_back("RAM "+std::to_string(capacitor_ram_service_cycles())+" cyc/access  WAIT "+std::to_string(memory_wait_cycles_));
-    debug_.lines.push_back("ROM reads "+std::to_string(program_memory_reads_)+"  256x16 CAP");
+    debug_.lines.push_back("ROM "+std::to_string(instruction_memory_.dram_reads())+" read  WAIT "+std::to_string(instruction_memory_.dram_wait_cycles()));
+    if(architecture_>=ArchitectureKind::InstructionCache)
+        debug_.lines.push_back("I$ HIT "+std::to_string(instruction_memory_.cache_hits())+"  MISS "+std::to_string(instruction_memory_.cache_misses())+"  FILL "+std::to_string(instruction_memory_.cache_line_fills()));
     if(architecture_>=ArchitectureKind::HazardDetection)
         debug_.lines.push_back("STALL "+std::to_string(stalls_)+"  FWD "+std::to_string(forwarded_operands_));
     if(architecture_>=ArchitectureKind::BranchPrediction)

@@ -1,7 +1,7 @@
 format: dls-chip
 version: 1
-name: BOARD-10-SUPERSCALAR2
-short_name: 'CPU10 BOARD'
+name: BOARD-11-SUPERSCALAR2
+short_name: 'CPU11 BOARD'
 description: 'Run this architecture on the shared SebLague cellular-automaton program. Outputs are live architectural probes.'
 symbol:
   colour: [0.14, 0.22, 0.34, 1]
@@ -50,16 +50,16 @@ pins:
       value_display: 0
 components:
   - id: 100001077
-    chip: CPU-10-SUPERSCALAR2
+    chip: CPU-11-SUPERSCALAR2
     label: CPU
     semantic: cpu.core
-    implementation: CPU-10-SUPERSCALAR2
+    implementation: CPU-11-SUPERSCALAR2
     position: [0, 0]
   - id: 191000010
-    chip: E-CAP-PROGRAM-ROM
-    label: 'CAP ROM'
+    chip: E-CACHED-PROGRAM-ROM
+    label: 'ROM + I$'
     semantic: memory.program_rom
-    implementation: E-CAP-PROGRAM-ROM
+    implementation: E-CACHED-PROGRAM-ROM
     position: [-8, 0]
   - id: 213200010
     chip: E-CAP-DATA-RAM256X8
@@ -196,7 +196,7 @@ wires:
       pin: 212100101
     to:
       owner: 191000010
-      pin: 100000243
+      pin: 214010001
     connection: 0
     points:
       - [4, -1.36625]
@@ -204,7 +204,7 @@ wires:
       - [-10.4, 0]
   - from:
       owner: 191000010
-      pin: 100000244
+      pin: 214010003
     to:
       owner: 100001077
       pin: 212100100
@@ -212,3 +212,15 @@ wires:
     points:
       - [-5.6, 0]
       - [-4, 0]
+  - from:
+      owner: 100001076
+      pin: 0
+    to:
+      owner: 191000010
+      pin: 214010002
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -6]
+      - [-10.5, -6]
+      - [-10.5, -1]

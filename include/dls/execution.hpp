@@ -1,5 +1,7 @@
 #pragma once
 
+#include "dls/instruction_memory.hpp"
+
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -14,6 +16,7 @@ enum class ArchitectureKind : std::uint8_t {
     Multicycle,
     HardwiredControl,
     Microcoded,
+    InstructionCache,
     Pipeline3,
     Pipeline5,
     HazardDetection,
@@ -127,8 +130,12 @@ public:
     [[nodiscard]] std::uint64_t renamed_destinations() const noexcept { return renamed_destinations_; }
     [[nodiscard]] std::uint64_t load_store_forwards() const noexcept { return load_store_forwards_; }
     [[nodiscard]] std::uint64_t memory_wait_cycles() const noexcept { return memory_wait_cycles_; }
-    [[nodiscard]] std::uint64_t program_memory_reads() const noexcept { return program_memory_reads_; }
-    [[nodiscard]] std::uint16_t program_memory_word(std::uint8_t address) const noexcept { return read_program_memory(address); }
+    [[nodiscard]] std::uint64_t program_memory_reads() const noexcept { return instruction_memory_.dram_reads(); }
+    [[nodiscard]] std::uint64_t instruction_memory_wait_cycles() const noexcept { return instruction_memory_.dram_wait_cycles(); }
+    [[nodiscard]] std::uint64_t instruction_cache_hits() const noexcept { return instruction_memory_.cache_hits(); }
+    [[nodiscard]] std::uint64_t instruction_cache_misses() const noexcept { return instruction_memory_.cache_misses(); }
+    [[nodiscard]] std::uint64_t instruction_cache_line_fills() const noexcept { return instruction_memory_.cache_line_fills(); }
+    [[nodiscard]] std::uint16_t program_memory_word(std::uint8_t address) const noexcept { return instruction_memory_.inspect(address); }
     [[nodiscard]] std::uint8_t data_memory_byte(std::uint8_t address) const noexcept { return read_data_memory(address); }
     [[nodiscard]] bool data_memory_bus_active() const noexcept;
     [[nodiscard]] bool data_memory_bus_write_enable() const noexcept;
@@ -136,6 +143,7 @@ public:
     [[nodiscard]] std::uint8_t data_memory_bus_write_data() const noexcept;
     [[nodiscard]] std::uint8_t data_memory_bus_read_data() const noexcept;
     [[nodiscard]] static constexpr int capacitor_ram_service_cycles() noexcept { return 6; }
+    [[nodiscard]] static constexpr int capacitor_program_rom_service_cycles() noexcept { return InstructionMemory::dram_read_cycles; }
     [[nodiscard]] bool halted() const noexcept { return state_.halted; }
     [[nodiscard]] const ArchitecturalState& state() const noexcept { return state_; }
     [[nodiscard]] const ProgramImage& program() const noexcept { return program_; }
@@ -221,10 +229,7 @@ private:
     std::uint64_t renamed_destinations_{};
     std::uint64_t load_store_forwards_{};
     std::uint64_t memory_wait_cycles_{};
-    std::uint64_t program_memory_reads_{};
-    // 256 x 16 ideal capacitor charges. ProgramImage only programs these at
-    // reset/set_program; instruction fetch reads this array bit-by-bit.
-    std::array<std::array<std::uint8_t,16>,256> program_capacitors_{};
+    InstructionMemory instruction_memory_{};
     // 256 x 8 ideal capacitor charges backing the external data RAM.
     // ArchitecturalState::data is the ISA-visible mirror, not the storage source.
     std::array<std::array<std::uint8_t,8>,256> data_capacitors_{};
@@ -253,7 +258,7 @@ private:
     void advance_microops();
     void advance_renamed_backend(bool out_of_order, bool multiple_units, bool precise_rob);
 
-    [[nodiscard]] Token fetch_token(bool prediction = false);
+    [[nodiscard]] std::optional<Token> fetch_token(bool prediction = false);
     [[nodiscard]] Effect evaluate_effect(const Token& token, bool read_memory) const;
     void latch_architectural_operands(Token& token) const;
     void commit_effect(const Token& token);
@@ -262,8 +267,6 @@ private:
     void flush_backend_after(std::size_t branch_index, const Token& branch);
 
     void reset_physical_registers();
-    void charge_program_memory() noexcept;
-    [[nodiscard]] std::uint16_t read_program_memory(std::uint8_t address) const noexcept;
     void charge_data_memory() noexcept;
     [[nodiscard]] std::uint8_t read_data_memory(std::uint8_t address) const noexcept;
     void write_data_memory(std::uint8_t address, std::uint8_t value) noexcept;

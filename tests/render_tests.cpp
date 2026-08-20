@@ -156,14 +156,14 @@ void audit_unicode_text() {
 
 void audit_saved_wire_route_is_render_route(const std::filesystem::path& project_dir) {
     auto project=dls::Project::load(project_dir);
-    const auto* chip=project.chips().find("CPU-15-ROB-RETIREMENT");
-    require(chip!=nullptr,"missing CPU-15 for saved-wire-route audit");
+    const auto* chip=project.chips().find("CPU-16-ROB-RETIREMENT");
+    require(chip!=nullptr,"missing CPU-16 for saved-wire-route audit");
     std::size_t index=0;
     while(index<chip->wires.size() && chip->wires[index].points.size()<5) ++index;
-    require(index<chip->wires.size(),"CPU-15 needs a routed wire with multiple saved bends");
+    require(index<chip->wires.size(),"CPU-16 needs a routed wire with multiple saved bends");
     const auto expected=chip->wires[index].points;
     dls::app::SoftwareRenderDevice device;
-    dls::app::Editor editor(nullptr,std::move(project),"CPU-15-ROB-RETIREMENT",device);
+    dls::app::Editor editor(nullptr,std::move(project),"CPU-16-ROB-RETIREMENT",device);
     const auto actual=editor.test_saved_wire_route(index);
     require(actual.size()==expected.size(),"renderer discarded saved wire bends");
     for(std::size_t i=0;i<actual.size();++i) {
@@ -389,7 +389,7 @@ void audit_help_close(const std::filesystem::path& project_dir) {
 void audit_sidebar_scroll_bounds(const std::filesystem::path& project_dir) {
     dls::app::SoftwareRenderDevice device;
     auto project=dls::Project::load(project_dir);
-    dls::app::Editor editor(nullptr,std::move(project),"BOARD-15-ROB-RETIREMENT",device);
+    dls::app::Editor editor(nullptr,std::move(project),"BOARD-16-ROB-RETIREMENT",device);
     editor.test_set_sidebar_scroll(100000.0F);
     editor.render_snapshot(900,600,false);
     require(std::abs(editor.test_sidebar_scroll()-editor.test_sidebar_scroll_limit())<0.01F,
@@ -491,13 +491,13 @@ void render_comparison_independent_cameras(const std::filesystem::path& project_
 void audit_comparison_semantic_zoom(const std::filesystem::path& project_dir) {
     CountingRenderDevice base_device;
     auto base_project=dls::Project::load(project_dir);
-    dls::app::Editor base(nullptr,std::move(base_project),"CPU-09-BRANCH-PREDICTION",base_device);
+    dls::app::Editor base(nullptr,std::move(base_project),"CPU-10-BRANCH-PREDICTION",base_device);
     base.render_snapshot_comparison(1600,1000);
     const auto base_depth=base.test_comparison_max_depth_drawn();
 
     CountingRenderDevice zoom_device;
     auto zoom_project=dls::Project::load(project_dir);
-    dls::app::Editor zoomed(nullptr,std::move(zoom_project),"CPU-09-BRANCH-PREDICTION",zoom_device);
+    dls::app::Editor zoomed(nullptr,std::move(zoom_project),"CPU-10-BRANCH-PREDICTION",zoom_device);
     zoomed.render_snapshot_comparison(1600,1000);
     // Zoom only the current pane and center it on the decode column. This
     // proves recursive comparison depth without expanding every custom block
@@ -515,7 +515,7 @@ void audit_comparison_semantic_zoom(const std::filesystem::path& project_dir) {
 void audit_independent_comparison_cameras(const std::filesystem::path& project_dir) {
     CountingRenderDevice device;
     auto project=dls::Project::load(project_dir);
-    dls::app::Editor editor(nullptr,std::move(project),"CPU-09-BRANCH-PREDICTION",device);
+    dls::app::Editor editor(nullptr,std::move(project),"CPU-10-BRANCH-PREDICTION",device);
     editor.render_snapshot_comparison(1600,1000);
     const auto before=editor.test_comparison_camera_zooms();
     editor.test_scale_comparison_camera(true,1.75F);
@@ -543,25 +543,25 @@ void audit_independent_comparison_cameras(const std::filesystem::path& project_d
 }
 
 void audit_architecture_diff_semantics(const std::filesystem::path& project_dir) {
-    // CPU 08 -> 09 is the transition that exposed the old non-cumulative
+    // CPU 09 -> 10 is the transition that exposed the old non-cumulative
     // generator: prediction must be added without making forwarding vanish.
     CountingRenderDevice cpu_device;
     auto cpu_project=dls::Project::load(project_dir);
-    dls::app::Editor cpu_editor(nullptr,std::move(cpu_project),"CPU-09-BRANCH-PREDICTION",cpu_device);
+    dls::app::Editor cpu_editor(nullptr,std::move(cpu_project),"CPU-10-BRANCH-PREDICTION",cpu_device);
     cpu_editor.render_snapshot_comparison(1600,1000);
-    cpu_editor.test_set_comparison_architectures(8,9);
-    require(cpu_editor.test_comparison_architectures()==std::pair{8,9},
+    cpu_editor.test_set_comparison_architectures(9,10);
+    require(cpu_editor.test_comparison_architectures()==std::pair{9,10},
             "comparison endpoints are not independently selectable");
     const auto forward_to_prediction=cpu_editor.test_comparison_diff_counts();
     require(forward_to_prediction[3]==0,
-            "08 -> 09 removed a semantic component; prediction must retain forwarding/interlock machinery");
+            "09 -> 10 removed a semantic component; prediction must retain forwarding/interlock machinery");
     require(forward_to_prediction[1]>=4,
-            "08 -> 09 did not expose predictor/target/next-PC/recovery as additions");
+            "09 -> 10 did not expose predictor/target/next-PC/recovery as additions");
     const auto wires_forward_to_prediction=cpu_editor.test_comparison_wire_diff_counts();
     require(wires_forward_to_prediction[2]==0,
-            "08 -> 09 removed semantic connectivity while adding prediction");
+            "09 -> 10 removed semantic connectivity while adding prediction");
 
-    cpu_editor.test_set_comparison_architectures(9,8);
+    cpu_editor.test_set_comparison_architectures(10,9);
     const auto prediction_to_forward=cpu_editor.test_comparison_diff_counts();
     require(prediction_to_forward[1]==forward_to_prediction[3] &&
             prediction_to_forward[3]==forward_to_prediction[1],
@@ -573,12 +573,12 @@ void audit_architecture_diff_semantics(const std::filesystem::path& project_dir)
 
     // Arbitrary, non-adjacent endpoints are a first-class comparison, not an
     // implicit previous/current lookup inside each pane.
-    cpu_editor.test_set_comparison_architectures(4,15);
-    require(cpu_editor.test_comparison_architectures()==std::pair{4,15},
+    cpu_editor.test_set_comparison_architectures(4,16);
+    require(cpu_editor.test_comparison_architectures()==std::pair{4,16},
             "non-adjacent comparison endpoint selection failed");
-    const auto four_to_fifteen=cpu_editor.test_comparison_diff_counts();
-    require(four_to_fifteen[1]>0 && four_to_fifteen[3]>0,
-            "04 -> 15 arbitrary comparison produced an implausibly empty structural delta");
+    const auto four_to_sixteen=cpu_editor.test_comparison_diff_counts();
+    require(four_to_sixteen[1]>0 && four_to_sixteen[3]>0,
+            "04 -> 16 arbitrary comparison produced an implausibly empty structural delta");
 
     // BOARD views must compare BOARD to BOARD.  The old code compared a board
     // against the previous CPU internals, so CPU and ROM were both reported
@@ -586,20 +586,34 @@ void audit_architecture_diff_semantics(const std::filesystem::path& project_dir)
     // semantic role whose implementation changes with the selected stage.
     CountingRenderDevice board_device;
     auto board_project=dls::Project::load(project_dir);
-    dls::app::Editor board_editor(nullptr,std::move(board_project),"BOARD-09-BRANCH-PREDICTION",board_device);
+    dls::app::Editor board_editor(nullptr,std::move(board_project),"BOARD-10-BRANCH-PREDICTION",board_device);
     board_editor.render_snapshot_comparison(1600,1000);
-    board_editor.test_set_comparison_architectures(8,9);
+    board_editor.test_set_comparison_architectures(9,10);
     const auto board_delta=board_editor.test_comparison_diff_counts();
     require(board_delta==std::array<int,4>{2,0,1,0},
-            "BOARD 08 -> 09 must retain both ROM and data RAM while only the CPU implementation changes");
+            "BOARD 09 -> 10 must retain both ROM and data RAM while only the CPU implementation changes");
+
+    // 04 -> 05 changes only instruction memory: the sequential microcoded
+    // core keeps the same implementation identity while the direct
+    // capacitor ROM is replaced by the cached ROM package.  05 -> 06 is the
+    // complementary step: the cached program memory is retained and the CPU
+    // implementation becomes the three-stage pipeline.
+    board_editor.test_set_comparison_architectures(4,5);
+    const auto rom_to_cache=board_editor.test_comparison_diff_counts();
+    require(rom_to_cache==std::array<int,4>{2,0,1,0},
+            "BOARD 04 -> 05 must change only the program-memory implementation");
+    board_editor.test_set_comparison_architectures(5,6);
+    const auto cache_to_pipeline=board_editor.test_comparison_diff_counts();
+    require(cache_to_pipeline==std::array<int,4>{2,0,1,0},
+            "BOARD 05 -> 06 must retain cached program memory while only the CPU implementation changes");
 
     // Additive teaching transitions must not accidentally delete the mechanism
     // they are meant to build on.  Replacement transitions (pipeline split,
     // superscalar reorganization, in-order -> OoO issue) are intentionally
     // excluded from this invariant.
     for(const auto [left,right]:std::array{
-            std::pair{6,7}, std::pair{7,8}, std::pair{8,9},
-            std::pair{10,11}, std::pair{11,12}, std::pair{13,14}, std::pair{14,15}}) {
+            std::pair{7,8}, std::pair{8,9}, std::pair{9,10},
+            std::pair{11,12}, std::pair{12,13}, std::pair{14,15}, std::pair{15,16}}) {
         cpu_editor.test_set_comparison_architectures(left,right);
         const auto delta=cpu_editor.test_comparison_diff_counts();
         require(delta[3]==0,
@@ -615,15 +629,15 @@ void audit_architecture_diff_semantics(const std::filesystem::path& project_dir)
     require(multicycle_to_hardwired[1]>=3 && multicycle_to_hardwired[2]>=1 && multicycle_to_hardwired[3]==2,
             "02 -> 03 must replace the old factored write-control pair with connected hardwired product terms");
 
-    cpu_editor.test_set_comparison_architectures(12,13);
+    cpu_editor.test_set_comparison_architectures(13,14);
     const auto rename_to_ooo=cpu_editor.test_comparison_diff_counts();
     require(rename_to_ooo[3]==1 && rename_to_ooo[1]>=3,
-            "12 -> 13 must replace in-order issue with issue-queue/wakeup/select rather than erase prior rename machinery");
+            "13 -> 14 must replace in-order issue with issue-queue/wakeup/select rather than erase prior rename machinery");
 }
 
 void audit_persistent_board_skeleton(const std::filesystem::path& project_dir) {
     const auto project=dls::Project::load(project_dir);
-    for(int stage=1;stage<=15;++stage) {
+    for(int stage=1;stage<=16;++stage) {
         char prefix[16]{};
         std::snprintf(prefix,sizeof(prefix),"BOARD-%02d-",stage);
         const dls::ChipDescription* board=nullptr;
@@ -683,7 +697,7 @@ void audit_no_component_symbol_overlaps(const std::filesystem::path& project_dir
         }
     }
 
-    const auto* board=project.chips().find("BOARD-09-BRANCH-PREDICTION");
+    const auto* board=project.chips().find("BOARD-10-BRANCH-PREDICTION");
     require(board!=nullptr,"missing branch-prediction board");
     const auto cpu=std::find_if(board->subchips.begin(),board->subchips.end(),[](const auto& sub){return semantic_id(sub)=="cpu.core";});
     const auto rom=std::find_if(board->subchips.begin(),board->subchips.end(),[](const auto& sub){return semantic_id(sub)=="memory.program_rom";});
@@ -937,24 +951,24 @@ int main(int argc,char** argv) {
             return 0;
         }
         if(mode=="reverse-only") {
-            render_selected_comparison(project_dir,out_dir,"CPU-04-MICROCODED",15,4,"reverse",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"CPU-04-MICROCODED",16,4,"reverse",1920,1080);
             std::cout << "reverse comparison snapshot rendered\n";
             return 0;
         }
         if(mode=="tail-only") {
-            render_selected_comparison(project_dir,out_dir,"BOARD-09-BRANCH-PREDICTION",8,9,"persistent-board",1920,1080,1.5F);
-            render_selected_comparison(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",4,15,"arbitrary",1920,1080);
-            render_selected_comparison(project_dir,out_dir,"CPU-04-MICROCODED",15,4,"reverse",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"BOARD-10-BRANCH-PREDICTION",9,10,"persistent-board",1920,1080,1.5F);
+            render_selected_comparison(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",4,16,"arbitrary",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"CPU-04-MICROCODED",16,4,"reverse",1920,1080);
             std::cout << "final three full-suite snapshots rendered\n";
             return 0;
         }
         if(mode=="ui-proof") {
             render_one(project_dir,out_dir,"BOARD-01-LITERAL-FDE",900,600);
             render_one(project_dir,out_dir,"BOARD-01-LITERAL-FDE",1024,768,true);
-            render_one(project_dir,out_dir,"BOARD-15-ROB-RETIREMENT",1440,900);
-            render_one(project_dir,out_dir,"BOARD-15-ROB-RETIREMENT",1920,1080);
+            render_one(project_dir,out_dir,"BOARD-16-ROB-RETIREMENT",1440,900);
+            render_one(project_dir,out_dir,"BOARD-16-ROB-RETIREMENT",1920,1080);
             render_one(project_dir,out_dir,"E-CAP-DATA-RAM256X8",1920,1080);
-            render_selected_comparison(project_dir,out_dir,"CPU-09-BRANCH-PREDICTION",8,9,"labels",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"CPU-10-BRANCH-PREDICTION",9,10,"labels",1920,1080);
             std::cout << "responsive UI snapshots rendered\n";
             return 0;
         }
@@ -963,19 +977,19 @@ int main(int argc,char** argv) {
             render_one(project_dir,out_dir,"E-CAPWORD4",1440,900);
             render_one(project_dir,out_dir,"E-RAM4X4",1600,1000);
             render_one(project_dir,out_dir,"E-CAP-DATA-RAM256X8",1920,1080);
-            render_one(project_dir,out_dir,"BOARD-15-ROB-RETIREMENT",1920,1080);
+            render_one(project_dir,out_dir,"BOARD-16-ROB-RETIREMENT",1920,1080);
             render_one(project_dir,out_dir,"CPU-01-LITERAL-FDE",1600,900);
             render_one(project_dir,out_dir,"CPU-03-HARDWIRED-CONTROL",1920,1080);
             render_one(project_dir,out_dir,"BOARD-03-HARDWIRED-CONTROL",1920,1080);
             render_one(project_dir,out_dir,"E-DEC16",1920,1080);
             render_one(project_dir,out_dir,"CPU-04-MICROCODED",1600,900);
-            render_one(project_dir,out_dir,"CPU-06-PIPELINE5",1600,900);
-            render_one(project_dir,out_dir,"CPU-10-SUPERSCALAR2",1600,900);
-            render_one(project_dir,out_dir,"CPU-12-REGISTER-RENAMING",1600,900);
-            render_one(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",1920,1080);
-            render_selected_comparison(project_dir,out_dir,"CPU-09-BRANCH-PREDICTION",8,9,"functional-groups",1920,1080);
-            render_selected_comparison(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",12,15,"functional-groups",1920,1080);
-            render_selected_comparison(project_dir,out_dir,"BOARD-09-BRANCH-PREDICTION",8,9,"persistent-board",1920,1080);
+            render_one(project_dir,out_dir,"CPU-07-PIPELINE5",1600,900);
+            render_one(project_dir,out_dir,"CPU-11-SUPERSCALAR2",1600,900);
+            render_one(project_dir,out_dir,"CPU-13-REGISTER-RENAMING",1600,900);
+            render_one(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"CPU-10-BRANCH-PREDICTION",9,10,"functional-groups",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",13,16,"functional-groups",1920,1080);
+            render_selected_comparison(project_dir,out_dir,"BOARD-10-BRANCH-PREDICTION",9,10,"persistent-board",1920,1080);
             std::cout << "proof snapshots rendered\n";
             return 0;
         }
@@ -1041,13 +1055,13 @@ int main(int argc,char** argv) {
         std::cerr << "BEGIN render_one\n";
         render_one(project_dir,out_dir,"BOARD-01-LITERAL-FDE",1024,768);
         std::cerr << "BEGIN render_one\n";
-        render_one(project_dir,out_dir,"BOARD-06-PIPELINE5",1280,720);
+        render_one(project_dir,out_dir,"BOARD-07-PIPELINE5",1280,720);
         std::cerr << "BEGIN render_one\n";
-        render_one(project_dir,out_dir,"BOARD-10-SUPERSCALAR2",1440,900);
+        render_one(project_dir,out_dir,"BOARD-11-SUPERSCALAR2",1440,900);
         std::cerr << "BEGIN render_one\n";
-        render_one(project_dir,out_dir,"BOARD-15-ROB-RETIREMENT",1920,1080);
+        render_one(project_dir,out_dir,"BOARD-16-ROB-RETIREMENT",1920,1080);
         std::cerr << "BEGIN render_one\n";
-        render_one(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",1920,1080);
+        render_one(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",1920,1080);
         std::cerr << "BEGIN render_one\n";
         render_one(project_dir,out_dir,"BOARD-01-LITERAL-FDE",1024,768,true);
         std::cerr << "BEGIN render_zoomed\n";
@@ -1055,25 +1069,25 @@ int main(int argc,char** argv) {
         std::cerr << "BEGIN render_zoomed\n";
         render_zoomed(project_dir,out_dir,"FOUNDATION-13-ADD8",1600,1000,12.0F);
         std::cerr << "BEGIN render_zoomed\n";
-        render_zoomed(project_dir,out_dir,"CPU-06-PIPELINE5",1600,1000,3.0F);
+        render_zoomed(project_dir,out_dir,"CPU-07-PIPELINE5",1600,1000,3.0F);
         std::cerr << "BEGIN render_comparison\n";
-        render_comparison(project_dir,out_dir,"CPU-06-PIPELINE5",1600,1000);
+        render_comparison(project_dir,out_dir,"CPU-07-PIPELINE5",1600,1000);
         std::cerr << "BEGIN render_comparison\n";
-        render_comparison(project_dir,out_dir,"CPU-09-BRANCH-PREDICTION",1600,1000);
+        render_comparison(project_dir,out_dir,"CPU-10-BRANCH-PREDICTION",1600,1000);
         std::cerr << "BEGIN render_comparison_zoomed\n";
-        render_comparison_zoomed(project_dir,out_dir,"CPU-09-BRANCH-PREDICTION",1600,1000,5.0F);
+        render_comparison_zoomed(project_dir,out_dir,"CPU-10-BRANCH-PREDICTION",1600,1000,5.0F);
         std::cerr << "BEGIN render_comparison\n";
-        render_comparison(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",1920,1080);
+        render_comparison(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",1920,1080);
         std::cerr << "BEGIN render_comparison_independent\n";
-        render_comparison_independent_cameras(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",1920,1080);
+        render_comparison_independent_cameras(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",1920,1080);
         std::cerr << "BEGIN render_selected_comparison\n";
-        render_selected_comparison(project_dir,out_dir,"CPU-09-BRANCH-PREDICTION",8,9,"cumulative",1920,1080,1.8F);
+        render_selected_comparison(project_dir,out_dir,"CPU-10-BRANCH-PREDICTION",9,10,"cumulative",1920,1080,1.8F);
         std::cerr << "BEGIN render_selected_comparison\n";
-        render_selected_comparison(project_dir,out_dir,"BOARD-09-BRANCH-PREDICTION",8,9,"persistent-board",1920,1080,1.5F);
+        render_selected_comparison(project_dir,out_dir,"BOARD-10-BRANCH-PREDICTION",9,10,"persistent-board",1920,1080,1.5F);
         std::cerr << "BEGIN render_selected_comparison\n";
-        render_selected_comparison(project_dir,out_dir,"CPU-15-ROB-RETIREMENT",4,15,"arbitrary",1920,1080);
+        render_selected_comparison(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",4,16,"arbitrary",1920,1080);
         std::cerr << "BEGIN render_selected_comparison\n";
-        render_selected_comparison(project_dir,out_dir,"CPU-04-MICROCODED",15,4,"reverse",1920,1080);
+        render_selected_comparison(project_dir,out_dir,"CPU-04-MICROCODED",16,4,"reverse",1920,1080);
 
         std::ofstream manifest(out_dir/"manifest.txt");
         manifest << "Headless UI snapshots generated without a GLFW window or OpenGL context.\n"

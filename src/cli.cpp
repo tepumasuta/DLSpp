@@ -19,8 +19,8 @@ void usage() {
               << "  dls_cli dump <project> <chip>\n"
               << "  dls_cli simulate <project> <chip> [steps]\n"
               << "  dls_cli assemble <project> [program.asm]\n"
-              << "  dls_cli run-arch <project> <1..15> [cycles]\n"
-              << "  dls_cli run-program <project> <1..15> <program.asm> [max-cycles]\n"
+              << "  dls_cli run-arch <project> <1..16> [cycles]\n"
+              << "  dls_cli run-program <project> <1..16> <program.asm> [max-cycles]\n"
               << "  dls_cli bench-program <project> <program.asm> [max-cycles]\n";
 }
 
@@ -100,8 +100,8 @@ int main(int argc, char** argv) {
             if (!input) throw std::runtime_error("cannot open assembly source: " + std::string(argv[3]));
             std::ostringstream source; source << input.rdbuf();
             const auto image=dls::assemble_program(source.str());
-            std::cout << "stage\thalted\tcycles\tretired\tcpi\tstalls\tfwd\tpred\tmiss\tuops\tooo\tlsq_fwd\tram_wait\ta\tb\tmar\n";
-            for(int raw=1;raw<=15;++raw) {
+            std::cout << "stage\thalted\tcycles\tretired\tcpi\tstalls\tfwd\tpred\tmiss\tuops\tooo\tlsq_fwd\tram_wait\trom_wait\trom_reads\tic_hit\tic_miss\tic_fill\ta\tb\tmar\n";
+            for(int raw=1;raw<=16;++raw) {
                 dls::CpuExecution cpu(static_cast<dls::ArchitectureKind>(raw),image);
                 while(!cpu.halted() && cpu.cycles()<static_cast<std::uint64_t>(max_cycles)) cpu.cycle();
                 const double cpi=cpu.retired()?static_cast<double>(cpu.cycles())/static_cast<double>(cpu.retired()):0.0;
@@ -109,6 +109,8 @@ int main(int argc, char** argv) {
                           << std::fixed << std::setprecision(3) << cpi << '\t' << cpu.stalls() << '\t' << cpu.forwarded_operands() << '\t'
                           << cpu.branch_predictions() << '\t' << cpu.branch_mispredictions() << '\t' << cpu.issued_uops() << '\t'
                           << cpu.out_of_order_issues() << '\t' << cpu.load_store_forwards() << '\t' << cpu.memory_wait_cycles() << '\t'
+                          << cpu.instruction_memory_wait_cycles() << '\t' << cpu.program_memory_reads() << '\t'
+                          << cpu.instruction_cache_hits() << '\t' << cpu.instruction_cache_misses() << '\t' << cpu.instruction_cache_line_fills() << '\t'
                           << static_cast<unsigned>(cpu.state().a) << '\t' << static_cast<unsigned>(cpu.state().b) << '\t'
                           << static_cast<unsigned>(cpu.state().ram_address) << '\n';
             }
@@ -118,7 +120,7 @@ int main(int argc, char** argv) {
         if (command == "run-program") {
             if (argc < 5) { usage(); return 2; }
             const int raw = std::stoi(argv[3]);
-            if (raw < 1 || raw > 15) throw std::runtime_error("architecture must be 1..15");
+            if (raw < 1 || raw > 16) throw std::runtime_error("architecture must be 1..16");
             const int max_cycles = argc >= 6 ? std::stoi(argv[5]) : 1000000;
             if (max_cycles <= 0) throw std::runtime_error("max-cycles must be positive");
             std::ifstream input{argv[4]};
@@ -139,7 +141,11 @@ int main(int argc, char** argv) {
                       << " uops=" << cpu.issued_uops()
                       << " ooo=" << cpu.out_of_order_issues()
                       << " lsq-fwd=" << cpu.load_store_forwards()
-                      << " ram-wait=" << cpu.memory_wait_cycles() << '\n'
+                      << " ram-wait=" << cpu.memory_wait_cycles()
+                      << " rom-wait=" << cpu.instruction_memory_wait_cycles()
+                      << " rom-reads=" << cpu.program_memory_reads()
+                      << " ic-hit=" << cpu.instruction_cache_hits()
+                      << " ic-miss=" << cpu.instruction_cache_misses() << '\n'
                       << "pc=" << static_cast<unsigned>(cpu.state().pc)
                       << " a=" << static_cast<unsigned>(cpu.state().a)
                       << " b=" << static_cast<unsigned>(cpu.state().b)
@@ -150,7 +156,7 @@ int main(int argc, char** argv) {
         if (command == "run-arch") {
             if (argc < 4) { usage(); return 2; }
             const int raw = std::stoi(argv[3]);
-            if (raw < 1 || raw > 15) throw std::runtime_error("architecture must be 1..15");
+            if (raw < 1 || raw > 16) throw std::runtime_error("architecture must be 1..16");
             const int cycles = argc >= 5 ? std::stoi(argv[4]) : 32;
             if (cycles < 0) throw std::runtime_error("cycles must be non-negative");
             auto image = dls::default_demo_program();

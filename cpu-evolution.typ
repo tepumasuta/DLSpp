@@ -93,6 +93,52 @@
   #text(weight: "bold", fill: k-amber)[Cost / trade-off.] #cost
 ]
 
+#let k-workload-table(
+  previous-stage, current-stage,
+  good-probe, good-before, good-after, good-change, good-note,
+  bad-probe, bad-before, bad-after, bad-change, bad-note,
+  whole-before, whole-after, whole-change, whole-note,
+) = block(
+  width: 100%,
+  breakable: false,
+  [
+    #set text(size: 8.5pt)
+    #set par(justify: false)
+    #table(
+      columns: (auto, 1.15fr, auto, auto, auto, 1.65fr),
+      inset: (x: 4pt, y: 3.5pt),
+      align: (left, left, center, center, center, left),
+      stroke: (paint: k-ghost, thickness: 0.35pt),
+      table.header(
+        [#text(size: 8pt, weight: "bold")[Case]],
+        [#text(size: 8pt, weight: "bold")[Probe]],
+        [#text(size: 8pt, weight: "bold")[#previous-stage]],
+        [#text(size: 8pt, weight: "bold")[#current-stage]],
+        [#text(size: 8pt, weight: "bold")[Change]],
+        [#text(size: 8pt, weight: "bold")[What it exposes]],
+      ),
+      [#text(size: 8pt, weight: "bold", fill: k-green)[GOOD]],
+      [#good-probe],
+      [#good-before],
+      [#good-after],
+      [#text(weight: "bold", fill: k-green)[#good-change]],
+      [#good-note],
+      [#text(size: 8pt, weight: "bold", fill: k-red)[LIMIT]],
+      [#bad-probe],
+      [#bad-before],
+      [#bad-after],
+      [#text(weight: "bold", fill: k-red)[#bad-change]],
+      [#bad-note],
+      [#text(size: 8pt, weight: "bold", fill: k-blue)[FULL]],
+      [10,974 retired instructions],
+      [#whole-before],
+      [#whole-after],
+      [#text(weight: "bold", fill: k-blue)[#whole-change]],
+      [#whole-note],
+    )
+  ],
+)
+
 #align(center)[
   #text(size: 20pt, weight: "bold")[From NAND to Speculative Out-of-Order Execution]
   #v(5pt)
@@ -405,7 +451,7 @@ The register is the Cartesian product of $n$ one-bit storage elements sharing cl
 
 == Fixed capacitor RAM
 
-Data memory is fixed across the fifteen CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
+Data memory is fixed across the sixteen CPU architectures built so far. It is not a cache and does not gain banks, row-hit optimizations, or another memory hierarchy as the CPU changes.
 
 The primitive storage element is an idealized charged capacitor. For one bit, let $q in cal(B)$ denote the stored charge and let $W$ be the write-select signal. Its idealized state law is
 
@@ -437,7 +483,7 @@ PRECHARGE -> WORDLINE / CHARGE SHARE -> SENSE -> RESTORE -> TRANSFER -> CLOSE
 
 There is one data-memory port. Repeating the same address is not a cache hit and is not a row-buffer hit; it costs the same six service cycles again. Keeping memory fixed separates changes in CPU organization from changes in the memory technology itself.
 
-Crucially, data RAM is not hidden inside the CPU model. Every `BOARD-01` through `BOARD-15` has the same three persistent top-level objects:
+Crucially, data RAM is not hidden inside the CPU model. Every `BOARD-01` through `BOARD-16` has the same three persistent top-level objects:
 
 ```text
 CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
@@ -489,22 +535,45 @@ ST_I 69       ; M[MAR] <- 69
 ]
 ]
 
-== Fixed capacitor program memory
+== Capacitor program memory and the first instruction cache
 
-Instruction storage is kept fixed across the current fifteen-architecture F/D/E sequence as well. The CPU sees a read-only program-memory interface during execution; the teaching implementation stores the program bits as ideal capacitor charges rather than as a decoder/constant pseudo-ROM.
+The program image lives in dynamic capacitor storage throughout the ladder. The CPU never writes this store while a program is running, so its architectural interface is ROM-like even though the physical teaching cells are volatile capacitor bits loaded before execution.
 
-At the board level every `BOARD-01` through `BOARD-15` contains the same external `E-CAP-PROGRAM-ROM` and exactly two CPU/program-memory connections:
+Architectures 1--4 connect directly to `E-CAP-PROGRAM-ROM`. A program-store read has a six-cycle DRAM-like service latency:
 
 ```text
-CPU.ROM_ADDR  ->  CAP-ROM.ADDR
-CPU.INSTR     <-  CAP-ROM.INSTR
+CPU.ROM_ADDR  ->  DRAM-ROM.ADDR
+CPU.INSTR     <-  DRAM-ROM.INSTR      after 6 cycles
 ```
 
-The small explorable board ROM preserves the old 16-address by 8-bit demonstration truth table exactly. Each distinct `E-CAPROMWORD8-*` word contains eight primitive `CAPACITOR` instances, one stored charge per output bit, and a selector tree chooses the addressed word. There is no CPU write path.
+This delay matters because the drawn capacitor store must not become an instantaneous array merely because the C++ execution model can index an array directly.
 
-This component is called a ROM because the CPU interface is read-only while the program executes. Physically, capacitor charge is volatile storage rather than a nonvolatile mask-ROM cell. Leakage and refresh are omitted here; memory technology is kept fixed while Fetch/Decode/Execute changes.
+Architecture 5 isolates the instruction-memory change before any CPU overlap is introduced. Its core keeps the architecture-4 sequential microcoded execution contract, but `BOARD-05` replaces the direct program-memory package with `E-CACHED-PROGRAM-ROM`. Architectures 6--16 inherit exactly the same cached instruction path:
 
-The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table in this project and should not be confused with the fixed external program memory shared by all fifteen boards built so far.
+```text
+                              miss / refill
+CPU.ROM_ADDR -> SRAM I$ --------------------> capacitor DRAM ROM
+CPU.INSTR    <- SRAM I$ <-------------------- four-word line
+```
+
+The cache is direct-mapped with four SRAM lines and four instruction words per line. For address $a$,
+
+$"offset"(a)=a mod 4,$
+$"line"(a)=floor(a/4),$
+$"index"(a)="line"(a) mod 4,$
+$"tag"(a)=floor("line"(a)/4).$
+
+A valid matching tag is a cache hit. A miss refills the containing four-word line from capacitor memory. The model charges six cycles for the first dynamic-memory word and one additional cycle for each following burst word, hence
+
+$L_("refill") = 6 + (4-1) = 9.$
+
+An SRAM hit adds no multi-cycle memory service in this teaching timing model. This does not mean SRAM is physically zero-delay; it means its access fits inside the Fetch stage's clock period, while a capacitor-store refill does not.
+
+The backing technology does not change at architecture 5: instructions still live in the same capacitor program store. The new SRAM merely keeps recently fetched lines near the CPU. Cold misses, conflict misses, and wrong-path fetches therefore remain observable.
+
+The small explorable `E-CAP-PROGRAM-ROM` hierarchy still exposes capacitor word cells directly. `E-SRAM-ICACHE` exposes the static data words, tags, and valid bits. `E-CACHED-PROGRAM-ROM` composes the two so semantic zoom shows the same hierarchy that the executable timing model uses.
+
+The `E-MICROCODE-ROM` inside architecture 4 is a separate control-store object. It remains a gate-coded control table and is unrelated to the external capacitor program image.
 
 = ALU
 
@@ -545,7 +614,7 @@ Each ISA instruction denotes a partial/total transition
 
 $T_I : S arrow.r S.$
 
-The correctness requirement applies to implementations 1--5 and 7--15: they should induce the same ISA-visible sequence of retired state transitions even when their internal ordering differs. Architecture 6 is excluded because its five-stage pipeline has no RAW-hazard handling.
+The correctness requirement applies to implementations 1--6 and 8--16: they should induce the same ISA-visible sequence of retired state transitions even when their internal ordering differs. Architecture 7 is excluded because its five-stage pipeline has no RAW-hazard handling.
 
 = Instruction set architecture
 
@@ -836,25 +905,100 @@ Keeping the effect $E$ separate from the architectural state is what allows late
 
 Each architecture is described in one place: the hardware change, its execution contract, favourable and unfavourable assembly workloads, measured behaviour, and the bottleneck that motivates the next stage.
 
-The ladder is cumulative except where a subsection explicitly says that a representation is replaced. The ISA-visible program and the two external memories remain fixed. Every board has the same external shape
+The ladder is cumulative except where a subsection explicitly says that a representation is replaced. The ISA-visible program and the two external memories remain fixed. The ISA-visible instruction image and data image remain fixed, but the instruction access path changes once at architecture 5, before pipelining changes the CPU core:
 
 ```text
-CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
+01--04   CAP PROGRAM MEMORY  <->  CPU  <->  CAP DATA RAM
+05--16   CAP PROGRAM MEMORY  <->  SRAM I$  <->  CPU  <->  CAP DATA RAM
 ```
 
-and the data RAM is always the same one-port 256 x 8 capacitor store. Every physical data-memory read or write occupies six CPU service cycles:
+The data RAM is always the same one-port 256 x 8 capacitor store. Every physical data-memory read or write occupies six CPU service cycles:
 
 ```text
 PRECHARGE -> WORDLINE / CHARGE SHARE -> SENSE -> RESTORE -> TRANSFER -> CLOSE
 ```
 
-There is no cache, same-address hit, row-buffer shortcut, or memory hierarchy that becomes faster with later CPUs. Stage 14/15 store-to-load forwarding may avoid issuing a RAM request because the requested value is already inside the CPU; it does not shorten a RAM transaction.
+There is no cache, same-address hit, row-buffer shortcut, or memory hierarchy that becomes faster with later CPUs. Stage 15/16 store-to-load forwarding may avoid issuing a RAM request because the requested value is already inside the CPU; it does not shorten a RAM transaction.
 
-Program memory is likewise the same capacitor-backed read-only execution image on every board. The cycle accounting counts every program-memory fetch but does not assign an additional multi-cycle ROM service delay; the timing experiments below therefore isolate the evolution of F/D/E and the explicitly modeled data-memory bottleneck rather than adding a second evolving memory-timing problem.
+Program-memory timing is no longer idealized away. Architectures 1--4 pay the six-cycle capacitor-ROM read directly. Architecture 5 changes only that access path: the same sequential microcoded CPU fetches through the SRAM instruction cache and pays a nine-cycle four-word refill on a miss. Architectures 6--16 retain the same cache, so the next transition can measure three-stage overlap without also changing instruction-memory technology.
 
-For stages 2--4 another qualification matters: the measurements count CPU cycles but do not derive a maximum clock frequency from gate propagation delays. A stage introduced to shorten or regularize a critical path can therefore show more cycles without implying a slower physical implementation. Stage 6 is incorrect on dependent programs, so its cycle count is meaningful only when the final architectural state is also correct.
+For stages 2--4 another qualification matters: the measurements count CPU cycles but do not derive a maximum clock frequency from gate propagation delays. A stage introduced to shorten or regularize a critical path can therefore show more cycles without implying a slower physical implementation. Stage 7 is incorrect on dependent programs, so its cycle count is meaningful only when the final architectural state is also correct.
 
-The assembly snippets below are checked into `examples/cpu-evolution/benchmarks/`. Some programs are reused at several stages so the same instruction stream can expose different bottlenecks as the architecture changes.
+The focused assembly programs are checked into `examples/cpu-evolution/benchmarks/`. The same program is deliberately reused at several transitions: changing only the architecture makes it possible to attribute a changed counter or final state to the mechanism being introduced rather than to a changed instruction stream.
+
+== Benchmark programs
+
+The short identifiers used in the comparison tables refer to concrete executable programs, not abstract workload classes. The third column states what the program does at ISA level; the fourth states the dynamic pattern it creates and therefore why it is useful as a probe.
+
+#block(width: 100%)[
+#set text(size: 8.5pt)
+#set par(justify: false)
+#table(
+  columns: (auto, auto, 1fr, 1.2fr),
+  inset: (x: 4pt, y: 3pt),
+  stroke: (paint: k-ghost, thickness: 0.35pt),
+  table.header(
+    [#text(weight: "bold", fill: k-blue)[ID]],
+    [#text(weight: "bold")[Program]],
+    [#text(weight: "bold")[What it executes]],
+    [#text(weight: "bold")[Why it is a useful probe]],
+  ),
+  [B01], [`01_alu_dependency_chain.asm`], [Loads 1 into A, performs five dependent immediate increments, copies A to B, then adds B back into A.], [One uninterrupted RAW dependency chain with no data-memory traffic. It isolates operand availability, interlocks, forwarding, and pipeline overlap.],
+  [B02], [`02_load_use_serial.asm`], [Loads the same RAM byte three times and consumes every loaded value immediately in arithmetic.], [Each load is followed by a true consumer before independent work can hide the latency. It exposes load-use stalls and the fact that forwarding cannot produce a value before RAM does.],
+  [B03], [`03_memory_bound_same_address.asm`], [Sets MAR once, performs eight reads of the same byte into A and B, then adds the two registers.], [All eight reads are real six-cycle capacitor-RAM transactions; repeated address does not create a data-cache hit. It is the common serialized-memory lower bound.],
+  [B04], [`04_memory_with_independent_work.asm`], [Starts a load into A, places a dependent ADDI behind it, then provides younger B/MAR/store work that does not depend on the loaded value.], [An in-order scheduler is blocked by the dependent ADDI while useful younger operations are ready. It exposes whether out-of-order issue can step around the blocked instruction.],
+  [B05], [`05_predictable_branch.asm`], [Counts A from 0 to 24 with a small ADDI/CMPI/JNZ loop and then halts.], [The loop repeatedly executes one tiny instruction footprint and its branch is taken almost every iteration. It simultaneously provides strong instruction locality and an easy branch-prediction history.],
+  [B06], [`06_alternating_branch.asm`], [Counts down while testing parity; one conditional branch repeatedly changes taken/not-taken behaviour before the loop branch returns to the top.], [The alternating local history is difficult for a two-bit predictor. It distinguishes predictor benefit on stable history from behaviour on a less regular branch stream.],
+  [B07], [`07_two_wide_mixed.asm`], [Mixes adjacent independent register initializations with immediately dependent arithmetic operations.], [Some neighbouring instructions can issue together while others cannot. It exposes useful instruction-level parallelism without pretending that a two-wide machine can sustain an ideal 2x rate.],
+  [B08], [`08_store_load_forward.asm`], [Stores 69 to address 42, immediately loads the same address into B, then consumes the loaded value in ADD.], [The younger load asks for a value already carried by the older store. It directly tests LSQ store-to-load forwarding and whether a second RAM transaction can be avoided.],
+  [B09], [`09_memory_branch_mix.asm`], [Initializes a RAM counter, repeatedly loads, increments, stores, performs ALU work, compares, and branches until the counter reaches 12.], [One short program exercises memory, load-use dependence, ALU work, stores, and a predictable loop. It is useful when the mechanism concerns control complexity or interaction between several existing features.],
+  [B10], [`10_independent_no_hazard.asm`], [Initializes A, B, and MAR and then halts; no younger instruction reads a value produced by an older one.], [The dependency-free prefix is the positive control for the naive five-stage pipeline: if this program fails, the pipeline is wrong even without data hazards.],
+  [B11], [`11_rename_waw.asm`], [Writes A twice, writes B, then performs ADD using the newest architectural values.], [The two writes to A create a WAW name dependence even though distinct physical destinations can represent them independently. It isolates what register renaming removes.],
+  [B12], [`12_rob_precise_halt.asm`], [Starts a slow load, executes HALT, then places younger writes to A and B after HALT.], [The younger instructions can exist in flight while the older HALT approaches retirement, but they must never become architectural state. It tests precise ordered visibility rather than throughput.],
+  [B13], [`13_icache_conflict_jump.asm`], [Jumps through instruction addresses 0, 16, 32, 48, and 64 and executes only the first word of each selected four-word line.], [Every target maps to direct-cache index 0, so each jump evicts the previous line and wastes three fetched words. It is the pathological counterexample to spatial locality in the SRAM instruction cache.],
+)
+]
+
+The `FULL` row is different from B01--B13. It is the common combined tour plus cellular-automaton workload: the image contains 180 encoded instruction words and its loops retire 10,974 architectural instructions on correct implementations. It is not chosen to isolate one mechanism; it shows whether a focused improvement matters end-to-end once all effects interact.
+
+Each `Measured workload comparison` is a transition table. `Previous` and `Current` are deliberately aligned so the stage-to-stage change can be read vertically without reconstructing it from prose. `GOOD` is the canonical favourable executable probe from the catalog, `LIMIT` is the canonical unfavourable probe run by `benchmark.py`, and `FULL` is the common 10,974-instruction workload. Additional controls may be discussed below the table, but they are not silently substituted for the benchmark runner's GOOD/LIMIT programs.
+
+== Transition map
+
+This is only a navigation map. It names the mechanism and the two probes; the architecture-local table carries the numbers.
+
+#block(width: 100%)[
+#set text(size: 8.5pt)
+#set par(justify: false)
+#table(
+  columns: (auto, 1fr, 1fr, 1fr),
+  inset: (x: 4pt, y: 3pt),
+  stroke: (paint: k-ghost, thickness: 0.35pt),
+  table.header(
+    [#text(weight: "bold", fill: k-blue)[Transition]],
+    [#text(weight: "bold")[New mechanism]],
+    [#text(weight: "bold", fill: k-green)[Best probe]],
+    [#text(weight: "bold", fill: k-red)[Limiting probe]],
+  ),
+  [—→01], [literal sequential F/D/E], [B01 · ALU RAW chain], [B03 · serialized RAM],
+  [01→02], [multicycle decomposition], [B01 · ALU RAW chain], [B03 · serialized RAM],
+  [02→03], [hardwired control], [B01 · schedule check], [B09 · instruction-class mix],
+  [03→04], [microcoded control], [B01 · simple ALU], [B03 · repeated RAM],
+  [04→05], [SRAM instruction cache], [B05 · local loop], [B13 · I-cache conflict],
+  [05→06], [three-stage overlap], [B01 · ALU RAW chain], [B03 · serialized RAM],
+  [06→07], [naive five-stage pipeline], [B10 · independent prefix], [B01 · RAW dependency],
+  [07→08], [RAW interlocks], [B10 · independent prefix], [B01 · RAW chain],
+  [08→09], [forwarding], [B01 · ALU RAW chain], [B02 · load-use chain],
+  [09→10], [branch prediction], [B05 · predictable loop], [B06 · alternating branch],
+  [10→11], [two-wide issue], [B07 · mixed ILP], [B03 · one-port RAM],
+  [11→12], [micro-op decomposition], [B01 · simple ALU], [B02 · load-use macro],
+  [12→13], [register renaming], [B11 · WAW rename case], [B03 · serialized RAM],
+  [13→14], [out-of-order issue], [B04 · work behind load], [B03 · serialized RAM],
+  [14→15], [multiple units + LSQ], [B08 · store→load], [B05 · already-sufficient core],
+  [15→16], [ROB retirement], [B12 · precise HALT], [B05 · ordinary throughput],
+)
+]
+
 
 == Architecture 1: literal Fetch / Decode / Execute
 
@@ -888,7 +1032,15 @@ $ "phase" in {0,1,2}, quad "phase"'=("phase"+1) mod 3. $
 
 Exactly one instruction can be current, and no younger instruction exists concurrently.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [—], [Stage 01],
+  [B01 · ALU RAW chain], [—], [81 cycles], [baseline], [Nine retired instructions, no RAM; establishes the literal sequential reference.],
+  [B03 · same-address RAM], [—], [139 cycles], [114 wait cycles], [Eight real RAM reads add 48 service cycles; eleven direct ROM fetches add 66 wait cycles.],
+  [—], [115,621 cycles], [CPI 10.536], [65,844 cycles are direct capacitor-ROM wait.],
+)
+
 
 The literal machine gives each ordinary instruction three coarse phases. For an ALU-only chain,
 
@@ -913,11 +1065,11 @@ I2               F D E
 ...
 ```
 
-and the measured result is 27 cycles for 9 retired instructions: exactly 3 cycles per instruction.
+and the measured result is 81 cycles for 9 retired instructions. The datapath still has three coarse F/D/E phases, but each instruction also waits six cycles for its direct capacitor-program-memory read, giving a measured CPI of 9.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] Pure register/ALU code is easy to reason about. No instruction overlaps another one, so there are no pipeline hazards, speculative state, or recovery machinery.
+#text(weight: "bold", fill: k-green)[GOOD — B01.] Pure register/ALU code is easy to reason about. No instruction overlaps another one, so there are no pipeline hazards, speculative state, or recovery machinery.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] The same machine cannot use idle datapath regions while waiting for memory. Consider
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] The same machine cannot use idle datapath regions while waiting for memory. Consider
 
 ```asm
 .data X 20 3
@@ -934,9 +1086,9 @@ ADD
 HALT
 ```
 
-Eight reads pay $8 times 6=48$ capacitor-RAM service cycles. The complete program takes 73 cycles. Fetch of the next instruction cannot usefully overlap the current memory operation in this organization.
+Eight reads pay $8 times 6=48$ capacitor-RAM service cycles. The complete program takes 139 cycles: 48 data-RAM service cycles and 66 instruction-ROM wait cycles for 11 fetched instructions. Neither memory wait overlaps useful work in this organization.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] The bundled 10,974-instruction workload takes 49,777 cycles, of which 20,226 are physical data-RAM service cycles. Its measured CPI is 4.536 rather than the ALU-only value 3 because memory service is now on the critical path.
+#text(weight: "bold", fill: k-blue)[Large workload.] The bundled 10,974-instruction workload takes 115,621 cycles, of which 20,226 are physical data-RAM service cycles and 65,844 are direct instruction-ROM wait cycles. Its measured CPI is 10.536: the literal machine serializes both instruction supply and data-memory service.
 
 === Remaining bottleneck and transition to the next stage
 
@@ -976,7 +1128,15 @@ $ "phase" in {0,1,2,3,4}. $
 
 The architectural effect is still evaluated/committed only at the terminal phase. The purpose of this stage is therefore control/data-path decomposition, not throughput improvement.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 01], [Stage 02],
+  [B01 · ALU RAW chain], [81 cycles], [99 cycles], [structural trade], [The model counts cycles, not the shorter clock period enabled by decomposition.],
+  [B03 · same-address RAM], [139 cycles], [161 cycles], [+22 cycles], [RAM and ROM service stay fixed; extra control states add work.],
+  [115,621], [137,569], [+19.0% cycles], [Both stages still pay 65,844 ROM-wait cycles.],
+)
+
 
 Architecture 2 splits coarse work into smaller control states. That can reduce the combinational work between state-holding elements and permits datapath reuse, but the cycle-count experiment uses more clock steps.
 
@@ -994,23 +1154,23 @@ ADD
 HALT
 ```
 
-stage 1 takes 27 cycles and stage 2 takes 45. In the measured timing the nominal instruction cost changes from three to five cycles.
+stage 1 takes 81 cycles and stage 2 takes 99. Both pay the same 54 instruction-ROM wait cycles; the control decomposition adds two CPU phases per retired instruction.
 
 If the physical periods are denoted $T_1$ and $T_2$, then the 9-instruction fragment would still be faster in wall-clock time when
 
-$45 T_2 < 27 T_1,$
+$99 T_2 < 81 T_1,$
 
 or equivalently
 
-$T_2 < 3/5 T_1.$
+$T_2 < 9/11 T_1.$
 
 The cycle counter does not establish that inequality; it only exposes the architectural trade-off that makes such a shorter period possible.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] A datapath with a long indivisible execute path benefits structurally from being cut into smaller register-to-register operations. The benefit is timing closure and hardware reuse, not a guaranteed reduction in the cycle counter.
+#text(weight: "bold", fill: k-green)[GOOD — B01.] A datapath with a long indivisible execute path benefits structurally from being cut into smaller register-to-register operations. The benefit is timing closure and hardware reuse, not a guaranteed reduction in the cycle counter.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] A memory-bound stream does not become less memory-bound merely because control has more states. The eight-read program above changes from 73 cycles at stage 1 to 95 at stage 2 while the RAM contribution remains exactly 48 cycles.
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] A memory-bound stream does not become less memory-bound merely because control has more states. The eight-read program above changes from 139 cycles at stage 1 to 161 at stage 2 while the data-RAM contribution remains 48 cycles and direct instruction-ROM waiting remains 66 cycles.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 2 takes 71,725 cycles versus 49,777 at stage 1. The change is in control/timing structure rather than CPI.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 2 takes 137,569 cycles versus 115,621 at stage 1. Both perform 10,974 direct program-ROM reads and pay 65,844 ROM-wait cycles; the difference is control/timing structure.
 
 === Remaining bottleneck and transition to the next stage
 
@@ -1052,7 +1212,15 @@ WRITEBACK
 
 and commits at WRITEBACK. In a gate realization each bit of the desired control word can be viewed as a Boolean function of $(o,q)$.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 02], [Stage 03],
+  [B01 · ALU RAW chain], [99 cycles], [99 cycles], [unchanged], [Hardwired control changes realization while preserving this executable schedule.],
+  [B09 · memory/branch mix], [658 cycles], [658 cycles], [unchanged], [Many instruction classes execute with identical timing; the changed complexity is structural control realization, not runtime.],
+  [137,569], [137,569], [unchanged], [Equal whole-program timing is intentional.],
+)
+
 
 Architecture 3 makes the control word an explicit Boolean function of opcode, control state, and flags. The executable schedule preserves the five-cycle multicycle timing, so the control realization changes without changing the cycle count.
 
@@ -1070,11 +1238,11 @@ JNZ 0
 
 The important physical change is that the required control signals are generated by combinational logic rather than by an informal sequence of controller actions.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] On the ALU chain stage 2 and stage 3 both take 45 cycles. On the eight-read memory stream they both take 95. The change therefore introduces no execution-cycle overhead in this timing experiment.
+#text(weight: "bold", fill: k-green)[GOOD — B01.] On the ALU chain stage 2 and stage 3 both take 99 cycles. On the eight-read memory stream they both take 161. The change therefore introduces no execution-cycle overhead in this timing experiment.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] The bad case is not a particular data dependence but a large and frequently changed control specification. More opcode/state cases enlarge and rigidify the Boolean control network. A program using many different instruction classes stresses exactly the part of the machine that becomes cumbersome to extend, even though its runtime may be unchanged.
+#text(weight: "bold", fill: k-red)[LIMIT — B09.] `09_memory_branch_mix.asm` executes loads, stores, arithmetic, comparisons, and a loop branch in one short program. Stage 2 and stage 3 both take 658 cycles and reach the same final state. The runtime equality is intentional: B09 is used here as an executable coverage probe for many instruction classes, while the limitation being exposed is structural — hardwired control grows into a larger Boolean opcode/state network as those classes expand.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 2 and stage 3 both take 71,725 cycles. Equal timing here is intentional: the stage exists to expose the physical organization of control.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 2 and stage 3 both take 137,569 cycles. Equal timing here is intentional: the stage exists to expose the physical organization of control.
 
 === Remaining bottleneck and transition to the next stage
 
@@ -1106,54 +1274,132 @@ $ t(I)=cases(5 "if" I " accesses data memory or writes a pixel", 4 "otherwise").
 
 The micro-counter advances until the terminal point, then the ISA effect is evaluated and committed. This stage changes the *realization of control* while retaining the same sequential datapath role.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 03], [Stage 04],
+  [B01 · ALU RAW chain], [99 cycles], [99 cycles], [unchanged], [Simple ALU control retains the same executable schedule.],
+  [B03 · same-address RAM], [161 cycles], [169 cycles], [+5.0%], [The eight real RAM accesses are unchanged; microcoded sequencing adds eight CPU cycles around them.],
+  [137,569], [141,196], [+2.6% cycles], [The cost is control flexibility, not a new datapath capability.],
+)
+
 
 Microcode replaces a large specialized control network with a micro-PC, a control store, and a sequence of microinstructions. Simple operations need not pay extra steps in the current model.
 
 For the ALU chain,
 
 ```text
-stage 3 hardwired    45 cycles
-stage 4 microcoded   45 cycles
+stage 3 hardwired    99 cycles
+stage 4 microcoded   99 cycles
 ```
 
 and for the predictable branch loop introduced later,
 
 ```text
-stage 3 hardwired    370 cycles
-stage 4 microcoded   370 cycles
+stage 3 hardwired    814 cycles
+stage 4 microcoded   814 cycles
 ```
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] Simple ALU and branch operations gain a more regular, programmable control representation with no measured cycle penalty in these examples.
+#text(weight: "bold", fill: k-green)[GOOD — B01.] The ALU RAW chain keeps the simple arithmetic/control path busy without invoking a memory macro. It takes 99 cycles at both stages, so replacing hardwired control by microcode does not penalize this simple executable schedule. The predictable branch loop is a secondary check and likewise remains at 814 cycles.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] Memory macros require extra microsteps. The serial load-use benchmark
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] `03_memory_bound_same_address.asm` keeps MAR fixed at X and performs eight real capacitor-RAM reads before the final ADD. The RAM work itself is identical at both stages, but the memory instructions require the longer microcoded sequence:
 
 ```asm
-.data X 20 7
+.data X 20 3
 MAR_I X
 RAM>A
-ADDI 1
-A>B
+RAM>B
 RAM>A
-ADD
+RAM>B
 RAM>A
+RAM>B
+RAM>A
+RAM>B
 ADD
 HALT
 ```
 
-changes from 60 cycles at stage 3 to 63 at stage 4. The eight-read memory stream changes from 95 to 103.
+Stage 3 takes 161 cycles and stage 4 takes 169. The extra eight cycles are controller sequencing around the same 48 cycles of physical RAM service.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 3 takes 71,725 cycles and stage 4 takes 75,352, about five percent more cycles. The gain being purchased is flexible control organization, not immediate throughput.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 3 takes 137,569 cycles and stage 4 takes 141,196, about 2.6 percent more cycles. The gain being purchased is flexible control organization, not immediate throughput.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
-  [Architectures 1--4 still make only one instruction progress through the major datapath phases at a time.],
-  [Architecture 5 overlaps fetch, decode, and execute for different instructions. Once filled, the pipeline can complete work at a much higher rate even though the latency of one instruction has not disappeared.],
-  [Overlapping instructions creates data and control hazards that did not exist in the purely sequential schedule.],
+  [Architectures 1--4 still serialize every instruction fetch through the six-cycle capacitor program store. Repeated execution of nearby instructions therefore keeps paying dynamic-memory latency even though the CPU itself is still sequential.],
+  [Architecture 5 inserts a small SRAM instruction cache while leaving the architecture-4 microcoded core unchanged.],
+  [A cache line is a locality prediction: a miss fetches four words, so sparse or conflicting control flow can move more backing-store data than direct reads.],
 )
 
-== Architecture 5: three-stage pipeline
+== Architecture 5: SRAM instruction cache
+
+=== Architectural problem and new structure
+
+The CPU core is intentionally unchanged from architecture 4. The only structural difference at board level is
+
+```text
+architecture 4:  CPU <-> capacitor program ROM
+architecture 5:  CPU <-> SRAM I$ <-> capacitor program ROM
+```
+
+The cache has four direct-mapped lines of four instruction words. A line is selected by
+
+$"index"(a)=floor(a/4) mod 4,$
+
+with tag
+
+$"tag"(a)=floor(a/16).$
+
+The static line therefore remembers sixteen instruction words in total, while all 256 program words remain in the same capacitor-backed store.
+
+=== Architectural execution contract
+
+Architecture 5 executes the same sequential microcoded state machine as architecture 4: an instruction is fetched, its microsteps finish, its architectural effect commits, and only then does the next instruction begin. The fetch operation alone changes.
+
+On an I-cache hit the word is available within the fetch clock. On a miss the containing four-word line is refilled from the capacitor store. With six cycles to obtain the first word and one cycle for each subsequent burst word,
+
+$L_("miss")=6+3=9.$
+
+No pipeline register, overlap rule, hazard detector, predictor, rename state, or out-of-order mechanism is added here. This is what makes the 04 -> 05 measurement a memory-side experiment rather than a disguised pipeline change.
+
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 04], [Stage 05],
+  [B05 · predictable local loop], [814 cycles], [388 cycles], [−52.3%], [74 direct ROM reads become 2 misses and 8 backing-word reads.],
+  [B13 · I-cache conflict jumps], [55 cycles], [70 cycles], [+27.3%], [Five four-word refills move 20 words for only five useful words.],
+  [141,196], [103,288], [−26.8% cycles], [ROM wait falls from 65,844 to 27,936 cycles.],
+)
+
+
+#text(weight: "bold", fill: k-green)[GOOD — B05.] The mostly-taken loop repeatedly executes the same small instruction footprint:
+
+```asm
+LDI_A 0
+loop:
+ADDI 1
+CMPI 24
+JNZ loop
+HALT
+```
+
+Direct architecture 4 takes 814 cycles, performs 74 capacitor-ROM reads, and spends 444 cycles waiting for program memory. Architecture 5 takes 388 cycles. Only two line misses are needed for the useful instruction footprint, causing eight backing-word reads; the remaining instruction fetches are served from SRAM.
+
+#text(weight: "bold", fill: k-red)[LIMIT — B13.] `13_icache_conflict_jump.asm` jumps between addresses 0, 16, 32, 48, and 64. These lines all map to direct-cache index 0, and only the first word of each line is executed before the next jump. Architecture 4 therefore needs five direct reads and finishes in 55 cycles. Architecture 5 performs five four-word refills, reads 20 backing words, spends 45 cycles in ROM service instead of 30, and finishes in 70 cycles.
+
+The cache has not made the lower memory faster. It has traded extra SRAM and line-transfer work for a bet on temporal and spatial instruction locality, and this program deliberately violates that bet.
+
+#text(weight: "bold", fill: k-blue)[Large workload.] On the combined program, architecture 4 takes 141,196 cycles and architecture 5 takes 103,288. The 10,974 retired instructions still execute sequentially, but program-memory wait falls from 65,844 to 27,936 cycles.
+
+=== Remaining bottleneck and transition to the next stage
+
+#k-improvement(
+  [The instruction stream is now supplied from SRAM on hits, but the sequential microcoded core still completes one instruction before starting the next.],
+  [Architecture 6 overlaps Fetch, Decode, and Execute while retaining exactly the same I-cache and capacitor backing store.],
+  [Several instructions can now be in flight at once, making dependencies and control redirection part of the execution contract.],
+)
+
+== Architecture 6: three-stage pipeline
 
 === Architectural problem and new structure
 
@@ -1182,34 +1428,40 @@ At every cycle the oldest instruction in EX is evaluated and committed first. Th
 
 The ordering of the update is significant: the stage registers are real pipeline buffers, not merely labels drawn over one sequential machine.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
 
-The three-stage pipeline allows different instructions to inhabit IF, ID, and EX at the same time. Once full, the machine can finish work much more frequently than the sequential control machines.
+#k-workload-table(
+  [Stage 05], [Stage 06],
+  [B01 · ALU RAW chain], [72 cycles], [39 cycles], [−45.8%], [The I-cache is identical; this isolates F/D/E overlap.],
+  [B03 · same-address RAM], [130 cycles], [67 cycles], [48 fixed RAM cycles], [Pipeline overlap helps, but capacitor-RAM service remains on the critical path.],
+  [103,288], [50,184], [−51.4% cycles], [Same instruction-memory hierarchy; the difference is overlap.],
+)
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] The ALU chain changes from
+
+Architecture 6 inherits the architecture-5 I-cache unchanged. The new variable is therefore only instruction overlap.
+
+#text(weight: "bold", fill: k-green)[GOOD — B01.] On the nine-instruction ALU dependency chain, the sequential cached architecture takes 72 cycles. The three-stage pipeline takes 39 cycles with the same final state. Both use the same four-line I-cache and both refill 12 backing words; the reduction comes from overlapping instruction work after fetch rather than from a second memory change.
 
 ```text
-stage 4 microcoded     45 cycles
-stage 5 three-stage    12 cycles
+stage 5 SRAM I$ + sequential core   72 cycles
+stage 6 three-stage pipeline         39 cycles
 ```
 
-for a reduction of $45/12=3.75$ times in the measured cycle count. A predictable 74-instruction loop similarly changes from 370 to 123 cycles, about 3.01 times fewer cycles.
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] The repeated same-address data-memory stream changes from 130 cycles at stage 5 to 67 at stage 6, but 48 of those 67 cycles are still fixed capacitor data-RAM service. Pipeline overlap cannot make a serial one-port data-memory transaction disappear.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] A pipeline cannot overlap work that is fundamentally serialized on one fixed RAM port. The eight-read stream changes from 103 cycles at stage 4 to 54 at stage 5, only about 1.91 times fewer cycles, and 48 of those 54 cycles are still physical RAM service.
+The stronger observation appears later: the same memory-bound stream is 67 cycles at stage 6 and 63 cycles at stage 16. Once the critical path is dominated by serialized data-memory service, increasingly aggressive CPU machinery has little room to help.
 
-The stronger observation appears later: the same memory-bound stream takes 54 cycles at stage 5 and also 54 cycles at stage 15. Once almost all useful work is a serial sequence of accesses to the same one-port memory, sophisticated backend machinery has nothing left to overlap.
-
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 4 takes 75,352 cycles and stage 5 takes 28,838, a reduction of about 2.61 times. This is the largest single cycle-count improvement in the checked-in progression.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 5 takes 103,288 cycles and stage 6 takes 50,184, a reduction of about 2.06 times. Because both stages use the same instruction cache, this is now a clean pipeline-only transition because instruction-memory organization is held fixed across it.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [The three-stage pipeline still places substantial work together inside the broad execute stage, limiting how short a clock period can become.],
-  [Architecture 6 separates memory access and writeback into explicit MEM and WB stages. The stage work is more balanced and the machine exposes where values become available.],
+  [Architecture 7 separates memory access and writeback into explicit MEM and WB stages. The stage work is more balanced and the machine exposes where values become available.],
   [More inter-stage registers increase latency and create more possible hazard relationships.],
 )
 
-== Architecture 6: five-stage pipeline without hazard handling
+== Architecture 7: five-stage pipeline without hazard handling
 
 === Architectural problem and new structure
 
@@ -1258,9 +1510,17 @@ ID  latch operands
 then shift stage registers and fetch
 ```
 
-Stage 6 has neither hazard interlocking nor forwarding. ID may therefore latch a stale architectural operand while an older writer is still in EX or MEM. It is not observationally equivalent on dependent programs; stage 7 adds the missing interlock.
+Stage 7 has neither hazard interlocking nor forwarding. ID may therefore latch a stale architectural operand while an older writer is still in EX or MEM. It is not observationally equivalent on dependent programs; stage 8 adds the missing interlock.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 06], [Stage 07],
+  [B10 · independent prefix], [16 cycles], [18 cycles], [+2 fill/drain], [The deeper pipeline remains functionally correct when no data hazard exists.],
+  [B01 · ALU RAW chain], [correct], [incorrect], [regression], [It finishes in 41 cycles but produces A=3, B=2 instead of A=12, B=6.],
+  [50,184], [invalid], [no datapoint], [The stage does not reach the intended architectural result within the guard.],
+)
+
 
 The five-stage organization separates IF, ID, EX, MEM, and WB. In a dependence-free fragment it can produce the correct result:
 
@@ -1274,13 +1534,13 @@ HALT
 The measurements are
 
 ```text
-stage 5    7 cycles    A=1 B=2 MAR=3
-stage 6    9 cycles    A=1 B=2 MAR=3
+stage 6   16 cycles    A=1 B=2 MAR=3
+stage 7   18 cycles    A=1 B=2 MAR=3
 ```
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] With no relevant dependencies, the raw five-stage pipeline is functionally correct. In the fixed-clock model it is slightly slower on this tiny program because fill/drain overhead grows from the deeper pipeline; a possible shorter physical clock period is outside the cycle-count model.
+#text(weight: "bold", fill: k-green)[GOOD — B10.] With no relevant dependencies, the raw five-stage pipeline is functionally correct. In the fixed-clock model it is slightly slower on this tiny program because fill/drain overhead grows from the deeper pipeline; a possible shorter physical clock period is outside the cycle-count model.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] The ALU dependency chain makes the failure explicit:
+#text(weight: "bold", fill: k-red)[LIMIT — B01.] The ALU dependency chain makes the failure explicit:
 
 ```asm
 LDI_A 1
@@ -1294,21 +1554,21 @@ ADD
 HALT
 ```
 
-The correct final state is `A=12, B=6`. Stage 6 finishes in 14 cycles but produces `A=2, B=2`. Its apparent speed is meaningless because a younger instruction consumes an old value.
+The correct final state is `A=12, B=6`. Stage 7 finishes in 41 cycles but produces `A=3, B=2`. Its apparent speed is meaningless because a younger instruction consumes an old value.
 
-The mixed memory/branch benchmark is even more dramatic: stage 5 retires the intended 53 instructions in 143 cycles, while stage 6 follows an incorrect path, retires 718 instructions, and needs 1,950 cycles before its accidental halt.
+The mixed memory/branch benchmark is even more dramatic: stage 6 retires the intended 53 instructions in 165 cycles, while stage 7 follows an incorrect path, retires 718 instructions, and needs 1,967 cycles before its accidental halt.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 6 does not reach the intended halt within the one-million-cycle measurement guard and has already retired 435,895 incorrect-path instructions. This stage is therefore a correctness counterexample, not a performance datapoint.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 7 does not reach the intended halt within the one-million-cycle measurement guard and has already retired 326,914 incorrect-path instructions. This stage is therefore a correctness counterexample, not a performance datapoint.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [The raw five-stage pipeline can execute a dependent instruction before the value it needs has reached a usable stage, producing an incorrect read.],
-  [Architecture 7 detects RAW dependencies and freezes or bubbles the affected stages until the value is safe to consume. The pipeline becomes correct for dependent instruction streams.],
+  [Architecture 8 detects RAW dependencies and freezes or bubbles the affected stages until the value is safe to consume. The pipeline becomes correct for dependent instruction streams.],
   [Stalls preserve correctness by holding work until its operands are available.],
 )
 
-== Architecture 7: RAW interlocks
+== Architecture 8: RAW interlocks
 
 === Architectural problem and new structure
 
@@ -1344,7 +1604,15 @@ $ H(o,y) != 0. $
 
 A stall increments the stall metric, holds the younger side of the pipeline, and lets older stages progress. This restores correctness at the cost of bubbles.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 07], [Stage 08],
+  [B10 · independent prefix], [18 cycles], [18 cycles], [0 stalls], [The interlock stays dormant when no dependency exists.],
+  [B01 · ALU RAW chain], [incorrect], [49 cycles / correct], [correctness restored], [12 stalls wait until the architectural operands are available.],
+  [invalid], [57,315], [first valid result], [The price of correctness is 11,455 whole-program stalls.],
+)
+
 
 Hazard detection compares the destinations of older instructions with the sources of younger instructions and freezes or bubbles the pipeline until a required value is available.
 
@@ -1357,7 +1625,7 @@ ADDI 1
 
 is exactly the dangerous pair: `ADDI` must not read `A` before the load has produced it.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] Stage 7 restores the correct architectural result on dependent programs where stage 6 is wrong. On a dependence-free program,
+#text(weight: "bold", fill: k-green)[GOOD — B10.] Stage 8 restores the correct architectural result on dependent programs where stage 7 is wrong. On a dependence-free program,
 
 ```asm
 LDI_A 1
@@ -1366,23 +1634,23 @@ MAR_I 3
 HALT
 ```
 
-stage 6 and stage 7 both take 9 cycles and stage 7 inserts zero stalls. The interlock is dormant when no hazard exists.
+stage 7 and stage 8 both take 18 cycles and stage 8 inserts zero stalls. The interlock is dormant when no hazard exists.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] On the ALU RAW chain, stage 7 takes 28 cycles and inserts 14 stalls. The three-stage pipeline needed only 12 cycles for the same fragment. Correctness has been recovered, but by waiting even when a result may already physically exist in a later pipeline register.
+#text(weight: "bold", fill: k-red)[LIMIT — B01.] On the ALU RAW chain, stage 8 takes 49 cycles and inserts 12 stalls. The three-stage pipeline needed 39 cycles for the same fragment. Correctness has been recovered, but by waiting even when a result may already physically exist in a later pipeline register.
 
-The predictable branch loop similarly takes 223 cycles at stage 7 with 98 stalls.
+The predictable branch loop similarly takes 239 cycles at stage 8 with 98 stalls.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 7 takes 44,438 cycles and records 15,598 stalls. This makes the next bottleneck measurable: too many waits are for architectural writeback rather than for computation itself.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 8 takes 57,315 cycles and records 11,455 stalls. This makes the next bottleneck measurable: too many waits are for architectural writeback rather than for computation itself.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [Hazard detection stalls even when a producer has already computed its result but has not yet written it back to the architectural register file.],
-  [Architecture 8 forwards that result directly from later pipeline stages to the consumer's ALU input. Many RAW dependencies no longer require a bubble.],
+  [Architecture 9 forwards that result directly from later pipeline stages to the consumer's ALU input. Many RAW dependencies no longer require a bubble.],
   [The bypass network adds comparators, operand multiplexers, and long timing-sensitive wires.],
 )
 
-== Architecture 8: forwarding / bypass
+== Architecture 9: forwarding / bypass
 
 === Architectural problem and new structure
 
@@ -1396,7 +1664,7 @@ The forwarding network changes where operands come from, not the architectural s
 
 === Architectural execution contract
 
-Stage 8 retains the stage-7 interlock. For each requested resource bit, candidate producers are searched in the fixed order EX first, then MEM, so the youngest older producer wins. A value is forwardable only when its effect is ready *and* that effect actually contains the requested write.
+Stage 9 retains the stage-8 interlock. For each requested resource bit, candidate producers are searched in the fixed order EX first, then MEM, so the youngest older producer wins. A value is forwardable only when its effect is ready *and* that effect actually contains the requested write.
 
 For resource $r$,
 
@@ -1404,39 +1672,47 @@ If $r in W_o$, it is forwardable exactly when the producer effect is ready and a
 
 A remaining unavailable overlap still stalls. Thus forwarding reduces, rather than removes, the interlock.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 08], [Stage 09],
+  [B01 · ALU RAW chain], [49 cycles], [41 cycles], [−16.3%], [12 stalls fall to 0 and 7 operands are forwarded.],
+  [B02 · serial load-use], [57 cycles], [53 cycles], [−7.0%], [Forwarding helps around the loads, but RAM service remains 18 cycles.],
+  [57,315], [49,460], [−13.7% cycles], [The large workload benefits, but less than the selected ALU chain.],
+)
+
 
 Forwarding adds bypass paths from later pipeline results directly to younger operand multiplexers.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] On the pure ALU dependency chain,
+#text(weight: "bold", fill: k-green)[GOOD — B01.] On the pure ALU dependency chain,
 
 ```text
-stage 7 interlocks     28 cycles   14 stalls
-stage 8 forwarding    14 cycles    0 stalls   8 forwarded operands
+stage 8 interlocks     49 cycles   12 stalls
+stage 9 forwarding    41 cycles    0 stalls   7 forwarded operands
 ```
 
-so the measured improvement is exactly $28/14=2$ times. This is close to the best case: each producer value exists early enough to bypass before architectural writeback.
+so the measured improvement is $49/41 approx 1.20$ times in the cache-backed machine. This is close to the best case: each producer value exists early enough to bypass before architectural writeback.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] Forwarding cannot send a value that does not yet exist. In the serial load-use program, three reads require exactly 18 RAM service cycles for every correct architecture:
+#text(weight: "bold", fill: k-red)[LIMIT — B02.] Forwarding cannot send a value that does not yet exist. In the serial load-use program, three reads require exactly 18 RAM service cycles for every correct architecture:
 
 ```text
-stage 7    39 cycles   10 stalls   0 forwards   18 RAM cycles
-stage 8    32 cycles    3 stalls   5 forwards   18 RAM cycles
+stage 8    57 cycles   10 stalls   0 forwards   18 RAM cycles
+stage 9    53 cycles    3 stalls   5 forwards   18 RAM cycles
 ```
 
-The improvement is only about 1.22 times. On the almost completely memory-bound eight-read stream, stage 7 takes 60 cycles and stage 8 takes 57, only about five percent fewer.
+The improvement is only about 1.08 times. On the almost completely memory-bound eight-read stream, stage 8 takes 73 cycles and stage 9 takes 70, only about four percent fewer.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 7 to stage 8 changes 44,438 cycles to 30,392, about 1.46 times fewer cycles: substantial, but far below the carefully chosen 2-times ALU benchmark.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 8 to stage 9 changes 57,315 cycles to 49,460, about 1.16 times fewer cycles: substantial, but far below the carefully chosen 2-times ALU benchmark.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [Even with data forwarding, a conditional branch leaves fetch uncertain about which instruction should come next; waiting wastes front-end cycles.],
-  [Architecture 9 predicts the next PC and continues fetching speculatively. Repeated branches such as the demonstration loop train the predictor, so the common path proceeds without waiting for resolution.],
+  [Architecture 10 predicts the next PC and continues fetching speculatively. Repeated branches such as the demonstration loop train the predictor, so the common path proceeds without waiting for resolution.],
   [A wrong prediction requires flushing younger work and restarting at the correct PC.],
 )
 
-== Architecture 9: branch prediction and recovery
+== Architecture 10: branch prediction and recovery
 
 === Architectural problem and new structure
 
@@ -1500,11 +1776,19 @@ $ m=cases(1 "if" p_("actual") != p_("pred"), 0 "otherwise"). $
 
 If $m=1$, IF and ID are invalidated and fetch restarts at $p_("actual")$. Hazard detection and forwarding remain present; prediction is an addition to the front end, not a replacement for them.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
 
-Stage 9 guesses the next PC and continues fetching before the branch is resolved. Correct guesses hide control latency; wrong guesses require recovery.
+#k-workload-table(
+  [Stage 09], [Stage 10],
+  [B05 · predictable loop], [143 cycles], [101 cycles], [−29.4%], [24 predictions incur only 2 misses.],
+  [B06 · alternating branch], [308 cycles], [242 cycles], [−21.4%], [72 predictions incur 14 misses; harder history reduces the benefit relative to B05.],
+  [49,460], [47,304], [−4.4% cycles], [535 predictions produce 20 misses on the full workload.],
+)
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] A simple counted loop is friendly to the two-bit predictor:
+
+Stage 10 guesses the next PC and continues fetching before the branch is resolved. Correct guesses hide control latency; wrong guesses require recovery.
+
+#text(weight: "bold", fill: k-green)[GOOD — B05.] A simple counted loop is friendly to the two-bit predictor:
 
 ```asm
 LDI_A 0
@@ -1524,13 +1808,13 @@ T T T T T T ... T N
 and measures
 
 ```text
-stage 8    125 cycles
-stage 9     83 cycles   24 predictions   2 misses
+stage 9    143 cycles
+stage 10    101 cycles   24 predictions   2 misses
 ```
 
-for about 1.51 times fewer cycles.
+for about 1.42 times fewer cycles.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload: difficult history.] Consider
+#text(weight: "bold", fill: k-red)[LIMIT — B06 · difficult history.] Consider
 
 ```asm
 LDI_A 24
@@ -1549,21 +1833,21 @@ check:
 HALT
 ```
 
-One conditional branch alternates frequently. Stage 8 takes 281 cycles; stage 9 takes 215 with 72 predictions and 14 misses. The gain falls to about 1.31 times.
+One conditional branch alternates frequently. Stage 9 takes 308 cycles; stage 10 takes 242 with 72 predictions and 14 misses. The gain is about 1.27 times.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload: no control hazard.] The eight-read memory stream has no useful conditional-branch work at all. Stage 8 and stage 9 both take 57 cycles. A predictor cannot accelerate a program that does not spend time waiting on branches.
+#text(weight: "bold", fill: k-amber)[Secondary control — B03 · no conditional-branch work.] The eight-read memory stream has no useful conditional-branch work at all. Stage 9 and stage 10 both take 70 cycles. A predictor cannot accelerate a program that does not spend time waiting on branches.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 8 takes 30,392 cycles and stage 9 takes 29,426: only about 1.033 times fewer cycles despite 551 predictions and only 20 misses. High prediction accuracy is not the same thing as a large end-to-end speedup when memory and data dependencies dominate total time.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 9 takes 49,460 cycles and stage 10 takes 47,304: about 1.046 times fewer cycles despite 535 predictions and only 20 misses. High prediction accuracy is not the same thing as a large end-to-end speedup when memory and data dependencies dominate total time.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [A well-fed scalar pipeline still admits at most one new instruction per cycle. Independent instructions in the stream cannot exploit duplicated hardware in the same cycle.],
-  [Architecture 10 fetches/decodes a pair and issues both when their dependencies and resources permit it. Peak instruction throughput can therefore exceed one instruction per cycle.],
+  [Architecture 11 fetches/decodes a pair and issues both when their dependencies and resources permit it. Peak instruction throughput can therefore exceed one instruction per cycle.],
   [Pairwise dependency checks, arbitration, and duplicated execution resources increase rapidly with width.],
 )
 
-== Architecture 10: two-wide in-order superscalar issue
+== Architecture 11: two-wide in-order superscalar issue
 
 === Architectural problem and new structure
 
@@ -1575,7 +1859,7 @@ If independent and execution resources exist, both instructions may issue togeth
 
 === Architectural execution contract
 
-Stage 10 replaces the fixed five-slot pipeline representation with an ordered queue of capacity 8. The front end fetches up to two macro-instructions while space exists. Retirement width and issue width are both 2.
+Stage 11 replaces the fixed five-slot pipeline representation with an ordered queue of capacity 8. The front end fetches up to two macro-instructions while space exists. Retirement width and issue width are both 2.
 
 Issue remains strictly in program order: if the oldest waiting instruction cannot issue, no younger instruction may pass it. Register-like RAW dependencies may receive completed older values directly. Data-memory and display operations are conservatively kept in order with older unfinished memory/display operations.
 
@@ -1583,11 +1867,19 @@ The issue predicate can be summarized as
 
 Equivalently, an instruction may issue only if it is the oldest waiting instruction, its sources are ready, its memory ordering condition is safe, and fewer than two operations have issued in the current cycle.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 10], [Stage 11],
+  [B07 · mixed two-wide ILP], [55 cycles], [40 cycles], [−27.3%], [Two-wide issue helps where the stream exposes instruction-level parallelism.],
+  [B03 · same-address RAM], [70 cycles], [62 cycles], [−11.4%], [Two issue lanes still feed one physical data-memory port.],
+  [47,304], [29,067], [−38.6% cycles], [The full workload contains enough independent work to exploit width.],
+)
+
 
 The two-wide front end can accept and process two compatible instructions in one cycle. It cannot make dependent instructions independent and it does not create a second data-RAM port.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] A completely independent prefix,
+#text(weight: "bold", fill: k-green)[GOOD — B07.] A completely independent prefix,
 
 ```asm
 LDI_A 1
@@ -1596,7 +1888,7 @@ MAR_I 3
 HALT
 ```
 
-changes from 9 cycles at stage 9 to 5 cycles at stage 10, a 1.8-times reduction on a very short favourable stream.
+changes from 18 cycles at stage 10 to 14 cycles at stage 11. Both versions see the same cold I-cache behaviour on this fragment; width removes four backend/front-end scheduling cycles rather than creating more instruction-memory bandwidth.
 
 A more representative mixed fragment contains both independent pairs and true RAW chains:
 
@@ -1617,21 +1909,21 @@ ADD
 HALT
 ```
 
-It changes from 19 cycles at stage 8/9 to 12 at stage 10, a 1.58-times gain rather than 2 times.
+It changes from 55 cycles at stage 10 to 40 at stage 11, a 1.38-times gain rather than 2 times.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] On the serial eight-read stream, stage 9 takes 57 cycles and stage 10 takes 53, only about 1.075 times fewer. Two decode/issue lanes still feed one physical RAM port. On the pure ALU dependency chain, 14 cycles fall only to 11 because adjacent operations depend on one another.
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] On the serial eight-read stream, stage 10 takes 70 cycles and stage 11 takes 62, only about 1.13 times fewer. Two decode/issue lanes still feed one physical data-RAM port. On the pure ALU dependency chain, 41 cycles fall only to 31 because adjacent operations depend on one another.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 9 to stage 10 changes 29,426 cycles to 24,115, a 1.22-times reduction rather than the theoretical 2-times headline suggested by width alone.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 10 to stage 11 changes 47,304 cycles to 29,067, a 1.63-times reduction rather than the theoretical 2-times headline suggested by width alone.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [Treating every ISA instruction as one indivisible back-end object makes complicated instructions awkward to schedule beside simple ones.],
-  [Architecture 11 decomposes ISA instructions into regular micro-operations. The back end can schedule a smaller, more uniform vocabulary while the front end preserves the richer ISA.],
+  [Architecture 12 decomposes ISA instructions into regular micro-operations. The back end can schedule a smaller, more uniform vocabulary while the front end preserves the richer ISA.],
   [Decode must expand instructions and keep the resulting micro-operations in the correct architectural relationship.],
 )
 
-== Architecture 11: micro-op decomposition
+== Architecture 12: micro-op decomposition
 
 === Architectural problem and new structure
 
@@ -1658,25 +1950,33 @@ $ n_mu(I)=cases(2 "for load/store/pixel macros", 1 "otherwise"). $
 
 The second µop cannot become the complete macro effect until the first has published the address/index information. Retirement is still by macro-instruction in program order.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
 
-Stage 11 decomposes macro-instructions into a more regular internal stream. This creates better scheduling objects for the later backend, but decomposition can increase the amount of internal work.
+#k-workload-table(
+  [Stage 11], [Stage 12],
+  [B01 · ALU RAW chain], [31 cycles], [31 cycles], [unchanged], [The selected simple ALU instructions need no extra internal decomposition.],
+  [B02 · serial load-use], [34 cycles], [36 cycles], [+5.9%], [The memory macro expands into extra internal operations before later backends can exploit them.],
+  [29,067], [30,318], [+4.3% cycles], [Decomposition is a structural enabler, not an immediate throughput win.],
+)
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] Simple ALU instructions need no costly decomposition. The ALU chain takes 11 cycles at both stage 10 and stage 11. The mixed two-wide benchmark takes 12 cycles at both. In these cases the new internal representation is effectively free in the measured schedule.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] Memory macros expose extra internal operations. The serial load-use benchmark changes from 24 cycles at stage 10 to 27 at stage 11. The mixed memory/branch benchmark changes from 103 to 111.
+Stage 12 decomposes macro-instructions into a more regular internal stream. This creates better scheduling objects for the later backend, but decomposition can increase the amount of internal work.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 10 takes 24,115 cycles and stage 11 takes 25,916, about 7.5 percent more. The large workload retires 10,974 ISA instructions but stage 11 issues roughly 14.6 thousand µops. This cost is paid so that later renaming and scheduling can manipulate regular backend operations rather than arbitrary ISA macros.
+#text(weight: "bold", fill: k-green)[GOOD — B01.] Simple ALU instructions need no costly decomposition. The ALU chain takes 31 cycles at both stage 11 and stage 12. The mixed two-wide benchmark takes 40 cycles at both. In these cases the new internal representation is effectively free in the measured schedule.
+
+#text(weight: "bold", fill: k-red)[LIMIT — B02.] Memory macros expose extra internal operations. The serial load-use benchmark changes from 34 cycles at stage 11 to 36 at stage 12. The mixed memory/branch benchmark changes from 114 to 122.
+
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 11 takes 29,067 cycles and stage 12 takes 30,318, about 4.3 percent more. The large workload retires 10,974 ISA instructions but stage 12 issues roughly 14.6 thousand µops. This cost is paid so that later renaming and scheduling can manipulate regular backend operations rather than arbitrary ISA macros.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [A superscalar micro-op stream still contains false WAR and WAW dependencies caused only by reusing the same architectural register name.],
-  [Architecture 12 assigns fresh physical destinations and maps architectural names to them. Independent writes stop blocking one another; only true data dependencies remain.],
+  [Architecture 13 assigns fresh physical destinations and maps architectural names to them. Independent writes stop blocking one another; only true data dependencies remain.],
   [The processor needs physical registers, a rename map, allocation/free-list state, and recovery of that state after speculation fails.],
 )
 
-== Architecture 12: register renaming
+== Architecture 13: register renaming
 
 === Architectural problem and new structure
 
@@ -1724,9 +2024,17 @@ $ P_("stale")(r)="map"(r), quad P_d(r)=p, quad "map"'(r)=p. $
 
 The new physical destination starts busy/not-ready. A branch stores a complete rename-map checkpoint before its own destinations are installed.
 
-Stage 12 dispatches up to two macros per cycle into an ordered backend window of capacity 12. Issue width is 2 and remains in order. Renaming removes name dependencies, but a younger ready operation still cannot pass a blocked older one.
+Stage 13 dispatches up to two macros per cycle into an ordered backend window of capacity 12. Issue width is 2 and remains in order. Renaming removes name dependencies, but a younger ready operation still cannot pass a blocked older one.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 12], [Stage 13],
+  [B11 · WAW rename case], [22 cycles], [24 cycles], [+2 cycles], [False-name constraints are removed even though this stage cannot exploit them yet.],
+  [B03 · same-address RAM], [63 cycles], [70 cycles], [+11.1%], [Rename bookkeeping is paid before out-of-order issue uses the new freedom.],
+  [30,318], [33,650], [+11.0% cycles], [This stage intentionally pays machinery cost ahead of the next transition.],
+)
+
 
 Register renaming maps architectural names to physical versions. Two writes to `A` need not target the same storage location internally.
 
@@ -1748,21 +2056,21 @@ P23 <- 52
 RAT[A] = P23
 ```
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] This example takes 6 cycles at stage 11 and also 6 at stage 12. The direct cycle-count gain is therefore exactly zero. The improvement is that WAW and WAR relations caused only by reusing an architectural name no longer constrain future out-of-order scheduling. Renaming creates freedom; stage 13 will exploit it.
+#text(weight: "bold", fill: k-green)[GOOD — B11.] This example takes 22 cycles at stage 12 and 24 at stage 13. The two extra cycles are bookkeeping/front-end effects; renaming is introduced for dependency freedom rather than an immediate speedup. The direct cycle-count gain is therefore exactly zero. The improvement is that WAW and WAR relations caused only by reusing an architectural name no longer constrain future out-of-order scheduling. Renaming creates freedom; stage 14 will exploit it.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] When no useful out-of-order execution is yet permitted, the extra backend bookkeeping can dominate. The eight-read memory stream changes from 54 cycles at stage 11 to 61 at stage 12. The serial load-use benchmark remains 27 cycles rather than becoming faster.
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] When no useful out-of-order execution is yet permitted, the extra backend bookkeeping can dominate. The eight-read memory stream changes from 63 cycles at stage 12 to 70 at stage 13. The serial load-use benchmark changes from 36 to 38 cycles rather than becoming faster.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 11 takes 25,916 cycles and stage 12 takes 27,470, about six percent more. This is another deliberate enabling layer: its value should not be judged by immediate speedup in an in-order issue machine.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 12 takes 30,318 cycles and stage 13 takes 33,650, about eleven percent more. This is another deliberate enabling layer: its value should not be judged by immediate speedup in an in-order issue machine.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [Even after renaming, in-order issue lets an older capacitor-RAM access or other long-latency operation block younger operations whose inputs are already ready.],
-  [Architecture 13 keeps waiting micro-operations in an issue queue and selects any ready operation for execution. Independent work can pass a stalled older operation and hide latency.],
+  [Architecture 14 keeps waiting micro-operations in an issue queue and selects any ready operation for execution. Independent work can pass a stalled older operation and hide latency.],
   [Wakeup/select logic must track tags and readiness dynamically, which is one of the expensive scaling structures in an out-of-order core.],
 )
 
-== Architecture 13: out-of-order issue
+== Architecture 14: out-of-order issue
 
 === Architectural problem and new structure
 
@@ -1778,7 +2086,7 @@ Execution order is therefore governed by a dynamically evolving dependency graph
 
 === Architectural execution contract
 
-Stage 13 retains the stage-12 rename map, physical register file, free-list behavior, µops, two-wide dispatch, prediction, and ordered completion bookkeeping. The change is the issue policy.
+Stage 14 retains the stage-13 rename map, physical register file, free-list behavior, µops, two-wide dispatch, prediction, and ordered completion bookkeeping. The change is the issue policy.
 
 An in-flight instruction's physical sources are ready when
 
@@ -1786,13 +2094,21 @@ An in-flight instruction is source-ready exactly when every logical resource it 
 
 When an effect completes, its fresh physical destinations are written and marked ready. The issue scan may then select a younger ready instruction even if an older instruction is blocked. Each such selection is an out-of-order issue event.
 
-Memory operations remain conservative at this stage: a younger data-memory operation waits while *any* older data-memory instruction is still present ahead of it in the ordered backend window. In particular, an older store being internally `done` is not enough, because architectural memory changes only when that store reaches ordered completion. Thus stage 13 introduces register-dataflow reordering without address-based load/store disambiguation and preserves program order for memory visibility.
+Memory operations remain conservative at this stage: a younger data-memory operation waits while *any* older data-memory instruction is still present ahead of it in the ordered backend window. In particular, an older store being internally `done` is not enough, because architectural memory changes only when that store reaches ordered completion. Thus stage 14 introduces register-dataflow reordering without address-based load/store disambiguation and preserves program order for memory visibility.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 13], [Stage 14],
+  [B04 · work behind a load], [35 cycles], [35 cycles], [5 OoO issues], [Younger instructions issue before an older blocked one even though this short trace keeps the same critical path.],
+  [B03 · same-address RAM], [70 cycles], [70 cycles], [unchanged], [17 OoO issues cannot help when useful independent critical-path work is absent.],
+  [33,650], [33,634], [−0.05% cycles], [3,746 recorded OoO issue events show reordered scheduling despite tiny net speedup.],
+)
+
 
 After renaming, the issue queue may select a younger ready µop while an older one waits for a source or a resource.
 
-#text(weight: "bold", fill: k-green)[Favourable workload.] The following fragment places independent work behind a load-dependent instruction:
+#text(weight: "bold", fill: k-green)[GOOD — B04.] The following fragment places independent work behind a load-dependent instruction:
 
 ```asm
 .data X 20 11
@@ -1819,25 +2135,25 @@ MAR_I 31    ready
 The measurements are
 
 ```text
-stage 12 renamed/in-order    21 cycles    0 OoO issues
-stage 13 out-of-order        19 cycles   11 OoO issues
+stage 13 renamed/in-order    35 cycles    0 OoO issues
+stage 14 out-of-order        35 cycles    5 OoO issues
 ```
 
-Only about 1.11 times fewer cycles: the scheduler fills part of the six-cycle RAM hole but cannot shorten the memory transaction itself.
+The end-to-end cycle count is unchanged on this short cold-cache trace, but five younger-before-older issues prove that the scheduler is doing useful reordering. The RAM transaction and instruction-cache refill remain on the critical path, so scheduling freedom does not automatically imply a shorter trace.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] The eight-read memory stream contains almost no useful independent work. Stage 12 and stage 13 both take 61 cycles even though stage 13 records 17 out-of-order issues. Reordering work that is not on the critical path need not change total runtime.
+#text(weight: "bold", fill: k-red)[LIMIT — B03.] The eight-read memory stream contains almost no useful independent work. Stage 13 and stage 14 both take 70 cycles even though stage 14 records 17 out-of-order issues. Reordering work that is not on the critical path need not change total runtime.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 12 to stage 13 changes 27,470 cycles to 26,434, only about 1.039 times fewer, despite 5,838 recorded younger-before-older issue events.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 13 to stage 14 changes 33,650 cycles to 33,634, essentially no end-to-end change, despite 3,746 recorded younger-before-older issue events. On short traces the cold I-cache refill can dominate the wall-clock result even while the OoO mechanism is actively reordering useful work.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [Out-of-order selection exposes multiple ready operations, but a single execution path can still serialize them.],
-  [Architecture 14 supplies several compatible execution units so independent ready operations can execute concurrently, including arithmetic, memory, and branch work.],
+  [Architecture 15 supplies several compatible execution units so independent ready operations can execute concurrently, including arithmetic, memory, and branch work.],
   [Scheduling must now account for unit compatibility, ports, occupancy, and resource conflicts.],
 )
 
-== Architecture 14: multiple execution units and LSQ
+== Architecture 15: multiple execution units and LSQ
 
 === Architectural problem and new structure
 
@@ -1845,7 +2161,7 @@ Let $U={"ALU"_0,"ALU"_1,"LSU","MUL",...}$ be execution resources. Scheduling bec
 
 === Architectural execution contract
 
-Stage 14 keeps out-of-order wakeup/select and raises the total issue budget to 3. Per cycle the simplified resources are
+Stage 15 keeps out-of-order wakeup/select and raises the total issue budget to 3. Per cycle the simplified resources are
 
 $ ("ALU slots","memory slots","branch slots")=(2,1,1). $
 
@@ -1870,11 +2186,19 @@ when $J$ is nonempty. Unresolved older stores prevent the load from entering thi
 
 Every data-RAM load or store µop has the same six-cycle capacitor-memory service. A `PIXEL-WRITE` is an ordered display side effect, not a RAM access, and ordinary non-RAM issued µops use one execution cycle. Stores still change architectural memory only at ordered completion/commit.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
 
-Stage 14 provides several compatible execution resources and an address-aware load/store queue. The LSQ may forward a value from an older store to a younger load of the same address, thereby avoiding a physical RAM request without changing RAM latency.
+#k-workload-table(
+  [Stage 14], [Stage 15],
+  [B08 · store→load forwarding], [28 cycles], [24 cycles], [−14.3%], [RAM service falls 12 → 6 cycles with one LSQ forward.],
+  [B05 · predictable loop], [64 cycles], [64 cycles], [unchanged], [The existing execution resources already cover this workload; LSQ forwarding has nothing to do.],
+  [33,634], [33,377], [−0.8% cycles], [The large workload contains only one LSQ-forwarded load.],
+)
 
-#text(weight: "bold", fill: k-green)[Favourable workload: store-to-load forwarding.] Consider
+
+Stage 15 provides several compatible execution resources and an address-aware load/store queue. The LSQ may forward a value from an older store to a younger load of the same address, thereby avoiding a physical RAM request without changing RAM latency.
+
+#text(weight: "bold", fill: k-green)[GOOD — B08 · store-to-load forwarding.] Consider
 
 ```asm
 MAR_I 42
@@ -1885,21 +2209,21 @@ ADD
 HALT
 ```
 
-Stage 13 performs both memory transactions:
+Stage 14 performs both memory transactions:
 
 ```text
-stage 13    19 cycles   12 RAM service cycles   0 LSQ forwards
+stage 14    28 cycles   12 RAM service cycles   0 LSQ forwards
 ```
 
-Stage 14 observes that the younger load needs the exact value already carried by the older store:
+Stage 15 observes that the younger load needs the exact value already carried by the older store:
 
 ```text
-stage 14    12 cycles    6 RAM service cycles   1 LSQ forward
+stage 15    24 cycles    6 RAM service cycles   1 LSQ forward
 ```
 
-The measured gain is about 1.58 times. The one real memory transaction is still six cycles; the second one is not issued.
+The measured gain is about 1.17 times. The one real memory transaction is still six cycles; the second one is not issued.
 
-#text(weight: "bold", fill: k-green)[Favourable workload: several mechanisms interact.] In the mixed memory/branch loop,
+#text(weight: "bold", fill: k-blue)[Secondary interaction — B09 · memory/branch mix.] In the mixed memory/branch loop,
 
 ```asm
 .data COUNT 40 0
@@ -1917,23 +2241,23 @@ loop:
 HALT
 ```
 
-stage 13 takes 118 cycles and pays 90 RAM service cycles. Stage 14 takes 56 cycles, records 7 LSQ forwards, and pays only 48 RAM service cycles. Here multiple execution resources and eliminated redundant memory requests combine for about a 2.11-times reduction.
+stage 14 takes 130 cycles and pays 90 RAM service cycles. Stage 15 takes 85 cycles, records 5 LSQ forwards, and pays 60 RAM service cycles. Here multiple execution resources and eliminated redundant memory requests combine for about a 1.53-times reduction.
 
-#text(weight: "bold", fill: k-red)[Unfavourable workload.] The predictable branch benchmark takes 46 cycles at both stage 13 and stage 14. The mixed two-wide ALU benchmark takes 12 at both. If the previous execution resources are already sufficient and there is no useful memory forwarding opportunity, extra units do not shorten the critical path.
+#text(weight: "bold", fill: k-red)[LIMIT — B05.] The predictable branch benchmark takes 64 cycles at both stage 14 and stage 15. The mixed two-wide ALU benchmark takes 46 at both. If the previous execution resources are already sufficient and there is no useful memory forwarding opportunity, extra units do not shorten the critical path.
 
-The serial eight-read stream changes only from 61 to 54 cycles because every read is a real access and there is no preceding store value to forward.
+The serial eight-read stream changes only from 70 to 63 cycles because every read is a real access and there is no preceding store value to forward.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 13 to stage 14 changes 26,434 cycles to 21,320, a 1.24-times reduction. Physical RAM service falls from 20,228 to 18,729 cycles and 250 loads are satisfied by LSQ forwarding.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 14 to stage 15 changes 33,634 cycles to 33,377, only a small whole-program reduction. Physical RAM service changes from 20,227 to 20,220 cycles and this workload records one LSQ-forwarded load; the focused store/load benchmark above exposes the mechanism much more clearly.
 
 === Remaining bottleneck and transition to the next stage
 
 #k-improvement(
   [Executing and completing operations out of order would expose register/memory changes in an order different from the ISA program and would make precise recovery difficult.],
-  [Architecture 15 records speculative results in a reorder buffer and commits them in program order. Execution may remain out of order while the visible architectural history remains sequential and recoverable.],
+  [Architecture 16 records speculative results in a reorder buffer and commits them in program order. Execution may remain out of order while the visible architectural history remains sequential and recoverable.],
   [ROB capacity, commit bandwidth, and recovery bookkeeping become additional limits and hardware costs.],
 )
 
-== Architecture 15: ROB and precise retirement
+== Architecture 16: ROB and precise retirement
 
 === Architectural problem and new structure
 
@@ -1978,7 +2302,7 @@ than to a literal global three-state cycle.
 
 === Architectural execution contract
 
-Stage 15 retains the stage-14 units and LSQ rules, expands the ordered window capacity from 12 to 16, and makes the architectural visibility boundary precise.
+Stage 16 retains the stage-15 units and LSQ rules, expands the ordered window capacity from 12 to 16, and makes the architectural visibility boundary precise.
 
 Up to two completed head entries may commit per cycle. If the head is not complete, younger completed entries wait. For ROB sequence $(e_0,e_1,...)$,
 
@@ -1986,13 +2310,21 @@ $ "commit"(e_i) => "done"(e_i) and forall j<i, "committed"(e_j). $
 
 Fresh physical destinations update the committed rename map at commit, and superseded physical registers are released only after they are no longer referenced by speculative or committed maps.
 
-All four renamed back ends keep architectural state ordered. Physical-register writeback may complete speculatively in stages 12--15, but architectural state changes only when the corresponding instruction reaches the head of the ordered backend window and completes. Stages 12--14 therefore differ from stage 15 in scheduling resources and ROB capacity, not by exposing speculative register values as architectural state. Stores and display-pixel side effects are likewise applied only at ordered completion. A retired `HALT` squashes every younger renamed instruction and restores the speculative rename map to the committed map, so instructions fetched after `HALT` cannot leak state.
+All four renamed back ends keep architectural state ordered. Physical-register writeback may complete speculatively in stages 13--16, but architectural state changes only when the corresponding instruction reaches the head of the ordered backend window and completes. Stages 13--15 therefore differ from stage 16 in scheduling resources and ROB capacity, not by exposing speculative register values as architectural state. Stores and display-pixel side effects are likewise applied only at ordered completion. A retired `HALT` squashes every younger renamed instruction and restores the speculative rename map to the committed map, so instructions fetched after `HALT` cannot leak state.
 
-=== Favourable and unfavourable measured workloads
+=== Measured workload comparison
+
+#k-workload-table(
+  [Stage 15], [Stage 16],
+  [B12 · precise HALT], [20 cycles], [20 cycles], [ordered visibility], [Younger post-HALT state never becomes architectural.],
+  [B05 · predictable loop], [64 cycles], [64 cycles], [unchanged], [The ROB buys precise retirement, not faster ALUs or RAM.],
+  [33,377], [33,269], [−0.32% cycles], [The architectural gain is precise commitment; throughput changes only marginally.],
+)
+
 
 Out-of-order completion must not imply out-of-order architectural visibility. The reorder buffer records speculative work and exposes it in program order.
 
-#text(weight: "bold", fill: k-green)[Favourable workload: correctness and recovery.] Consider `benchmarks/12_rob_precise_halt.asm`: a slow load, then halt, then younger instructions that must never become architecturally visible:
+#text(weight: "bold", fill: k-green)[GOOD — B12 · correctness and recovery.] Consider `benchmarks/12_rob_precise_halt.asm`: a slow load, then halt, then younger instructions that must never become architecturally visible:
 
 ```asm
 .data X 20 42
@@ -2010,53 +2342,62 @@ A = 42
 B = 0
 ```
 
-and the complete implementations preserve it. Stages 14 and 15 both take 11 cycles in this measurement. The important relation is therefore not a speedup but
+and the complete implementations preserve it. Stages 15 and 16 both take 20 cycles in this measurement. The important relation is therefore not a speedup but
 
 $"complete" != "commit".$
 
 A younger µop may finish while the ROB still prevents it from becoming part of architectural history.
 
-#text(weight: "bold", fill: k-red)[Unfavourable performance workload.] Several ordinary benchmarks show exactly zero direct cycle benefit from adding the ROB:
+#text(weight: "bold", fill: k-red)[LIMIT — B05 · ordinary throughput.] The canonical limiting probe is the predictable branch loop, which takes 64 cycles at both stage 15 and stage 16. Two secondary throughput probes show the same absence of a direct ROB speedup:
 
 ```text
-predictable branch       stage 14 = 46    stage 15 = 46
-mixed two-wide ALU       stage 14 = 12    stage 15 = 12
-store/load forwarding    stage 14 = 12    stage 15 = 12
+predictable branch       stage 15 = 64    stage 16 = 64
+mixed two-wide ALU       stage 15 = 46    stage 16 = 46
+store/load forwarding    stage 15 = 24    stage 16 = 24
 ```
 
 This is expected. The ROB primarily purchases precise state, ordered retirement, and recoverability, not faster ALUs or faster RAM.
 
-#text(weight: "bold", fill: k-blue)[Large workload.] Stage 14 takes 21,320 cycles and stage 15 takes 20,950, only about 1.018 times fewer. The small difference is workload-specific; the architectural reason for stage 15 is precise retirement.
+#text(weight: "bold", fill: k-blue)[Large workload.] Stage 15 takes 33,377 cycles and stage 16 takes 33,269, only about 1.003 times fewer. The small difference is workload-specific; the architectural reason for stage 16 is precise retirement.
 
 == One compact reading of the whole ladder
 
 The large workload gives the following transition picture:
 
 ```text
-01 literal F/D/E          49,777 cycles
-02 multicycle             71,725       more cycles; smaller/regular control steps
-03 hardwired              71,725       same schedule; explicit Boolean control
-04 microcoded             75,352       flexible control, some sequencing cost
-05 three-stage            28,838       large throughput gain from overlap
-06 naive five-stage       incorrect    deeper pipeline without hazards is unsound
-07 interlocks             44,438       correctness restored with 15,598 stalls
-08 forwarding             30,392       1.46x versus stage 7
-09 prediction             29,426       only 1.033x versus stage 8 here
-10 two-wide               24,115       1.22x versus stage 9, not 2x
-11 micro-ops              25,916       enabling representation; extra internal work
-12 renaming               27,470       false-name freedom before OoO exploits it
-13 out-of-order           26,434       only 1.039x versus stage 12
-14 multiple units + LSQ   21,320       1.24x; some RAM requests disappear via forwarding
-15 ROB retirement         20,950       1.018x; primarily precise architectural state
+01 literal F/D/E         115,621 cycles   direct six-cycle program ROM
+02 multicycle            137,569          more control phases; same ROM cost
+03 hardwired             137,569          same schedule; explicit Boolean control
+04 microcoded            141,196          flexible control, some sequencing cost
+05 SRAM I$               103,288          same sequential core; cached instruction supply
+06 three-stage            50,184          overlapped F/D/E on the same I$
+07 naive five-stage       incorrect        deeper pipeline without hazards is unsound
+08 interlocks             57,315          correctness restored with 11,455 stalls
+09 forwarding             49,460          bypasses 6,019 ready values
+10 prediction             47,304          535 predictions / 20 misses
+11 two-wide               29,067          width now useful behind cached fetch
+12 micro-ops              30,318          enabling representation; extra internal work
+13 renaming               33,650          false-name freedom before OoO exploits it
+14 out-of-order           33,634          OoO active; little whole-program gain here
+15 multiple units + LSQ   33,377          focused LSQ cases improve; whole trace barely moves
+16 ROB retirement         33,269          primarily precise architectural state
 ```
 
 From the literal machine to the final machine the same large workload changes by
 
-$49777 / 20950 approx 2.38$
+$115621 / 33269 approx 3.48$
 
-times in cycle count. More revealingly, once basic three-stage overlap already exists,
+times in cycle count. The memory-side and CPU-overlap effects are measured separately. Adding only SRAM instruction caching changes stage 4 to stage 5 by
 
-$28838 / 20950 approx 1.38.$
+$141196 / 103288 approx 1.37,$
+
+while adding only three-stage overlap on top of the same cache changes stage 5 to stage 6 by
+
+$103288 / 50184 approx 2.06.$
+
+Once the cached three-stage baseline exists,
+
+$50184 / 33269 approx 1.51.$
 
 Thus the later machinery should not be read as a sequence of universal multiplicative accelerators. Each layer removes one particular limitation of the previous organization. It helps strongly only when that limitation lies on the workload's critical path. A predictor cannot help a program with no consequential branches; issue width cannot create independent instructions; out-of-order scheduling cannot shorten a serialized one-port RAM transaction; additional execution units do nothing when one dependency chain dominates; and a ROB may be essential even when it changes runtime by zero cycles.
 
@@ -2085,20 +2426,23 @@ This is why a branch checkpoint belongs to rename state rather than only to the 
 
 The later architectures use these finite capacities:
 
-- program memory: 256 words of 16 bits;
+- capacitor program store: 256 words of 16 bits, six-cycle direct read service;
+- stage-5 through stage-16 instruction cache: 4 direct-mapped SRAM lines x 4 instruction words;
+- I-cache cold/conflict refill: 9 cycles for four sequential words; a hit fits inside the fetch-stage clock period;
+- stages 1--4 fetch directly from the capacitor program store; stages 5--16 fetch through this same I-cache;
 - data memory: external `E-CAP-DATA-RAM256X8`, 256 bytes = 2048 primitive capacitor bits;
 - display: $16 times 16$ one-bit pixels;
 - logical rename resources: 5;
 - physical registers: 64;
-- stage-10 and stage-11 ordered queue capacity: 8 macro-instructions;
-- stage-12 through stage-14 backend window capacity: 12;
-- stage-15 ROB capacity: 16;
-- stage-10 and stage-11 issue width: 2;
-- stage-12 and stage-13 issue width: 2;
-- stage-14 and stage-15 total issue budget: 3;
+- stage-11 and stage-12 ordered queue capacity: 8 macro-instructions;
+- stage-13 through stage-15 backend window capacity: 12;
+- stage-16 ROB capacity: 16;
+- stage-11 and stage-12 issue width: 2;
+- stage-13 and stage-14 issue width: 2;
+- stage-15 and stage-16 total issue budget: 3;
 - renamed-backend dispatch width: 2;
 - renamed-backend commit width: 2;
-- stage-14/15 execution resources: two ALU slots, one single-port RAM slot, one branch slot;
+- stage-15/16 execution resources: two ALU slots, one single-port RAM slot, one branch slot;
 - every real RAM read or write uses six fixed capacitor-memory service cycles;
 - same-address repeated RAM accesses still cost the same six cycles; there is no cache or row-hit shortcut;
 - store-to-load forwarding may bypass the RAM service entirely when the value is already present in the CPU-side LSQ; this is a CPU forwarding mechanism, not a faster RAM mode;
@@ -2113,36 +2457,39 @@ The following numbers are measured on the combined tour plus cellular-automaton 
 These measurements are not architectural constants; they are a reproducible trace of this particular workload and are included so that the mechanisms above can be connected to observable behavior.
 
 ```text
-stage cycles  retired  CPI    stalls  fwd   pred/miss  uops   ooo   lsq-fwd  RAM-service
-01    49777   10974    4.536      0      0      -          -      -       -       20226
-02    71725   10974    6.536      0      0      -          -      -       -       20226
-03    71725   10974    6.536      0      0      -          -      -       -       20226
-04    75352   10974    6.866      0      0      -          -      -       -       20226
-05    28838   10974    2.628      0      0      -          -      -       -       20226
-06  1000000  435895    2.294      0      0      -          -      -       -      615384   unsafe; guard reached
-07    44438   10974    4.049  15598      0      -          -      -       -       20226
-08    30392   10974    2.769   1552   8331      -          -      -       -       20226
-09    29426   10974    2.681   1552   8331   551/20        -      -       -       20226
-10    24115   10974    2.197  21430      0   551/20    10980      0       -       20226
-11    25916   10974    2.362  21657      0   551/20    14607      0       -       20226
-12    27470   10974    2.503  23258      0   552/20    14611      0       0       20226
-13    26434   10974    2.409      0      0   552/20    14679   5838       0       20228
-14    21320   10974    1.943      0      0   552/20    14668   7082     250       18729
-15    20950   10974    1.909      0      0   552/20    14680   7185     254       18711
+stage cycles   retired  CPI     stalls  fwd   pred/miss  uops   ooo   lsq  RAM    ROM-wait/reads   I$ hit/miss/fill
+01    115621   10974   10.536       0      0      -          -      -     -   20226  65844/10974       -
+02    137569   10974   12.536       0      0      -          -      -     -   20226  65844/10974       -
+03    137569   10974   12.536       0      0      -          -      -     -   20226  65844/10974       -
+04    141196   10974   12.866       0      0      -          -      -     -   20226  65844/10974       -
+05    103288   10974    9.412       0      0      -          -      -     -   20226  27936/12416   10974/3104/3104
+06     50184   10974    4.573       0      0      -          -      -     -   20226  29880/12416   11238/3607/3104
+07   1000000  326914    3.059       0      0      -          -      -     -  461527 365406/153856 346148/57694/38464  unsafe
+08     57315   10974    5.223   11455      0      -          -      -     -   20226  29957/12416   11238/3607/3104
+09     49460   10974    4.507    1552   6019      -          -      -     -   20226  29957/12416   11238/3607/3104
+10     47304   10974    4.311    1552   6019   535/20        -      -     -   20226  28062/12416   10977/3124/3104
+11     29067   10974    2.649   18667      0   535/20    10976      0     -   20226  28114/12432   10977/3127/3108
+12     30318   10974    2.763   20213      0   535/20    14603      0     -   20226  28115/12432   10987/3128/3108
+13     33650   10974    3.066   20160      0   535/20    14604      0     0   20226  28072/12428   10989/3127/3107
+14     33634   10974    3.065       0      0   535/20    14607   3746     0   20227  28070/12424   10985/3126/3106
+15     33377   10974    3.041       0      0   535/20    14605   3716     1   20220  28034/12424   10981/3126/3106
+16     33269   10974    3.032       0      0   535/20    14607   3767     1   20222  28034/12424   10987/3126/3106
 ```
 
 Several points should be read from the trace together with the definitions, not in isolation.
 
-- Stage 6 is the intentional counterexample: on the dependent demonstration it runs with incorrect state and does not reach the intended halt within the measurement guard.
-- Stage 7 restores correctness by inserting 15,598 stalls.
-- Stage 8 retains the interlock but forwards 8,331 resource values, reducing stalls to 1,552.
-- Stage 9 retains those data-hazard mechanisms and adds prediction; the loop produces 551 predictions and 20 mispredictions in this run.
-- Stage 11 issues more µops than it retires macro-instructions because memory and pixel macros decompose into two operations.
-- Stage 13 records thousands of cases where a younger ready operation issues ahead of the oldest blocked operation.
-- Stage 14 is the first stage in this ladder with address-aware store-to-load forwarding; 250 loads bypass the RAM service in this run, reducing actual capacitor-RAM service from 20,226 to 18,729 cycles.
-- Stage 15 preserves that backend while moving architectural visibility to ordered ROB retirement; this run records 254 RAM-bypassed loads and 18,711 capacitor-RAM service cycles.
+- Stage 5 is the isolated cache experiment: the CPU remains sequential, while program-memory wait falls from 65,844 cycles at stage 4 to 27,936.
+- Stage 6 keeps that cache and introduces only three-stage overlap, reducing the same complete workload from 103,288 to 50,184 cycles.
+- Stage 7 is the intentional counterexample: on the dependent demonstration it runs with incorrect state and does not reach the intended halt within the measurement guard.
+- Stage 8 restores correctness by inserting 11,455 stalls.
+- Stage 9 retains the interlock but forwards 6,019 resource values, reducing stalls to 1,552.
+- Stage 10 retains those data-hazard mechanisms and adds prediction; the run produces 535 predictions and 20 mispredictions.
+- Stage 12 issues more µops than it retires macro-instructions because memory and pixel macros decompose into two operations.
+- Stage 14 records thousands of cases where a younger ready operation issues ahead of the oldest blocked operation.
+- Stage 15 is the first stage in this ladder with address-aware store-to-load forwarding. The large workload happens to contain only one forwarded load, so the focused store/load benchmark is the stronger demonstration: one of two physical RAM transactions disappears.
+- Stage 16 preserves that backend while moving architectural visibility to ordered ROB retirement; this run records one LSQ-forwarded load and 20,222 capacitor-RAM service cycles.
 
-The trace also shows that the mechanisms introduced by each stage are exercised by the workload. It exposes the fixed-memory bottleneck as well: the stage-1 to stage-15 cycle reduction is only about 2.38x once the same six-cycle capacitor RAM is charged to every real memory access.
+The trace also shows that the mechanisms introduced by each stage are exercised by the workload. Instruction supply is no longer idealized: stages 1--4 serialize six-cycle reads from the capacitor program store, whereas stages 5--16 use the same SRAM I-cache and refill from that same backing store. Data RAM remains the same six-cycle capacitor memory throughout.
 
 = The combined demonstration program
 
@@ -2212,13 +2559,13 @@ Let $"CPU"_k$ denote architecture $k$ and let $P$ be the common program image. D
 
 Let
 
-$ K_("correct")={1,2,3,4,5,7,8,9,10,11,12,13,14,15}. $
+$ K_("correct")={1,2,3,4,5,6,8,9,10,11,12,13,14,15,16}. $
 
 The intended correctness condition is
 
 $ forall i,j in K_("correct"), quad "Ret"_i(P)="Ret"_j(P), $
 
-up to differences in microarchitectural timing. Architecture 6 is not a member of $K_("correct")$: dependent programs expose its missing interlocks.
+up to differences in microarchitectural timing. Architecture 7 is not a member of $K_("correct")$: dependent programs expose its missing interlocks.
 
 Cycle counts, queue occupancy, prediction statistics, and internal execution order may differ; architectural results must not.
 
@@ -2250,36 +2597,36 @@ Let $B_k$ be the complete board for stage $k$. Every stage contains exactly the 
 
 $sigma_k[V_(B_k)] = {"cpu.core", "memory.program_rom", "memory.data_ram"}$
 
-for $1 <= k <= 15$.
+for $1 <= k <= 16$.
 
-Only `cpu.core` evolves. Both external memories remain the same architectural environment with the same interfaces across all fifteen stages.
+The ISA-visible CPU pins and the capacitor backing memories remain the same architectural environment. One memory-side structure changes at the stage-4 to stage-5 boundary: an SRAM I-cache is inserted between `cpu.core` and the unchanged capacitor program store.
 
-The program-memory interface is always `ROM_ADDR/INSTR`. The data-memory interface is always `RAM_ADDR/RAM_WDATA/RAM_WE/RAM_RDATA` plus the board clock. Later CPUs expose those same pins and connect to the same board memories; the memory boundary therefore stays fixed while the CPU microarchitecture changes.
+The CPU-facing program-memory interface remains `ROM_ADDR/INSTR`. Boards 1--4 connect it directly to `E-CAP-PROGRAM-ROM`; boards 5--16 connect it to `E-CACHED-PROGRAM-ROM`, whose SRAM I-cache refills from the same capacitor store. The data-memory interface remains `RAM_ADDR/RAM_WDATA/RAM_WE/RAM_RDATA` plus the board clock on every stage.
 
 == Cumulative hazard handling and prediction
 
 Let $H_k$ be the represented hazard-handling mechanisms. The corrected ladder satisfies
 
-$H_7 subset.eq H_8 subset.eq H_9.$
+$H_8 subset.eq H_9 subset.eq H_10.$
 
-Stage 7 introduces dependency detection and interlocking; stage 8 retains them and adds forwarding; stage 9 retains both and adds prediction plus recovery. Prediction attacks the control hazard and therefore does not erase forwarding, which attacks data hazards.
+Stage 8 introduces dependency detection and interlocking; stage 9 retains them and adds forwarding; stage 10 retains both and adds prediction plus recovery. Prediction attacks the control hazard and therefore does not erase forwarding, which attacks data hazards.
 
 Likewise, if $P_k$ is the represented speculative front-end mechanism set, then
 
 ${"branch.predictor", "branch.target", "frontend.next_pc", "branch.recovery"} subset.eq P_k$
 
-for every $9 <= k <= 15$.
+for every $10 <= k <= 16$.
 
 Widening, micro-operation decomposition, renaming, out-of-order issue, additional execution units, and the reorder buffer are cumulative changes behind that speculative front end.
 
 == Intentional replacement at out-of-order issue
 
-The transition from stage 12 to stage 13 is not pure set growth. Let $q_"in-order"$ denote the in-order issue role and let $Q_"ooo"$ denote the set consisting of issue queue, wakeup, and select roles. Then
+The transition from stage 13 to stage 14 is not pure set growth. Let $q_"in-order"$ denote the in-order issue role and let $Q_"ooo"$ denote the set consisting of issue queue, wakeup, and select roles. Then
 
-$q_"in-order" in "Removed"_(12 arrow.r 13)$
+$q_"in-order" in "Removed"_(13 arrow.r 14)$
 
 and
 
-$Q_"ooo" subset.eq "Added"_(12 arrow.r 13).$
+$Q_"ooo" subset.eq "Added"_(13 arrow.r 14).$
 
 Renaming remains present. What changes is the policy and machinery that choose which ready operation may execute.

@@ -32,69 +32,76 @@ CASES = (
         5,
         4,
         '05_predictable_branch.asm',
-        '03_memory_bound_same_address.asm',
-        'instruction overlap helps most when RAM is not dominant',
+        '13_icache_conflict_jump.asm',
+        'SRAM I$ rewards instruction locality but line fills can waste work',
     ),
     (
         6,
         5,
+        '01_alu_dependency_chain.asm',
+        '03_memory_bound_same_address.asm',
+        'three-stage overlap helps most when data RAM is not dominant',
+    ),
+    (
+        7,
+        6,
         '10_independent_no_hazard.asm',
         '01_alu_dependency_chain.asm',
         'naive deep pipeline is only correct without hazardous dependencies',
     ),
     (
+        8,
         7,
-        6,
         '10_independent_no_hazard.asm',
         '01_alu_dependency_chain.asm',
         'interlocks restore correctness but dependent streams bubble',
     ),
     (
+        9,
         8,
-        7,
         '01_alu_dependency_chain.asm',
         '02_load_use_serial.asm',
         'forwarding helps ready ALU values, not values still in RAM',
     ),
-    (9, 8, '05_predictable_branch.asm', '06_alternating_branch.asm', 'prediction depends on branch history'),
+    (10, 9, '05_predictable_branch.asm', '06_alternating_branch.asm', 'prediction depends on branch history'),
     (
+        11,
         10,
-        9,
         '07_two_wide_mixed.asm',
         '03_memory_bound_same_address.asm',
         'width is useful only when two independent operations exist',
     ),
     (
+        12,
         11,
-        10,
         '01_alu_dependency_chain.asm',
         '02_load_use_serial.asm',
         'uops enable later back ends but can add internal work',
     ),
     (
+        13,
         12,
-        11,
         '11_rename_waw.asm',
         '03_memory_bound_same_address.asm',
         'renaming removes false name dependencies before OoO exploits them',
     ),
     (
+        14,
         13,
-        12,
         '04_memory_with_independent_work.asm',
         '03_memory_bound_same_address.asm',
         'OoO hides only latency with independent work behind it',
     ),
     (
+        15,
         14,
-        13,
         '08_store_load_forward.asm',
         '05_predictable_branch.asm',
         'multiple units/LSQ help only when resources or memory dependence matter',
     ),
     (
+        16,
         15,
-        14,
         '12_rob_precise_halt.asm',
         '05_predictable_branch.asm',
         'ROB buys precise visibility; direct speedup may be zero',
@@ -115,6 +122,7 @@ def stats(row):
         f"cycles={row['cycles']} retired={row['retired']} CPI={row['cpi']} "
         f"stalls={row['stalls']} fwd={row['fwd']} pred={row['pred']}/{row['miss']} "
         f"ooo={row['ooo']} lsq={row['lsq_fwd']} RAM={row['ram_wait']} "
+        f"ROM={row['rom_wait']}/{row['rom_reads']} I$={row['ic_hit']}/{row['ic_miss']} "
         f"A={row['a']} B={row['b']} MAR={row['mar']}"
     )
 
