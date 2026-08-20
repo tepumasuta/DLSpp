@@ -157,4 +157,69 @@ The CLI now exposes one multicpu stage directly:
 dls_cli run-multicpu PROJECT STAGE CORE0.asm CORE1.asm
 ```
 
-The command prints architectural state and the system counters defined above. At this state the repository exposes the multicpu execution interface and CLI, but no focused checked-in multicpu program pairs exist yet.
+The command prints architectural state and the system counters defined above. At this point the repository has the multicpu execution interface and CLI, but the focused checked-in program pairs are introduced by the following feature commits.
+
+= Multicpu evolution: mechanism, contract, and measured workloads
+
+== Benchmark program pairs
+
+The multicpu runner executes four checked-in pairs. Each pair is a concrete two-program experiment rather than an abstract workload label.
+
+Unlike the FDE volume, the current multicpu tree has no separate synthetic `FULL` workload. Instead, the document shows the complete four-pair by four-stage runner matrix so that no unsupported aggregate result is invented.
+
+=== P01: independent private work
+
+```text
+core 0: 01_independent_core0.asm
+core 1: 01_independent_core1.asm
+```
+
+Both programs use numeric address 32. Core 0 loads private byte 5, adds 7, stores 12 and halts; core 1 loads its own private byte 11, adds 9, stores 20 and halts. In MC-01 the equal addresses refer to physically different capacitor RAMs, so the two memory transactions can progress simultaneously. In shared stages the same binaries intentionally cease to mean independent storage because address 32 aliases.
+
+This pair is therefore the clean positive probe for private-memory overlap and a direct contention/arbitration probe after the topology becomes shared. It is not an apples-to-apples end-to-end throughput comparison across that semantic boundary, because sharing changes what the equal addresses denote.
+
+```asm
+; core 0
+.data INPUT0 32 5
+MAR_I INPUT0
+RAM>A
+ADDI 7
+A>RAM
+HALT
+
+; core 1
+.data INPUT1 32 11
+MAR_I INPUT1
+RAM>A
+ADDI 9
+A>RAM
+HALT
+```
+
+=== P02: producer and consumer
+
+```text
+core 0: 02_message_core0.asm
+core 1: 02_message_core1.asm
+```
+
+Core 0 writes 42 to address 200. Core 1 executes four fixed boot-delay instructions, then loads address 200. With private memories it sees 0; with a shared data image it sees 42. The pair isolates the new communication path without relying on host scheduling: both instruction streams are fixed before execution begins.
+
+The run is deliberately not a contention benchmark. The delay orders the producer before the consumer, so all four stages finish in 68 system cycles with zero arbitration wait.
+
+```asm
+; core 0: producer
+LDI_A 42
+MAR_I 200
+A>RAM
+HALT
+
+; core 1: consumer
+LDI_B 0
+LDI_B 0
+LDI_B 0
+LDI_B 0
+MAR_I 200
+RAM>A
+HALT
+```
