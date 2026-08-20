@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <span>
 #include <sstream>
 
 namespace dls::app {
@@ -52,7 +53,7 @@ EditorLayout make_editor_layout(int width, int height) {
 
     const float start=sidebar_width+10.0F;
     const float available=std::max(0.0F,l.topbar.w-20.0F);
-    constexpr std::array<float,7> row1w={52,42,44,92,48,48,82};
+    constexpr std::array<float,7> row1w={60,42,60,92,48,48,82};
     constexpr std::array<float,7> row2w={64,48,62,70,62,54,54};
     const auto r1=make_row(start,10.0F,available,row1w);
     const auto r2=make_row(start,58.0F,available,row2w);
