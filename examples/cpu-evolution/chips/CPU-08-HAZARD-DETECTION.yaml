@@ -1,6 +1,6 @@
 format: dls-chip
 version: 1
-name: CPU-08-FORWARDING
+name: CPU-08-HAZARD-DETECTION
 short_name: CPU08
 description: 'Live block-level architecture view driven by the shared execution model. Open named blocks to inspect their construction where available.'
 math_model: 'same ISA state (PC,A,B,MAR,RAM,display); different internal scheduling/control organization'
@@ -21,185 +21,157 @@ layout:
 pins:
   inputs:
     - name: CLOCK
-      id: 100001037
+      id: 100001023
       position: [-16, 3]
       bits: 1
       colour: yellow
       value_display: 0
     - name: INSTR
-      id: 212100080
+      id: 212100070
       position: [-16, 1.5]
       bits: 8
       colour: blue
       value_display: 3
     - name: RAM_RDATA
-      id: 213100128
+      id: 213100112
       position: [-16, 0]
       bits: 8
       colour: blue
       value_display: 1
   outputs:
     - name: PC
-      id: 100001374
+      id: 100001364
       position: [16, 4.8]
       bits: 8
       colour: blue
       value_display: 1
     - name: A
-      id: 100001375
+      id: 100001365
       position: [16, 3.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: B
-      id: 100001376
+      id: 100001366
       position: [16, 2.4]
       bits: 8
       colour: blue
       value_display: 1
     - name: MAR
-      id: 100001377
+      id: 100001367
       position: [16, 1.2]
       bits: 8
       colour: blue
       value_display: 1
     - name: HALT
-      id: 100001378
+      id: 100001368
       position: [16, 0]
       bits: 1
       colour: orange
       value_display: 0
     - name: ROM_ADDR
-      id: 212100081
+      id: 212100071
       position: [16, -1.2]
       bits: 4
       colour: white
       value_display: 1
     - name: RAM_ADDR
-      id: 213100129
+      id: 213100113
       position: [16, -2.4]
       bits: 8
       colour: blue
       value_display: 1
     - name: RAM_WDATA
-      id: 213100130
+      id: 213100114
       position: [16, -3.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: RAM_WE
-      id: 213100131
+      id: 213100115
       position: [16, -4.8]
       bits: 1
       colour: violet
       value_display: 0
 components:
-  - id: 190008001
+  - id: 190007001
     chip: E-REG8
     label: IF/ID
     group: 'FRONT END'
     semantic: pipeline.if_id
     implementation: E-REG8
     position: [-12.75, -7.3]
-  - id: 190008002
+  - id: 190007002
     chip: E-REG8
     label: ID/EX
     group: 'DECODE / CONTROL'
     semantic: pipeline.id_ex
     implementation: E-REG8
     position: [-8.5, -0.45]
-  - id: 190008003
+  - id: 190007003
     chip: E-REG8
     label: EX/MEM
     group: 'EXECUTE / BYPASS'
     semantic: pipeline.ex_mem
     implementation: E-REG8
     position: [4.25, 2.475]
-  - id: 190008004
+  - id: 190007004
     chip: E-REG8
     label: MEM/WB
     group: MEMORY
     semantic: pipeline.mem_wb
     implementation: E-REG8
     position: [8.5, 1.325]
-  - id: 190008005
+  - id: 190007005
     chip: E-OPDECODE
     label: DECODE
     group: 'DECODE / CONTROL'
     semantic: decode.opcode
     implementation: E-OPDECODE
     position: [-8.5, 10.35]
-  - id: 190008006
+  - id: 190007006
     chip: E-XOR
     label: 'RAW CMP'
     group: 'ISSUE / READ'
     semantic: hazard.compare
     implementation: E-XOR
     position: [0, 3.125]
-  - id: 190008007
+  - id: 190007007
     chip: E-NOT
     label: 'RAW EQ'
     group: 'ISSUE / READ'
     semantic: hazard.equal
     implementation: E-NOT
     position: [0, -1.875]
-  - id: 190008008
+  - id: 190007008
     chip: E-AND
     label: STALL
     group: 'ISSUE / READ'
     semantic: hazard.stall
     implementation: E-AND
     position: [0, -3.825]
-  - id: 190008009
-    chip: E-MUX8
+  - id: 190007009
+    chip: E-MUX4
     label: HOLD
     group: 'ISSUE / READ'
     semantic: hazard.bubble
-    implementation: E-MUX8
+    implementation: E-MUX4
     position: [0, -5.925]
-  - id: 190008010
-    chip: E-XOR
-    label: 'CMP A'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.compare.a
-    implementation: E-XOR
-    position: [4.25, -1.725]
-  - id: 190008011
-    chip: E-XOR
-    label: 'CMP B'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.compare.b
-    implementation: E-XOR
-    position: [4.25, -3.775]
-  - id: 190008012
-    chip: E-MUX8
-    label: 'BYP A'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.bypass
-    implementation: E-MUX8
-    position: [4.25, -5.975]
-  - id: 190008013
-    chip: E-MUX8
-    label: 'BYP B'
-    group: 'EXECUTE / BYPASS'
-    semantic: forward.mux.b
-    implementation: E-MUX8
-    position: [4.25, -8.325]
-  - id: 190008014
+  - id: 190007010
     chip: E-ADD8
     label: 'ALU 0'
     group: 'EXECUTE / BYPASS'
     semantic: execute.alu0
     implementation: E-ADD8
     position: [4.25, 8.075]
-  - id: 190008015
+  - id: 190007011
     chip: E-REG8
     label: PC
     group: 'FRONT END'
     semantic: frontend.pc
     implementation: E-REG8
     position: [-12.75, 7.3]
-  - id: 190008016
+  - id: 190007012
     chip: E-REG8
     label: ACC
     group: 'COMMIT / STATE'
@@ -208,10 +180,10 @@ components:
     position: [12.75, 2.25]
 wires:
   - from:
-      owner: 100001037
+      owner: 100001023
       pin: 0
     to:
-      owner: 190008001
+      owner: 190007001
       pin: 100000106
     connection: 0
     points:
@@ -219,10 +191,10 @@ wires:
       - [-14, 3]
       - [-14, -7.99]
   - from:
-      owner: 100001037
+      owner: 100001023
       pin: 0
     to:
-      owner: 190008002
+      owner: 190007002
       pin: 100000106
     connection: 0
     points:
@@ -230,10 +202,10 @@ wires:
       - [-9.75, 3]
       - [-9.75, -1.14]
   - from:
-      owner: 100001037
+      owner: 100001023
       pin: 0
     to:
-      owner: 190008003
+      owner: 190007003
       pin: 100000106
     connection: 0
     points:
@@ -241,10 +213,10 @@ wires:
       - [-16, 1.785]
       - [3, 1.785]
   - from:
-      owner: 100001037
+      owner: 100001023
       pin: 0
     to:
-      owner: 190008004
+      owner: 190007004
       pin: 100000106
     connection: 0
     points:
@@ -253,10 +225,10 @@ wires:
       - [7.25, 0.73]
       - [7.25, 0.635]
   - from:
-      owner: 100001037
+      owner: 100001023
       pin: 0
     to:
-      owner: 190008015
+      owner: 190007011
       pin: 100000106
     connection: 0
     points:
@@ -264,10 +236,10 @@ wires:
       - [-14, 3]
       - [-14, 6.61]
   - from:
-      owner: 100001037
+      owner: 100001023
       pin: 0
     to:
-      owner: 190008016
+      owner: 190007012
       pin: 100000106
     connection: 0
     points:
