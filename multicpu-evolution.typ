@@ -502,6 +502,8 @@ Banking does not reduce the latency of either capacitor transaction. It changes 
 
 P03 and P04 differ primarily in address placement, which makes them the cleanest pair in the current benchmark set. P03 demonstrates bank-level parallelism; P04 demonstrates the exact condition under which that mechanism cannot help.
 
+The four `MBOARD-*` chips are now registered together in `project.yaml`, so the saved project exposes the same MC-01 through MC-04 sequence that the execution model and benchmark runner use.
+
 
 === Current implemented boundary
 
