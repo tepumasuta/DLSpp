@@ -223,3 +223,109 @@ MAR_I 200
 RAM>A
 HALT
 ```
+
+=== P03: different-bank streams
+
+```text
+core 0: 03_different_banks_core0.asm
+core 1: 03_different_banks_core1.asm
+```
+
+Core 0 initializes the shared bytes and reads addresses 0, 2, 4 and 6. Core 1 reads 1, 3, 5 and 7. Both accumulate four loaded values. Under one shared port the simultaneous demand serializes. Under the interleaved bank function $b(a)=a mod 2$, every core selects a different bank, so both six-cycle capacitor services can overlap.
+
+This is the favourable MC-04 banking probe because the address mapping, not a faster cell, creates the improvement.
+
+```asm
+; core 0 initializes the shared image, then reads bank 0
+.data EVEN0 0 3
+.data ODD0 1 5
+.data EVEN1 2 7
+.data ODD1 3 11
+.data EVEN2 4 13
+.data ODD2 5 17
+.data EVEN3 6 19
+.data ODD3 7 23
+LDI_A 0
+MAR_I EVEN0
+RAM>B
+ADD
+MAR_I EVEN1
+RAM>B
+ADD
+MAR_I EVEN2
+RAM>B
+ADD
+MAR_I EVEN3
+RAM>B
+ADD
+HALT
+
+; core 1 reads bank 1
+LDI_A 0
+MAR_I 1
+RAM>B
+ADD
+MAR_I 3
+RAM>B
+ADD
+MAR_I 5
+RAM>B
+ADD
+MAR_I 7
+RAM>B
+ADD
+HALT
+```
+
+=== P04: same-bank streams
+
+```text
+core 0: 04_same_bank_core0.asm
+core 1: 04_same_bank_core1.asm
+```
+
+The instruction structure is intentionally similar to P03, but both cores read even addresses. Therefore every request selects bank 0. The second bank exists physically but cannot help this trace.
+
+P04 is the limiting MC-04 control: if banking appeared to accelerate it, the model would be granting capacity that the address-to-bank mapping does not provide.
+
+```asm
+; core 0 reads even addresses in bank 0
+.data C0A 0 3
+.data C0B 2 7
+.data C0C 4 13
+.data C0D 6 19
+.data C1A 8 5
+.data C1B 10 11
+.data C1C 12 17
+.data C1D 14 23
+LDI_A 0
+MAR_I C0A
+RAM>B
+ADD
+MAR_I C0B
+RAM>B
+ADD
+MAR_I C0C
+RAM>B
+ADD
+MAR_I C0D
+RAM>B
+ADD
+HALT
+
+; core 1 also reads bank 0
+LDI_A 0
+MAR_I 8
+RAM>B
+ADD
+MAR_I 10
+RAM>B
+ADD
+MAR_I 12
+RAM>B
+ADD
+MAR_I 14
+RAM>B
+ADD
+HALT
+```
