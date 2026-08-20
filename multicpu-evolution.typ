@@ -98,3 +98,49 @@ $"FETCH" arrow.r "DECODE" arrow.r "EXECUTE".$
 Each CPU has a private capacitor program image and pays the same six-cycle direct program-memory read as FDE architecture 1. No instruction cache, prefetcher, non-blocking frontend, host-thread scheduler, or improved CPU stage is introduced anywhere in MC-01 through MC-04.
 
 The simulator advances both cores under one deterministic system clock. They are concurrent hardware requesters in one model, not two host threads whose operating-system scheduling is part of the experiment.
+
+== Capacitor data-memory service
+
+A granted data-memory transaction occupies its selected memory port for exactly
+
+$L_("cap") = 6$
+
+service cycles. A store changes the selected retained capacitor byte at completion; a load samples the byte at completion. Time spent waiting for an arbiter is recorded separately from those six granted service cycles.
+
+The measured system state therefore distinguishes:
+
+- total system cycles;
+- per-core active cycles and retired instructions;
+- completed per-core memory operations and granted service cycles;
+- per-core arbitration-wait cycles;
+- private program-ROM wait cycles;
+- cycles with competing requests for one resource;
+- cycles in which two independent memory ports make progress simultaneously.
+
+Those counters matter more than a single speedup number: they identify whether a transition changed communication, arbitration order, or actual service capacity.
+
+== Program-image and shared-data contract
+
+The existing assembler builds one static instruction image per CPU. No new assembly syntax is introduced. In shared-memory stages, core 0's `.data` directives define the initial shared data image; core 1 contributes code but does not overwrite that initialization.
+
+This is a deterministic boot convention for the current experiment. It is not an operating-system scheduler and it does not make a sequence of ordinary loads and stores atomic.
+
+= Executable multicpu stages
+
+The executable model distinguishes four data-memory topologies while keeping both CPU-01 requesters and their private program stores unchanged.
+
+== MC-01: dual private memory
+
+Each CPU owns a separate capacitor data RAM. Equal numeric addresses refer to different physical bytes, so both six-cycle services may progress in the same system cycle.
+
+== MC-02: shared fixed-priority port
+
+Both CPUs address one shared capacitor RAM. One retained six-cycle service occupies the only port; when two requests become eligible together, CPU 0 wins and the other requester accumulates arbitration wait.
+
+== MC-03: shared round-robin port
+
+The same one-port shared RAM is retained, but arbitration carries a turn bit across completed grants. The mechanism changes ordering, not the number of memory ports or capacitor service latency.
+
+== MC-04: two interleaved banks
+
+The shared address space is split by $b(a)=a mod 2$. Each bank has independent service state, so requests to different banks may progress concurrently while same-bank requests still contend.

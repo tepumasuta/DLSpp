@@ -777,7 +777,7 @@ At this point both detailed lines inherit the same byte-wide ISA, register state
     [#text(weight: "bold")[Implemented endpoint]],
   ),
   [`fde-evolution.typ`], [one architectural CPU and the same external data RAM], [instruction supply, control organization, pipeline overlap, hazards, speculation, issue, rename, scheduling, and retirement], [16 executable FDE architectures ending in ROB-based precise retirement],
-  [`multicpu-evolution.typ`], [two copies of literal CPU-01, each with its own direct capacitor program store], [only the topology and arbitration of data memory], [the execution interface now names MC-01 through MC-04; detailed memory behaviour is introduced in the multicpu volume],
+  [`multicpu-evolution.typ`], [two copies of literal CPU-01, each with its own direct capacitor program store], [only the topology and arbitration of data memory], [four executable stages ending in two independently arbitrated interleaved banks],
 )
 ]
 
