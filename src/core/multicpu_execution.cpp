@@ -121,6 +121,7 @@ void MulticpuExecution::reset() {
     system_cycles_ = 0;
     contention_cycles_ = 0;
     parallel_memory_service_cycles_ = 0;
+    clock_high_ = false;
 }
 
 bool MulticpuExecution::halted() const noexcept {
@@ -390,11 +391,22 @@ void MulticpuExecution::commit_instruction(std::size_t core_index, std::optional
     core.phase_text = state.halted ? "HALTED" : "RETIRED";
 }
 
-void MulticpuExecution::cycle() {
+void MulticpuExecution::rising_edge() {
     if (halted()) return;
     ++system_cycles_;
     for (std::size_t core = 0; core < core_count; ++core) advance_core(core);
     service_memory();
+}
+
+void MulticpuExecution::half_step() {
+    clock_high_ = !clock_high_;
+    if (clock_high_) rising_edge();
+}
+
+void MulticpuExecution::cycle() {
+    if (clock_high_) half_step();
+    half_step();
+    half_step();
 }
 
 } // namespace dls

@@ -99,6 +99,8 @@ Each CPU has a private capacitor program image and pays the same six-cycle direc
 
 The simulator advances both cores under one deterministic system clock. They are concurrent hardware requesters in one model, not two host threads whose operating-system scheduling is part of the experiment.
 
+The execution API also exposes half-cycle stepping: `half_step()` toggles the visible clock level, while architectural/memory progress occurs on the rising edge. A full `cycle()` is exactly two half-steps, so editor clock animation does not create a second timing model.
+
 == Capacitor data-memory service
 
 A granted data-memory transaction occupies its selected memory port for exactly

@@ -47,9 +47,11 @@ public:
         std::array<ProgramImage, core_count> programs = {default_demo_program(), default_demo_program()});
 
     void reset();
+    void half_step();
     void cycle();
 
     [[nodiscard]] MulticpuStage stage() const noexcept { return stage_; }
+    [[nodiscard]] bool clock_high() const noexcept { return clock_high_; }
     [[nodiscard]] bool halted() const noexcept;
     [[nodiscard]] bool core_halted(std::size_t core) const;
     [[nodiscard]] const ArchitecturalState& state(std::size_t core) const;
@@ -106,10 +108,12 @@ private:
     std::uint64_t system_cycles_{};
     std::uint64_t contention_cycles_{};
     std::uint64_t parallel_memory_service_cycles_{};
+    bool clock_high_{};
 
     [[nodiscard]] Core& checked_core(std::size_t core);
     [[nodiscard]] const Core& checked_core(std::size_t core) const;
     void advance_core(std::size_t core);
+    void rising_edge();
     void service_memory();
     void commit_instruction(std::size_t core, std::optional<std::uint8_t> load_value);
     [[nodiscard]] std::optional<MemoryRequest> pending_memory_request(std::size_t core) const;
