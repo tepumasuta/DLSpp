@@ -148,3 +148,13 @@ The shared address space is split by $b(a)=a mod 2$. Each bank has independent s
 = Regression contract
 
 The execution tests require both private CPU-01 instances to preserve their single-core architectural behaviour, shared stages to expose the same data image to both requesters, one-port stages to report loser wait under contention, and the banked stage to count parallel service only when the two addresses map to different banks.
+
+= Running the executable model
+
+The CLI now exposes one multicpu stage directly:
+
+```text
+dls_cli run-multicpu PROJECT STAGE CORE0.asm CORE1.asm
+```
+
+The command prints architectural state and the system counters defined above. At this state the repository exposes the multicpu execution interface and CLI, but no focused checked-in multicpu program pairs exist yet.
