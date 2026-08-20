@@ -530,10 +530,10 @@ void simulator_test() {
                 if(role=="memory.program_rom") {
                     ++rom_count; rom_id=child.id;
                     if(stage<5) {
-                        check(child.name=="E-CAP-PROGRAM-ROM","pre-pipeline boards fetch directly from capacitor program ROM");
+                        check(child.name=="E-CAP-PROGRAM-ROM","architectures 1--4 fetch directly from capacitor program ROM");
                         if(child.name=="E-CAP-PROGRAM-ROM") ++boards_with_direct_rom;
                     } else {
-                        check(child.name=="E-CACHED-PROGRAM-ROM","pipelined boards fetch through the SRAM instruction cache");
+                        check(child.name=="E-CACHED-PROGRAM-ROM","architectures 5--16 fetch through the SRAM instruction cache");
                         if(child.name=="E-CACHED-PROGRAM-ROM") ++boards_with_cached_rom;
                     }
                 }
@@ -549,10 +549,10 @@ void simulator_test() {
         check(cross==2,"every board keeps the CPU address/instruction boundary at program memory");
     }
     check(boards_with_direct_rom==4,"architectures 1--4 expose direct capacitor-ROM fetch");
-    check(boards_with_cached_rom==11,"architectures 5--15 place SRAM I-cache in front of the same capacitor ROM");
+    check(boards_with_cached_rom==12,"architectures 5--16 place SRAM I-cache in front of the same capacitor ROM");
 
     const auto* icache=cap_project.chips().find("E-SRAM-ICACHE");
-    check(icache!=nullptr,"SRAM instruction-cache structure is available for the pipelined CPU transition");
+    check(icache!=nullptr,"SRAM instruction-cache structure is available before the pipeline transition");
     if(icache) {
         int data_words=0, tags=0, valid_bits=0;
         for(const auto& child:icache->subchips) {
@@ -564,7 +564,7 @@ void simulator_test() {
         check(tags==4 && valid_bits==4,"every SRAM instruction-cache line has tag and valid state");
     }
     const auto* cached_program=cap_project.chips().find("E-CACHED-PROGRAM-ROM");
-    check(cached_program!=nullptr,"cached program-memory package is available for pipelined CPU boards");
+    check(cached_program!=nullptr,"cached program-memory package is available from architecture 5 onward");
     if(cached_program) {
         bool has_rom=false, has_cache=false;
         for(const auto& child:cached_program->subchips) {
@@ -642,7 +642,7 @@ void simulator_test() {
         check(ram_count==1,"every board has exactly one external data RAM");
         check(cpu_ram_cross==4,"every board connects RAM address, write data, write-enable, and read-data paths");
     }
-    check(boards_with_cap_ram==15,"all fifteen boards use the same external capacitor data RAM");
+    check(boards_with_cap_ram==16,"all sixteen boards use the same external capacitor data RAM");
 }
 
 
