@@ -979,7 +979,7 @@ void execution_test() {
           "stage-14 conservative memory order waits for older stores to commit before loads");
 
     // ArchitecturalState is the retired ISA-visible state for every correct
-    // architecture. Physical registers may complete speculatively in 12--15,
+    // architecture. Physical registers may complete speculatively in 13--16,
     // but that speculation is visible only through microarchitectural probes.
     const auto precise_program=dls::assemble_program(R"(
         LDI_A 42

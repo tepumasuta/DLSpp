@@ -1341,7 +1341,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
             continue;
         }
         t.effect=evaluate_effect(t,true);
-        // Stages 14/15 have a small but real LSQ model. Architectural memory
+        // Stages 15/16 have a small but real LSQ model. Architectural memory
         // still lacks uncommitted stores, so a completing load explicitly checks
         // the youngest older ready store and forwards on an address match.
         if(multiple_units && is_load(decode_op(t.encoding))) {
