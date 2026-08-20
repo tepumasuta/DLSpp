@@ -963,6 +963,43 @@ The `FULL` row is different from B01--B13. It is the common combined tour plus c
 
 Each `Measured workload comparison` is a transition table. `Previous` and `Current` are deliberately aligned so the stage-to-stage change can be read vertically without reconstructing it from prose. `GOOD` is the canonical favourable executable probe from the catalog, `LIMIT` is the canonical unfavourable probe run by `benchmark.py`, and `FULL` is the common 10,974-instruction workload. Additional controls may be discussed below the table, but they are not silently substituted for the benchmark runner's GOOD/LIMIT programs.
 
+== Transition map
+
+This is only a navigation map. It names the mechanism and the two probes; the architecture-local table carries the numbers.
+
+#block(width: 100%)[
+#set text(size: 8.5pt)
+#set par(justify: false)
+#table(
+  columns: (auto, 1fr, 1fr, 1fr),
+  inset: (x: 4pt, y: 3pt),
+  stroke: (paint: k-ghost, thickness: 0.35pt),
+  table.header(
+    [#text(weight: "bold", fill: k-blue)[Transition]],
+    [#text(weight: "bold")[New mechanism]],
+    [#text(weight: "bold", fill: k-green)[Best probe]],
+    [#text(weight: "bold", fill: k-red)[Limiting probe]],
+  ),
+  [—→01], [literal sequential F/D/E], [B01 · ALU RAW chain], [B03 · serialized RAM],
+  [01→02], [multicycle decomposition], [B01 · ALU RAW chain], [B03 · serialized RAM],
+  [02→03], [hardwired control], [B01 · schedule check], [B09 · instruction-class mix],
+  [03→04], [microcoded control], [B01 · simple ALU], [B03 · repeated RAM],
+  [04→05], [SRAM instruction cache], [B05 · local loop], [B13 · I-cache conflict],
+  [05→06], [three-stage overlap], [B01 · ALU RAW chain], [B03 · serialized RAM],
+  [06→07], [naive five-stage pipeline], [B10 · independent prefix], [B01 · RAW dependency],
+  [07→08], [RAW interlocks], [B10 · independent prefix], [B01 · RAW chain],
+  [08→09], [forwarding], [B01 · ALU RAW chain], [B02 · load-use chain],
+  [09→10], [branch prediction], [B05 · predictable loop], [B06 · alternating branch],
+  [10→11], [two-wide issue], [B07 · mixed ILP], [B03 · one-port RAM],
+  [11→12], [micro-op decomposition], [B01 · simple ALU], [B02 · load-use macro],
+  [12→13], [register renaming], [B11 · WAW rename case], [B03 · serialized RAM],
+  [13→14], [out-of-order issue], [B04 · work behind load], [B03 · serialized RAM],
+  [14→15], [multiple units + LSQ], [B08 · store→load], [B05 · already-sufficient core],
+  [15→16], [ROB retirement], [B12 · precise HALT], [B05 · ordinary throughput],
+)
+]
+
+
 == Architecture 1: literal Fetch / Decode / Execute
 
 === Architectural problem and new structure
