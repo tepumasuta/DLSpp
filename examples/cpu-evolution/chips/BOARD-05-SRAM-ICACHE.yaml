@@ -40,7 +40,7 @@ components:
     chip: CPU-05-SRAM-ICACHE
     label: CPU
     semantic: cpu.core
-    implementation: CPU-05-SRAM-ICACHE
+    implementation: CPU-04-MICROCODED
     position: [0, 0]
     output_colours:
       - colour: red
@@ -74,8 +74,8 @@ wires:
     connection: 0
     points:
       - [-14, 0]
-      - [-14, -1.78]
-      - [-4, -1.78]
+      - [-14, -6.4]
+      - [-4, -6.4]
       - [-4, 0]
   - from:
       owner: 215060005
@@ -165,8 +165,8 @@ wires:
     connection: 0
     points:
       - [-14, 0]
-      - [-14, -4.23]
-      - [5.2, -4.23]
+      - [-14, -5.38]
+      - [5.2, -5.38]
       - [5.2, -2.19]
   - from:
       owner: 215060005
