@@ -125,40 +125,6 @@ The existing assembler builds one static instruction image per CPU. No new assem
 
 This is a deterministic boot convention for the current experiment. It is not an operating-system scheduler and it does not make a sequence of ordinary loads and stores atomic.
 
-= Executable multicpu stages
-
-The executable model distinguishes four data-memory topologies while keeping both CPU-01 requesters and their private program stores unchanged.
-
-== MC-01: dual private memory
-
-Each CPU owns a separate capacitor data RAM. Equal numeric addresses refer to different physical bytes, so both six-cycle services may progress in the same system cycle.
-
-== MC-02: shared fixed-priority port
-
-Both CPUs address one shared capacitor RAM. One retained six-cycle service occupies the only port; when two requests become eligible together, CPU 0 wins and the other requester accumulates arbitration wait.
-
-== MC-03: shared round-robin port
-
-The same one-port shared RAM is retained, but arbitration carries a turn bit across completed grants. The mechanism changes ordering, not the number of memory ports or capacitor service latency.
-
-== MC-04: two interleaved banks
-
-The shared address space is split by $b(a)=a mod 2$. Each bank has independent service state, so requests to different banks may progress concurrently while same-bank requests still contend.
-
-= Regression contract
-
-The execution tests require both private CPU-01 instances to preserve their single-core architectural behaviour, shared stages to expose the same data image to both requesters, one-port stages to report loser wait under contention, and the banked stage to count parallel service only when the two addresses map to different banks.
-
-= Running the executable model
-
-The CLI now exposes one multicpu stage directly:
-
-```text
-dls_cli run-multicpu PROJECT STAGE CORE0.asm CORE1.asm
-```
-
-The command prints architectural state and the system counters defined above. At this point the repository has the multicpu execution interface and CLI, but the focused checked-in program pairs are introduced by the following feature commits.
-
 = Multicpu evolution: mechanism, contract, and measured workloads
 
 == Benchmark program pairs
@@ -329,3 +295,238 @@ RAM>B
 ADD
 HALT
 ```
+
+== Complete benchmark runs
+
+The following tables reproduce the complete `bench-multicpu` matrix for the four checked-in pairs. No stage is omitted merely because it is not the favourable comparison for that transition. `Cont.` counts system cycles with competing requests for one resource; `Parallel` counts cycles in which two memory services progress simultaneously; `Wait 0/1` is arbitration wait for core 0 and core 1.
+
+=== P01 complete run
+
+#k-run-table(
+  55, 0, 12, [0 / 0], [12 / 20],
+  61, 6, 0, [0 / 6], [12 / 14],
+  61, 6, 0, [6 / 0], [12 / 14],
+  61, 6, 0, [6 / 0], [12 / 14],
+)
+
+MC-01 is the only stage where P01 still denotes two independent data objects. The final value 14 on core 1 in MC-02 through MC-04 is therefore not a correctness regression of the same memory semantics; it is evidence that the topology changed and the equal numeric addresses now alias.
+
+=== P02 complete run
+
+#k-run-table(
+  68, 0, 0, [0 / 0], [42 / 0],
+  68, 0, 0, [0 / 0], [42 / 42],
+  68, 0, 0, [0 / 0], [42 / 42],
+  68, 0, 0, [0 / 0], [42 / 42],
+)
+
+This run isolates visibility rather than bandwidth. Shared memory changes the consumer's result without changing total cycles because the fixed delay removes simultaneous demand.
+
+=== P03 complete run
+
+#k-run-table(
+  146, 0, 24, [0 / 0], [42 / 0],
+  152, 6, 0, [0 / 6], [42 / 56],
+  152, 6, 0, [6 / 0], [42 / 56],
+  146, 0, 24, [0 / 0], [42 / 56],
+)
+
+The MC-01 core-1 result is not a shared-memory reference because core 0's `.data` initialization belongs only to its private RAM there. The useful apples-to-apples banking comparison is MC-03 to MC-04, where the shared initial image and final architectural results are identical.
+
+=== P04 complete run
+
+#k-run-table(
+  146, 0, 24, [0 / 0], [42 / 0],
+  152, 6, 0, [0 / 6], [42 / 56],
+  152, 6, 0, [6 / 0], [42 / 56],
+  152, 6, 0, [6 / 0], [42 / 56],
+)
+
+Again the shared stages have identical final architectural values. Unlike P03, MC-04 cannot remove the one-bank conflict, so the counters remain unchanged from MC-03.
+
+== Transition map
+
+The map is navigation, not a substitute for the measured tables inside each stage.
+
+#block(width: 100%)[
+#set text(size: 8.5pt)
+#set par(justify: false)
+#table(
+  columns: (auto, 1fr, 1fr, 1fr),
+  inset: (x: 4pt, y: 3pt),
+  stroke: (paint: k-ghost, thickness: 0.35pt),
+  table.header(
+    [#text(weight: "bold", fill: k-blue)[Transition]],
+    [#text(weight: "bold")[New mechanism]],
+    [#text(weight: "bold", fill: k-green)[Best probe]],
+    [#text(weight: "bold", fill: k-red)[Limiting probe]],
+  ),
+  [—→MC-01], [duplicate CPU-01 and its data memory], [P01 · independent private work], [P02 · no communication],
+  [MC-01→MC-02], [one shared capacitor RAM + fixed priority], [P02 · producer/consumer visibility], [P01 · simultaneous demand and address aliasing],
+  [MC-02→MC-03], [retained round-robin turn], [retained-turn execution test], [P01 · first tie still matches fixed priority],
+  [MC-03→MC-04], [two interleaved independently arbitrated banks], [P03 · different banks], [P04 · same bank],
+)
+]
+
+== Stage MC-01: two private systems
+
+=== Architectural problem and new structure
+
+One blocking CPU can expose the latency of a data-memory transaction, but it cannot create simultaneous demand from two independent requesters. MC-01 therefore changes requester count without changing the requester design: it instantiates two complete CPU-01 systems.
+
+Each system has its own architectural state, private capacitor program store and private capacitor data RAM. Equal addresses in the two programs name different physical bytes.
+
+=== Architectural execution contract
+
+Both cores receive the same system clock. A core that is not waiting for its own memory may advance while the other core is busy. Each private data RAM retains its own six-cycle owner/service state, so two granted accesses can progress in the same system cycle.
+
+The regression contract is stronger than merely reaching HALT: running the common reference program on each private core reproduces the complete single-core CPU-01 architectural state and timing independently.
+
+=== Measured workload comparison
+
+#k-transition-table(
+  [Reference], [MC-01],
+  [P01 · independent private work], [two separate 55-cycle CPU-01 runs], [55 system cycles · 12 parallel-service cycles], [Duplicating the unchanged requester allows the two independent memories to make progress concurrently.],
+  [P02 · producer/consumer], [shared result required: A1 = 42], [A1 = 0 with private memories], [There is no communication path; equal numeric addresses reside in different RAMs.],
+)
+
+The useful baseline is therefore two-dimensional: MC-01 gains system-level overlap for independent work, but it still represents two isolated machines rather than a shared-memory multiprocessor.
+
+=== Remaining bottleneck and transition to the next stage
+
+The private memories prevent communication. MC-02 keeps both CPU-01 requesters intact and replaces only their two data RAMs with one shared capacitor store and one arbiter.
+
+== Stage MC-02: one shared port with fixed priority
+
+=== Architectural problem and new structure
+
+To communicate through ordinary loads and stores, both CPUs must observe the same data bytes. MC-02 connects their data-memory interfaces to one retained six-cycle port. If both requests are eligible at the same arbitration boundary, CPU 0 wins.
+
+=== Architectural execution contract
+
+A granted owner holds the port for the entire six-cycle capacitor transaction. The other requester remains pending and accumulates arbitration-wait cycles; the arbiter does not unrealistically change memory address every cycle in the middle of one physical access.
+
+Core 0's `.data` image initializes shared RAM once. Thereafter both cores read and write the same byte array.
+
+=== Measured workload comparison
+
+#k-transition-table(
+  [MC-01], [MC-02],
+  [P02 · producer/consumer], [68 cycles · A1 = 0], [68 cycles · A1 = 42], [The new shared store creates an actual communication path without changing the instruction streams.],
+  [P01 · simultaneous demand], [55 cycles · 0 contention · 12 parallel], [61 cycles · 6 contention · 0 parallel · wait 0/6], [One shared port serializes demand and hard-wires CPU 0 as the tie winner. The equal address also aliases, so this row is a topology probe rather than a same-result speedup comparison.],
+)
+
+P02 is deliberately delayed so it does not test arbitration throughput. P01 exposes the price of collapsing two ports into one, but because the same numeric address now aliases it must not be presented as a semantics-preserving performance benchmark.
+
+=== Remaining bottleneck and transition to the next stage
+
+Communication now exists, but simultaneous ties always favour CPU 0. MC-03 changes only the arbitration state: one retained turn bit chooses the next tie winner.
+
+== Stage MC-03: retained round-robin turn
+
+=== Architectural problem and new structure
+
+Fixed priority makes the identity of the winner part of the hardware rather than part of request history. With repeated ties that policy can systematically disadvantage one requester.
+
+MC-03 retains one bit of turn state for the single shared port. The retained turn currently powers on selecting CPU 0. The mechanism rotates after completed grants, but the smallest single-tie trace therefore begins with the same winner as fixed priority.
+
+=== Architectural execution contract
+
+Arbitration still occurs only at transaction boundaries. A selected CPU owns the port for all six service cycles. After completion, a simultaneous future tie is offered according to the retained turn rather than a permanent core number.
+
+The current blocking programs do not maintain an arbitrarily deep queue of requests, so the measured evidence here establishes deterministic retained-turn behaviour; it is not a theorem that every possible long-running workload has bounded waiting.
+
+=== Measured workload comparison
+
+#k-transition-table(
+  [MC-02], [MC-03],
+  [P01 · simultaneous tie], [61 cycles · wait 0/6], [61 cycles · wait 0/6], [This one-tie probe does not yet distinguish the retained-turn policy from fixed priority; repeated grants are required to expose the rotation.],
+  [P03 · different-address streams], [152 cycles · 6 contention · 0 parallel], [152 cycles · 6 contention · 0 parallel], [Fairer ordering does not create another memory port; aggregate service capacity is unchanged.],
+)
+
+The unchanged 152-cycle P03 result and the unchanged one-tie P01 wait split show that the current checked-in workloads do not yet expose the retained turn on their first conflict. The execution tests verify rotation separately; MC-03 changes arbitration order, not capacitor latency or port count.
+
+=== Remaining bottleneck and transition to the next stage
+
+A fair one-port memory still services only one capacitor transaction at a time. MC-04 changes physical service capacity by splitting addresses across two independently arbitrated banks.
+
+== Stage MC-04: two interleaved banks
+
+=== Architectural problem and new structure
+
+The single shared port is now the limiting resource. MC-04 partitions the shared byte image with
+
+$b(a) = a mod 2.$
+
+Even addresses select bank 0; odd addresses select bank 1. Each bank has independent six-cycle service state and its own retained round-robin turn.
+
+=== Architectural execution contract
+
+Requests to different banks can be granted in the same system cycle and both transactions then advance concurrently. Requests to the same bank still contend exactly as they did for the one-port MC-03 memory.
+
+The improvement condition is therefore
+
+$"parallel"(a_0,a_1) "iff" b(a_0) != b(a_1).$
+
+Banking does not reduce the latency of either capacitor transaction. It changes how many independent transactions the memory system can service at once when the address mapping allows it.
+
+=== Measured workload comparison
+
+#k-transition-table(
+  [MC-03], [MC-04],
+  [P03 · different-bank streams], [152 cycles · 6 contention · 0 parallel · wait 0/6], [146 cycles · 0 contention · 24 parallel · wait 0/0], [The same shared final values are produced while different banks overlap their six-cycle services.],
+  [P04 · same-bank streams], [152 cycles · 6 contention · 0 parallel], [152 cycles · 6 contention · 0 parallel], [A second bank provides no capacity when both address streams map to bank 0.],
+)
+
+P03 and P04 differ primarily in address placement, which makes them the cleanest pair in the current benchmark set. P03 demonstrates bank-level parallelism; P04 demonstrates the exact condition under which that mechanism cannot help.
+
+
+=== Current implemented boundary
+
+MC-04 is the last implemented stage in this volume. The executable model ends at a two-bank shared capacitor memory and assigns no behaviour or measurements to later multicpu mechanisms.
+
+The unfinished roadmap lives only in `README.md`; this document stops at the last executable stage.
+
+= Reproducing the measurements
+
+The focused runner executes every checked-in pair through every implemented stage:
+
+```text
+python3 examples/cpu-evolution/multicpu_benchmark.py --cli build/dls_cli
+```
+
+A single pair can be inspected directly with
+
+```text
+dls_cli bench-multicpu PROJECT CORE0.asm CORE1.asm
+```
+
+The runner output used above is:
+
+```text
+independent private work
+MC-01  cycles=55  contention=0  parallel=12  waits=0/0  A=12/20
+MC-02  cycles=61  contention=6  parallel=0   waits=0/6  A=12/14
+MC-03  cycles=61  contention=6  parallel=0   waits=0/6  A=12/14
+MC-04  cycles=61  contention=6  parallel=0   waits=0/6  A=12/14
+
+shared producer / consumer
+MC-01  cycles=68  contention=0  parallel=0   waits=0/0  A=42/0
+MC-02  cycles=68  contention=0  parallel=0   waits=0/0  A=42/42
+MC-03  cycles=68  contention=0  parallel=0   waits=0/0  A=42/42
+MC-04  cycles=68  contention=0  parallel=0   waits=0/0  A=42/42
+
+different-bank streams
+MC-01  cycles=146 contention=0  parallel=24  waits=0/0  A=42/0
+MC-02  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+MC-03  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+MC-04  cycles=146 contention=0  parallel=24  waits=0/0  A=42/56
+
+same-bank streams
+MC-01  cycles=146 contention=0  parallel=24  waits=0/0  A=42/0
+MC-02  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+MC-03  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+MC-04  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+```
+
+These numbers are claims about this explicit model and these exact programs. They are not generalized performance claims about commercial multiprocessors.
