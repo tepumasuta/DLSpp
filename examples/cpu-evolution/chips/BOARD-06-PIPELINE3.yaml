@@ -1,7 +1,7 @@
 format: dls-chip
 version: 1
-name: BOARD-05-PIPELINE3
-short_name: 'CPU05 BOARD'
+name: BOARD-06-PIPELINE3
+short_name: 'CPU06 BOARD'
 symbol:
   colour: [0.16, 0.4, 0.56, 1]
   size: [3, 2.3]
@@ -49,10 +49,10 @@ pins:
       value_display: 0
 components:
   - id: 100000420
-    chip: CPU-05-PIPELINE3
+    chip: CPU-06-PIPELINE3
     label: CPU
     semantic: cpu.core
-    implementation: CPU-05-PIPELINE3
+    implementation: CPU-06-PIPELINE3
     position: [0, 0]
     output_colours:
       - colour: red

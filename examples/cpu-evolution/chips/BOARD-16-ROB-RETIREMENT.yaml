@@ -1,7 +1,7 @@
 format: dls-chip
 version: 1
-name: BOARD-15-ROB-RETIREMENT
-short_name: 'CPU15 BOARD'
+name: BOARD-16-ROB-RETIREMENT
+short_name: 'CPU16 BOARD'
 description: 'Run this architecture on the shared SebLague cellular-automaton program. Outputs are live architectural probes.'
 symbol:
   colour: [0.14, 0.22, 0.34, 1]
@@ -50,10 +50,10 @@ pins:
       value_display: 0
 components:
   - id: 100001137
-    chip: CPU-15-ROB-RETIREMENT
+    chip: CPU-16-ROB-RETIREMENT
     label: CPU
     semantic: cpu.core
-    implementation: CPU-15-ROB-RETIREMENT
+    implementation: CPU-16-ROB-RETIREMENT
     position: [0, 0]
   - id: 191000015
     chip: E-CACHED-PROGRAM-ROM
