@@ -1,7 +1,7 @@
 format: dls-chip
 version: 1
-name: BOARD-14-MULTIPLE-UNITS
-short_name: 'CPU14 BOARD'
+name: BOARD-13-REGISTER-RENAMING
+short_name: 'CPU13 BOARD'
 description: 'Run this architecture on the shared SebLague cellular-automaton program. Outputs are live architectural probes.'
 symbol:
   colour: [0.14, 0.22, 0.34, 1]
@@ -12,56 +12,56 @@ layout:
 pins:
   inputs:
     - name: CLOCK
-      id: 100001123
+      id: 100001099
       position: [-14, 0]
       bits: 1
       colour: yellow
       value_display: 0
   outputs:
     - name: PC
-      id: 100001439
+      id: 100001419
       position: [15, 3.2]
       bits: 8
       colour: blue
       value_display: 1
     - name: A
-      id: 100001440
+      id: 100001420
       position: [15, 1.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: B
-      id: 100001441
+      id: 100001421
       position: [15, 0]
       bits: 8
       colour: blue
       value_display: 1
     - name: MAR
-      id: 100001442
+      id: 100001422
       position: [15, -1.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: HALT
-      id: 100001443
+      id: 100001423
       position: [15, -3.2]
       bits: 1
       colour: orange
       value_display: 0
 components:
-  - id: 100001124
-    chip: CPU-14-MULTIPLE-UNITS
+  - id: 100001100
+    chip: CPU-13-REGISTER-RENAMING
     label: CPU
     semantic: cpu.core
-    implementation: CPU-14-MULTIPLE-UNITS
+    implementation: CPU-13-REGISTER-RENAMING
     position: [0, 0]
-  - id: 191000014
+  - id: 191000012
     chip: E-CACHED-PROGRAM-ROM
     label: 'ROM + I$'
     semantic: memory.program_rom
     implementation: E-CACHED-PROGRAM-ROM
     position: [-8, 0]
-  - id: 213200014
+  - id: 213200012
     chip: E-CAP-DATA-RAM256X8
     label: 'CAP RAM'
     semantic: memory.data_ram
@@ -69,21 +69,21 @@ components:
     position: [8, 0]
 wires:
   - from:
-      owner: 100001123
+      owner: 100001099
       pin: 0
     to:
-      owner: 100001124
-      pin: 100001114
+      owner: 100001100
+      pin: 100001089
     connection: 0
     points:
       - [-14, 0]
       - [-14, 5.465]
       - [-4, 5.465]
   - from:
-      owner: 100001124
-      pin: 100001434
+      owner: 100001100
+      pin: 100001414
     to:
-      owner: 100001439
+      owner: 100001419
       pin: 0
     connection: 0
     points:
@@ -91,10 +91,10 @@ wires:
       - [15, 5.465]
       - [15, 3.2]
   - from:
-      owner: 100001124
-      pin: 100001435
+      owner: 100001100
+      pin: 100001415
     to:
-      owner: 100001440
+      owner: 100001420
       pin: 0
     connection: 0
     points:
@@ -102,10 +102,10 @@ wires:
       - [15, 4.09875]
       - [15, 1.6]
   - from:
-      owner: 100001124
-      pin: 100001436
+      owner: 100001100
+      pin: 100001416
     to:
-      owner: 100001441
+      owner: 100001421
       pin: 0
     connection: 0
     points:
@@ -113,10 +113,10 @@ wires:
       - [15, 2.7325]
       - [15, 0]
   - from:
-      owner: 100001124
-      pin: 100001437
+      owner: 100001100
+      pin: 100001417
     to:
-      owner: 100001442
+      owner: 100001422
       pin: 0
     connection: 0
     points:
@@ -125,10 +125,10 @@ wires:
       - [15, -2.68]
       - [15, -1.6]
   - from:
-      owner: 100001124
-      pin: 100001438
+      owner: 100001100
+      pin: 100001418
     to:
-      owner: 100001443
+      owner: 100001423
       pin: 0
     connection: 0
     points:
@@ -136,10 +136,10 @@ wires:
       - [4, -3.2]
       - [15, -3.2]
   - from:
-      owner: 100001124
-      pin: 213100225
+      owner: 100001100
+      pin: 213100193
     to:
-      owner: 213200014
+      owner: 213200012
       pin: 213020001
     connection: 0
     points:
@@ -147,10 +147,10 @@ wires:
       - [5.2, -2.7325]
       - [5.2, 2.19]
   - from:
-      owner: 100001124
-      pin: 213100226
+      owner: 100001100
+      pin: 213100194
     to:
-      owner: 213200014
+      owner: 213200012
       pin: 213020002
     connection: 0
     points:
@@ -158,10 +158,10 @@ wires:
       - [5.2, -4.09875]
       - [5.2, 0.73]
   - from:
-      owner: 100001124
-      pin: 213100227
+      owner: 100001100
+      pin: 213100195
     to:
-      owner: 213200014
+      owner: 213200012
       pin: 213020003
     connection: 0
     points:
@@ -169,21 +169,21 @@ wires:
       - [5.2, -5.465]
       - [5.2, -0.73]
   - from:
-      owner: 213200014
+      owner: 213200012
       pin: 213020005
     to:
-      owner: 100001124
-      pin: 213100224
+      owner: 100001100
+      pin: 213100192
     connection: 0
     points:
       - [10.8, 0]
       - [-4, 0]
       - [-4, -5.465]
   - from:
-      owner: 100001123
+      owner: 100001099
       pin: 0
     to:
-      owner: 213200014
+      owner: 213200012
       pin: 213020004
     connection: 0
     points:
@@ -192,10 +192,10 @@ wires:
       - [5.2, -5.955]
       - [5.2, -2.19]
   - from:
-      owner: 100001124
-      pin: 212100141
+      owner: 100001100
+      pin: 212100121
     to:
-      owner: 191000014
+      owner: 191000012
       pin: 214010001
     connection: 0
     points:
@@ -203,20 +203,20 @@ wires:
       - [-10.4, -1.36625]
       - [-10.4, 0]
   - from:
-      owner: 191000014
+      owner: 191000012
       pin: 214010003
     to:
-      owner: 100001124
-      pin: 212100140
+      owner: 100001100
+      pin: 212100120
     connection: 0
     points:
       - [-5.6, 0]
       - [-4, 0]
   - from:
-      owner: 100001123
+      owner: 100001099
       pin: 0
     to:
-      owner: 191000014
+      owner: 191000012
       pin: 214010002
     connection: 0
     points:

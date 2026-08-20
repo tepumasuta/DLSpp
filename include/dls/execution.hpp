@@ -16,6 +16,7 @@ enum class ArchitectureKind : std::uint8_t {
     Multicycle,
     HardwiredControl,
     Microcoded,
+    InstructionCache,
     Pipeline3,
     Pipeline5,
     HazardDetection,

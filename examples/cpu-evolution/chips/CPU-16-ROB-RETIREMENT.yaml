@@ -1,9 +1,9 @@
 format: dls-chip
 version: 1
-name: CPU-14-MULTIPLE-UNITS
-short_name: CPU14
-description: 'Retains rename and out-of-order issue, then adds heterogeneous execution resources plus an LSU/LSQ with conservative store disambiguation and safe load bypass.'
-math_model: 'Issue is constrained by operand readiness and compatible free units. Loads wait behind unresolved older stores, bypass known non-aliasing stores, and may forward matching store data.'
+name: CPU-16-ROB-RETIREMENT
+short_name: CPU16
+description: 'Retains the speculative out-of-order back end and adds a reorder buffer/commit boundary so architectural register state changes only in program order.'
+math_model: 'done entries may complete out of order; commit advances only from the ROB head, making architectural register state precise and in-order.'
 symbol:
   colour: [0.18, 0.3, 0.48, 1]
   size: [8, 11.35]
@@ -21,260 +21,281 @@ layout:
 pins:
   inputs:
     - name: CLOCK
-      id: 100001114
+      id: 100001125
       position: [-16, 3]
       bits: 1
       colour: yellow
       value_display: 0
     - name: INSTR
-      id: 212100140
+      id: 212100150
       position: [-16, 1.5]
       bits: 8
       colour: blue
       value_display: 3
     - name: RAM_RDATA
-      id: 213100224
+      id: 213100240
       position: [-16, 0]
       bits: 8
       colour: blue
       value_display: 1
   outputs:
     - name: PC
-      id: 100001434
-      position: [11.75, 4.8]
+      id: 100001444
+      position: [16, 4.8]
       bits: 8
       colour: blue
       value_display: 1
     - name: A
-      id: 100001435
-      position: [11.75, 3.6]
+      id: 100001445
+      position: [16, 3.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: B
-      id: 100001436
-      position: [11.75, 2.4]
+      id: 100001446
+      position: [16, 2.4]
       bits: 8
       colour: blue
       value_display: 1
     - name: MAR
-      id: 100001437
-      position: [11.75, 1.2]
+      id: 100001447
+      position: [16, 1.2]
       bits: 8
       colour: blue
       value_display: 1
     - name: HALT
-      id: 100001438
-      position: [11.75, 0]
+      id: 100001448
+      position: [16, 0]
       bits: 1
       colour: orange
       value_display: 0
     - name: ROM_ADDR
-      id: 212100141
-      position: [11.75, -1.2]
+      id: 212100151
+      position: [16, -1.2]
       bits: 4
       colour: white
       value_display: 1
     - name: RAM_ADDR
-      id: 213100225
-      position: [11.75, -2.4]
+      id: 213100241
+      position: [16, -2.4]
       bits: 8
       colour: blue
       value_display: 1
     - name: RAM_WDATA
-      id: 213100226
-      position: [11.75, -3.6]
+      id: 213100242
+      position: [16, -3.6]
       bits: 8
       colour: blue
       value_display: 1
     - name: RAM_WE
-      id: 213100227
-      position: [11.75, -4.8]
+      id: 213100243
+      position: [16, -4.8]
       bits: 1
       colour: violet
       value_display: 0
 components:
-  - id: 190014001
+  - id: 190015001
     chip: E-REG4
     label: PRED
     group: 'FRONT END'
     semantic: branch.predictor
     implementation: E-REG4
     position: [-12.75, 4.75]
-  - id: 190014002
+  - id: 190015002
     chip: E-REG8
     label: BTGT
     group: 'FRONT END'
     semantic: branch.target
     implementation: E-REG8
     position: [-12.75, 2.2]
-  - id: 190014003
+  - id: 190015003
     chip: E-MUX8
     label: 'NEXT PC'
     group: 'FRONT END'
     semantic: frontend.next_pc
     implementation: E-MUX8
     position: [-12.75, -0.3]
-  - id: 190014004
+  - id: 190015004
     chip: E-AND
     label: REC
     group: 'FRONT END'
     semantic: branch.mispredict
     implementation: E-AND
     position: [-12.75, -2.4]
-  - id: 190014005
+  - id: 190015005
     chip: E-REG8
     label: FETCH2
     group: 'FRONT END'
     semantic: frontend.fetch
     implementation: E-REG8
     position: [-12.75, -4.65]
-  - id: 190014006
+  - id: 190015006
     chip: E-OPDECODE
     label: DECODE
     group: 'DECODE / CONTROL'
     semantic: decode.opcode
     implementation: 'E-OPDECODE:two-wide'
     position: [-8.5, 10.35]
-  - id: 190014007
+  - id: 190015007
     chip: E-ADD8
     label: 'ALU 0'
     group: 'EXECUTE / BYPASS'
     semantic: execute.alu0
     implementation: E-ADD8
     position: [4.25, 8.075]
-  - id: 190014008
+  - id: 190015008
     chip: E-ADD8
     label: 'ALU 1'
     group: 'EXECUTE / BYPASS'
     semantic: execute.alu1
     implementation: E-ADD8
     position: [4.25, 5.225]
-  - id: 190014009
+  - id: 190015009
     chip: E-MUX8
     label: 'BYP A'
     group: 'EXECUTE / BYPASS'
     semantic: forward.bypass
     implementation: E-MUX8
     position: [4.25, -5.975]
-  - id: 190014010
+  - id: 190015010
     chip: E-REG8
     label: 'REG FILE'
     group: 'ISSUE / READ'
     semantic: state.register_file
     implementation: E-REG8
     position: [0, 5.775]
-  - id: 190014011
+  - id: 190015011
     chip: E-REG8
     label: PC
     group: 'FRONT END'
     semantic: frontend.pc
     implementation: E-REG8
     position: [-12.75, 7.3]
-  - id: 190014012
+  - id: 190015012
     chip: E-INSTR-SPLIT
     label: uDEC
     group: 'DECODE / CONTROL'
     semantic: uop.decode
     implementation: E-INSTR-SPLIT
     position: [-8.5, 12.7]
-  - id: 190014013
+  - id: 190015013
     chip: E-REG8
     label: uBUF
     group: 'DECODE / CONTROL'
     semantic: uop.queue
     implementation: E-REG8
     position: [-8.5, 7.55]
-  - id: 190014014
+  - id: 190015014
     chip: E-FSM5
     label: uSEQ
     group: 'DECODE / CONTROL'
     semantic: uop.sequencer
     implementation: E-FSM5
     position: [-8.5, 4.6]
-  - id: 190014015
+  - id: 190015015
     chip: E-REG4
     label: RMAP
     group: 'RENAME / DISPATCH'
     semantic: rename.map
     implementation: E-REG4
     position: [-4.25, 3.775]
-  - id: 190014016
+  - id: 190015016
     chip: E-REG4
     label: FREE
     group: 'RENAME / DISPATCH'
     semantic: rename.free_list
     implementation: E-REG4
     position: [-4.25, 1.325]
-  - id: 190014017
+  - id: 190015017
     chip: E-REG8
     label: PRF
     group: 'ISSUE / READ'
     semantic: rename.prf
     implementation: E-REG8
     position: [0, 3.125]
-  - id: 190014018
+  - id: 190015018
     chip: E-REG4
     label: READY
     group: 'RENAME / DISPATCH'
     semantic: rename.busy
     implementation: E-REG4
     position: [-4.25, -1.125]
-  - id: 190014019
+  - id: 190015019
     chip: E-REG8
     label: TAGS
     group: 'RENAME / DISPATCH'
     semantic: rename.source_tags
     implementation: E-REG8
     position: [-4.25, -3.675]
-  - id: 190014020
+  - id: 190015020
     chip: E-REG8
     label: ISSUEQ
     group: 'ISSUE / READ'
     semantic: issue.queue
     implementation: E-REG8
     position: [0, 0.475]
-  - id: 190014021
+  - id: 190015021
     chip: E-XOR
     label: WAKE
     group: 'ISSUE / READ'
     semantic: issue.wakeup
     implementation: E-XOR
     position: [0, -1.875]
-  - id: 190014022
+  - id: 190015022
     chip: E-AND
     label: SEL
     group: 'ISSUE / READ'
     semantic: issue.select
     implementation: E-AND
     position: [0, -3.825]
-  - id: 190014023
+  - id: 190015023
     chip: E-REG8
     label: LSU
     group: MEMORY
     semantic: memory.lsu
     implementation: E-REG8
     position: [8.5, 1.325]
-  - id: 190014024
+  - id: 190015024
     chip: E-REG8
     label: LSQ
     group: MEMORY
     semantic: memory.lsq
     implementation: E-REG8
     position: [8.5, -1.325]
-  - id: 190014025
+  - id: 190015025
     chip: E-AND
     label: BR
     group: 'EXECUTE / BYPASS'
     semantic: branch.unit
     implementation: E-AND
     position: [4.25, 0.225]
+  - id: 190015026
+    chip: E-REG8
+    label: ROB
+    group: 'COMMIT / STATE'
+    semantic: retire.rob
+    implementation: E-REG8
+    position: [12.75, -0.4]
+  - id: 190015027
+    chip: E-AND
+    label: CMT
+    group: 'COMMIT / STATE'
+    semantic: retire.commit
+    implementation: E-AND
+    position: [12.75, -2.65]
+  - id: 190015028
+    chip: E-REG8
+    label: ARCH
+    group: 'COMMIT / STATE'
+    semantic: retire.arch_state
+    implementation: E-REG8
+    position: [12.75, 2.25]
 wires:
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014001
+      owner: 190015001
       pin: 100000096
     connection: 0
     points:
@@ -282,10 +303,10 @@ wires:
       - [-16, 4.16]
       - [-13.9, 4.16]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014002
+      owner: 190015002
       pin: 100000106
     connection: 0
     points:
@@ -293,10 +314,10 @@ wires:
       - [-14, 3]
       - [-14, 1.51]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014005
+      owner: 190015005
       pin: 100000106
     connection: 0
     points:
@@ -304,10 +325,10 @@ wires:
       - [-16, -5.34]
       - [-14, -5.34]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014010
+      owner: 190015010
       pin: 100000106
     connection: 0
     points:
@@ -316,10 +337,10 @@ wires:
       - [-1.25, 5.93]
       - [-1.25, 5.085]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014011
+      owner: 190015011
       pin: 100000106
     connection: 0
     points:
@@ -327,10 +348,10 @@ wires:
       - [-16, 6.61]
       - [-14, 6.61]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014013
+      owner: 190015013
       pin: 100000106
     connection: 0
     points:
@@ -339,10 +360,10 @@ wires:
       - [-9.75, 6.12]
       - [-9.75, 6.86]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014014
+      owner: 190015014
       pin: 100000186
     connection: 0
     points:
@@ -351,10 +372,10 @@ wires:
       - [-9.9, 3.67]
       - [-9.9, 4.6]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014015
+      owner: 190015015
       pin: 100000096
     connection: 0
     points:
@@ -364,10 +385,10 @@ wires:
       - [-10.18, 3.185]
       - [-5.4, 3.185]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014016
+      owner: 190015016
       pin: 100000096
     connection: 0
     points:
@@ -375,10 +396,10 @@ wires:
       - [-16, 0.735]
       - [-5.4, 0.735]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014017
+      owner: 190015017
       pin: 100000106
     connection: 0
     points:
@@ -388,10 +409,10 @@ wires:
       - [-10.18, 2.435]
       - [-1.25, 2.435]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014018
+      owner: 190015018
       pin: 100000096
     connection: 0
     points:
@@ -400,10 +421,10 @@ wires:
       - [-5.4, -1.62]
       - [-5.4, -1.715]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014019
+      owner: 190015019
       pin: 100000106
     connection: 0
     points:
@@ -412,10 +433,10 @@ wires:
       - [-5.5, -3.47]
       - [-5.5, -4.365]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014020
+      owner: 190015020
       pin: 100000106
     connection: 0
     points:
@@ -426,10 +447,10 @@ wires:
       - [-1.25, -0.045]
       - [-1.25, -0.215]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014023
+      owner: 190015023
       pin: 100000106
     connection: 0
     points:
@@ -442,10 +463,10 @@ wires:
       - [7.25, 1.655]
       - [7.25, 0.635]
   - from:
-      owner: 100001114
+      owner: 100001125
       pin: 0
     to:
-      owner: 190014024
+      owner: 190015024
       pin: 100000106
     connection: 0
     points:
@@ -457,3 +478,39 @@ wires:
       - [-1.53, -0.995]
       - [7.25, -0.995]
       - [7.25, -2.015]
+  - from:
+      owner: 100001125
+      pin: 0
+    to:
+      owner: 190015026
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 3.38]
+      - [-10.18, 3.38]
+      - [-10.18, 2.405]
+      - [-1.53, 2.405]
+      - [-1.53, 1.655]
+      - [6.97, 1.655]
+      - [6.97, -0.145]
+      - [11.5, -0.145]
+      - [11.5, -1.09]
+  - from:
+      owner: 100001125
+      pin: 0
+    to:
+      owner: 190015028
+      pin: 100000106
+    connection: 0
+    points:
+      - [-16, 3]
+      - [-16, 3.38]
+      - [-10.18, 3.38]
+      - [-10.18, 2.405]
+      - [-1.53, 2.405]
+      - [-1.53, 1.945]
+      - [6.97, 1.945]
+      - [6.97, 2.505]
+      - [11.5, 2.505]
+      - [11.5, 1.56]

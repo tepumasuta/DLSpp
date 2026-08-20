@@ -2,7 +2,7 @@
 
 C++23 digital logic simulator/editor inspired by Sebastian Lague's Digital Logic Sim ([GitHub](https://github.com/SebLague/Digital-Logic-Sim), [itch.io](https://sebastian.itch.io/digital-logic-sim)). The original project was the starting point for the idea and interaction model; DLS++ is an independent implementation and substantially reworks the simulator, editor, circuit model, and CPU experiments. The main example builds a small CPU from basic gates and then changes its execution model from literal fetch/decode/execute to an out-of-order backend with a ROB.
 
-The CPU boards use the same assembler, capacitor-backed program image and data RAM, so different stages can run the same program and be compared by cycle count and architectural state. Stages 01–04 fetch directly from the six-cycle program store; stages 05–15 place the same small SRAM instruction cache in front of it so the first pipeline is not fed by an unrealistically instantaneous ROM.
+The CPU boards use the same assembler, capacitor-backed program image and data RAM, so different stages can run the same program and be compared by cycle count and architectural state. Stages 01–04 fetch directly from the six-cycle program store. Stage 05 keeps the sequential microcoded CPU but adds a small SRAM instruction cache; stages 06–16 retain that same cache while the CPU itself evolves.
 
 ![CPU board](screenshots/board.png)
 
@@ -36,27 +36,28 @@ The project starts with NAND and builds the parts used by the CPU:
 NAND -> gates -> mux/decoder -> adders -> storage -> RAM -> ALU -> control
 ```
 
-There are 15 CPU boards:
+There are 16 CPU boards:
 
 ```text
 01  literal fetch/decode/execute
 02  multicycle
 03  hardwired control
 04  microcoded control
-05  3-stage pipeline
-06  naive 5-stage pipeline
-07  hazards/stalls
-08  forwarding
-09  branch prediction
-10  2-wide issue
-11  micro-ops
-12  register renaming
-13  out-of-order issue
-14  multiple execution units + LSQ
-15  ROB/in-order retirement
+05  SRAM instruction cache
+06  3-stage pipeline
+07  naive 5-stage pipeline
+08  hazards/stalls
+09  forwarding
+10  branch prediction
+11  2-wide issue
+12  micro-ops
+13  register renaming
+14  out-of-order issue
+15  multiple execution units + LSQ
+16  ROB/in-order retirement
 ```
 
-Stage 06 has no hazard handling on purpose, so dependent programs can produce a wrong result. Stage 07 is the first correct 5-stage version.
+Stage 05 isolates instruction caching from CPU overlap. Stage 06 then introduces the 3-stage pipeline without changing the cache. Stage 07 has no hazard handling on purpose, so dependent programs can produce a wrong result; stage 08 is the first correct 5-stage version.
 
 Comparison mode can run two stages independently and highlights the hardware that was added or changed.
 
@@ -103,7 +104,7 @@ Migration is staged, reloaded and validated through the YAML implementation befo
 ./build/dls_cli list examples/cpu-evolution
 ./build/dls_cli dump examples/cpu-evolution ADD8
 ./build/dls_cli assemble examples/cpu-evolution
-./build/dls_cli run-arch examples/cpu-evolution 15 1000
+./build/dls_cli run-arch examples/cpu-evolution 16 1000
 ```
 
 A program can be run through all CPU stages with:
@@ -134,7 +135,7 @@ screenshots/              images used by this README
 cpu-evolution.typ         notes on circuits and the CPU stages
 ```
 
-`cpu-evolution.typ` builds the machine from signal algebra and NAND through the ISA and all 15 architectures. Each stage gives its execution contract, measured favourable/unfavourable programs and the bottleneck that motivates the next design.
+`cpu-evolution.typ` builds the machine from signal algebra and NAND through the ISA and all 16 architectures. Each stage gives its execution contract, measured favourable/unfavourable programs and the bottleneck that motivates the next design.
 
 ## Original project
 
