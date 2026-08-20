@@ -1,0 +1,36 @@
+format: dls-chip
+version: 1
+name: E-MEM-BANK-ROUTER2
+short_name: '2-BANK ROUTER'
+description: 'Routes even addresses to bank 0 and odd addresses to bank 1. Each bank owns an independent round-robin arbiter and six-cycle capacitor-RAM service slot.'
+math_model: 'bank(a) = a mod 2; requests with different bank(a) progress together; equal-bank requests arbitrate'
+symbol:
+  colour: [0.26, 0.43, 0.27, 1]
+  size: [7, 4.5]
+  name_location: centre
+layout:
+  model: multicpu-two-bank-router-v1
+pins:
+  inputs:
+    - {name: REQ0, id: 400030001, position: [-9, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR0, id: 400030002, position: [-9, 2], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN0, id: 400030003, position: [-9, 1], bits: 8, colour: blue, value_display: 1}
+    - {name: WE0, id: 400030004, position: [-9, 0], bits: 1, colour: violet, value_display: 0}
+    - {name: REQ1, id: 400030005, position: [-9, -1], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR1, id: 400030006, position: [-9, -2], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN1, id: 400030007, position: [-9, -3], bits: 8, colour: blue, value_display: 1}
+    - {name: WE1, id: 400030008, position: [-9, -4], bits: 1, colour: violet, value_display: 0}
+    - {name: DOUT0, id: 400030009, position: [9, -3], bits: 8, colour: white, value_display: 1}
+    - {name: DOUT1, id: 400030010, position: [9, -4], bits: 8, colour: white, value_display: 1}
+  outputs:
+    - {name: ADDR_BANK0, id: 400030011, position: [9, 3], bits: 8, colour: blue, value_display: 1}
+    - {name: ADDR_BANK1, id: 400030012, position: [9, 2], bits: 8, colour: blue, value_display: 1}
+    - {name: WE_BANK0, id: 400030013, position: [9, 1], bits: 1, colour: violet, value_display: 0}
+    - {name: WE_BANK1, id: 400030014, position: [9, 0], bits: 1, colour: violet, value_display: 0}
+    - {name: RDATA0, id: 400030015, position: [-9, 4], bits: 8, colour: white, value_display: 1}
+    - {name: RDATA1, id: 400030016, position: [-9, -5], bits: 8, colour: white, value_display: 1}
+components:
+  - {id: 400030101, chip: E-DEC2, label: BANK, semantic: banking.address_bit0, implementation: 'E-DEC2:address-bit-0', position: [-4, 0]}
+  - {id: 400030102, chip: E-MEM-ROUND-ROBIN, label: 'BANK 0 ARB', semantic: banking.bank0.arbiter, implementation: 'E-MEM-ROUND-ROBIN:bank0', position: [1.5, 2.2]}
+  - {id: 400030103, chip: E-MEM-ROUND-ROBIN, label: 'BANK 1 ARB', semantic: banking.bank1.arbiter, implementation: 'E-MEM-ROUND-ROBIN:bank1', position: [1.5, -2.2]}
+wires: []

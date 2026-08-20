@@ -408,6 +408,10 @@ A granted owner holds the port for the entire six-cycle capacitor transaction. T
 
 Core 0's `.data` image initializes shared RAM once. Thereafter both cores read and write the same byte array.
 
+=== Circuit realization
+
+`E-MEM-FIXED-PRIORITY` realizes this arbitration policy as a saved controller chip. It retains the selected request for the complete six-cycle transaction rather than multiplexing the memory address every cycle.
+
 === Measured workload comparison
 
 #k-transition-table(
@@ -435,6 +439,10 @@ MC-03 retains one bit of turn state for the single shared port. The retained tur
 Arbitration still occurs only at transaction boundaries. A selected CPU owns the port for all six service cycles. After completion, a simultaneous future tie is offered according to the retained turn rather than a permanent core number.
 
 The current blocking programs do not maintain an arbitrarily deep queue of requests, so the measured evidence here establishes deterministic retained-turn behaviour; it is not a theorem that every possible long-running workload has bounded waiting.
+
+=== Circuit realization
+
+`E-MEM-ROUND-ROBIN` adds the retained turn state while keeping one physical shared-memory port. The controller changes arbitration order only; it does not add service capacity.
 
 === Measured workload comparison
 
@@ -469,6 +477,10 @@ The improvement condition is therefore
 $"parallel"(a_0,a_1) "iff" b(a_0) != b(a_1).$
 
 Banking does not reduce the latency of either capacitor transaction. It changes how many independent transactions the memory system can service at once when the address mapping allows it.
+
+=== Circuit realization
+
+`E-MEM-BANK-ROUTER2` decodes the low address bit and routes requests to two independent service paths, one per bank.
 
 === Measured workload comparison
 

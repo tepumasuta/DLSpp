@@ -1,0 +1,39 @@
+format: dls-chip
+version: 1
+name: E-MEM-ROUND-ROBIN
+short_name: 'RR ARB'
+description: 'One-port arbiter with a retained turn bit. After a completed transaction, the other CPU wins the next simultaneous request.'
+math_model: 'tie winner = turn; after complete(owner), turn := 1 - owner; a granted owner is retained for six service cycles'
+symbol:
+  colour: [0.48, 0.36, 0.18, 1]
+  size: [6, 4]
+  name_location: centre
+layout:
+  model: multicpu-round-robin-v1
+pins:
+  inputs:
+    - {name: REQ0, id: 400020001, position: [-8, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR0, id: 400020002, position: [-8, 2], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN0, id: 400020003, position: [-8, 1], bits: 8, colour: blue, value_display: 1}
+    - {name: WE0, id: 400020004, position: [-8, 0], bits: 1, colour: violet, value_display: 0}
+    - {name: REQ1, id: 400020005, position: [-8, -1], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR1, id: 400020006, position: [-8, -2], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN1, id: 400020007, position: [-8, -3], bits: 8, colour: blue, value_display: 1}
+    - {name: WE1, id: 400020008, position: [-8, -4], bits: 1, colour: violet, value_display: 0}
+    - {name: RDATA, id: 400020009, position: [8, -3], bits: 8, colour: white, value_display: 1}
+    - {name: CLOCK, id: 400020010, position: [0, -6], bits: 1, colour: yellow, value_display: 0}
+  outputs:
+    - {name: GNT0, id: 400020011, position: [8, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: GNT1, id: 400020012, position: [8, 2], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR, id: 400020013, position: [8, 1], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN, id: 400020014, position: [8, 0], bits: 8, colour: blue, value_display: 1}
+    - {name: WE, id: 400020015, position: [8, -1], bits: 1, colour: violet, value_display: 0}
+    - {name: RDATA0, id: 400020016, position: [-8, 4], bits: 8, colour: white, value_display: 1}
+    - {name: RDATA1, id: 400020017, position: [-8, -5], bits: 8, colour: white, value_display: 1}
+components:
+  - {id: 400020101, chip: E-DFF, label: TURN, semantic: arbitration.turn, implementation: 'E-DFF:round-robin-turn', position: [-3, 2]}
+  - {id: 400020102, chip: E-AND, label: 'GRANT 0', semantic: arbitration.grant0, implementation: E-AND, position: [0, 2]}
+  - {id: 400020103, chip: E-AND, label: 'GRANT 1', semantic: arbitration.grant1, implementation: E-AND, position: [3, 2]}
+  - {id: 400020104, chip: E-MUX8, label: 'ADDR MUX', semantic: arbitration.address_mux, implementation: E-MUX8, position: [0, -1]}
+  - {id: 400020105, chip: E-MUX8, label: 'DATA MUX', semantic: arbitration.data_mux, implementation: E-MUX8, position: [3, -1]}
+wires: []

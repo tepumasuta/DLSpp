@@ -1,0 +1,39 @@
+format: dls-chip
+version: 1
+name: E-MEM-FIXED-PRIORITY
+short_name: 'FIXED ARB'
+description: 'One-port memory arbiter. A simultaneous request always chooses CPU 0; the selected transaction owns the port for all six capacitor-RAM service cycles.'
+math_model: 'grant0 = req0; grant1 = req1 AND NOT req0; owner is retained until remaining = 0'
+symbol:
+  colour: [0.55, 0.31, 0.18, 1]
+  size: [6, 4]
+  name_location: centre
+layout:
+  model: multicpu-fixed-priority-v1
+pins:
+  inputs:
+    - {name: REQ0, id: 400010001, position: [-8, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR0, id: 400010002, position: [-8, 2], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN0, id: 400010003, position: [-8, 1], bits: 8, colour: blue, value_display: 1}
+    - {name: WE0, id: 400010004, position: [-8, 0], bits: 1, colour: violet, value_display: 0}
+    - {name: REQ1, id: 400010005, position: [-8, -1], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR1, id: 400010006, position: [-8, -2], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN1, id: 400010007, position: [-8, -3], bits: 8, colour: blue, value_display: 1}
+    - {name: WE1, id: 400010008, position: [-8, -4], bits: 1, colour: violet, value_display: 0}
+    - {name: RDATA, id: 400010009, position: [8, -3], bits: 8, colour: white, value_display: 1}
+    - {name: CLOCK, id: 400010010, position: [0, -6], bits: 1, colour: yellow, value_display: 0}
+  outputs:
+    - {name: GNT0, id: 400010011, position: [8, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: GNT1, id: 400010012, position: [8, 2], bits: 1, colour: orange, value_display: 0}
+    - {name: ADDR, id: 400010013, position: [8, 1], bits: 8, colour: blue, value_display: 1}
+    - {name: DIN, id: 400010014, position: [8, 0], bits: 8, colour: blue, value_display: 1}
+    - {name: WE, id: 400010015, position: [8, -1], bits: 1, colour: violet, value_display: 0}
+    - {name: RDATA0, id: 400010016, position: [-8, 4], bits: 8, colour: white, value_display: 1}
+    - {name: RDATA1, id: 400010017, position: [-8, -5], bits: 8, colour: white, value_display: 1}
+components:
+  - {id: 400010101, chip: E-NOT, label: 'NOT REQ0', semantic: arbitration.invert_priority, implementation: E-NOT, position: [-3, 2]}
+  - {id: 400010102, chip: E-AND, label: 'GRANT 1', semantic: arbitration.grant1, implementation: E-AND, position: [0, 2]}
+  - {id: 400010103, chip: E-MUX8, label: 'ADDR MUX', semantic: arbitration.address_mux, implementation: E-MUX8, position: [0, -1]}
+  - {id: 400010104, chip: E-MUX8, label: 'DATA MUX', semantic: arbitration.data_mux, implementation: E-MUX8, position: [3, -1]}
+  - {id: 400010105, chip: E-MUX1, label: 'WE MUX', semantic: arbitration.write_enable_mux, implementation: E-MUX1, position: [3, 2]}
+wires: []
