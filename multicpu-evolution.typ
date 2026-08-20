@@ -382,6 +382,10 @@ Both cores receive the same system clock. A core that is not waiting for its own
 
 The regression contract is stronger than merely reaching HALT: running the common reference program on each private core reproduces the complete single-core CPU-01 architectural state and timing independently.
 
+=== Circuit realization
+
+`MBOARD-01-DUAL-PRIVATE` contains two unchanged `CPU-01-LITERAL-FDE` cores, two direct capacitor program stores, and two independent capacitor data RAMs.
+
 === Measured workload comparison
 
 #k-transition-table(
@@ -411,6 +415,8 @@ Core 0's `.data` image initializes shared RAM once. Thereafter both cores read a
 === Circuit realization
 
 `E-MEM-FIXED-PRIORITY` realizes this arbitration policy as a saved controller chip. It retains the selected request for the complete six-cycle transaction rather than multiplexing the memory address every cycle.
+
+`MBOARD-02-SHARED-FIXED` connects both CPU data interfaces to this controller and one shared capacitor RAM.
 
 === Measured workload comparison
 
