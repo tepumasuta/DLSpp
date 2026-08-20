@@ -1289,7 +1289,7 @@ void CpuExecution::flush_backend_after(std::size_t branch_index, const Token& br
 void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_units, bool precise_rob) {
     const std::size_t capacity=precise_rob?16U:12U;
 
-    // Commit / ordered completion. Stages 12--15 all keep ISA-visible state
+    // Commit / ordered completion. Stages 13--16 all keep ISA-visible state
     // ordered; their physical register file may contain completed speculative
     // values earlier, but state_ changes only here.
     int commit_budget=2;
@@ -1400,7 +1400,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
 
         // Memory ordering evolves with the back end. Stage 13 is in-order,
         // stage 14 uses a deliberately conservative memory queue, and stages
-        // 14/15 model the essential LSQ rule: loads may bypass older stores only
+        // 15/16 model the essential LSQ rule: loads may bypass older stores only
         // when those stores have known non-aliasing addresses; a matching ready
         // store forwards its value to the load at completion. Stores themselves
         // only update architectural memory at ordered completion/commit.

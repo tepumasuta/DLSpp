@@ -919,13 +919,13 @@ void execution_test() {
         ADDI 2
         HALT
     )");
-    const auto o12=run_to_halt(dls::ArchitectureKind::RegisterRenaming,ooo_program);
-    const auto o13=run_to_halt(dls::ArchitectureKind::OutOfOrder,ooo_program);
-    const auto o14=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,ooo_program);
-    check(o12.out_of_order_issues()==0 && o13.out_of_order_issues()>0, "wakeup/select allows ready younger uops to issue out of order");
-    check(o13.state().a==o12.state().a && o13.state().data==o12.state().data,
-          "out-of-order issue preserves the in-order architectural result under cold I-cache misses");
+    const auto o13=run_to_halt(dls::ArchitectureKind::RegisterRenaming,ooo_program);
+    const auto o14=run_to_halt(dls::ArchitectureKind::OutOfOrder,ooo_program);
+    const auto o15=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,ooo_program);
+    check(o13.out_of_order_issues()==0 && o14.out_of_order_issues()>0, "wakeup/select allows ready younger uops to issue out of order");
     check(o14.state().a==o13.state().a && o14.state().data==o13.state().data,
+          "out-of-order issue preserves the in-order architectural result under cold I-cache misses");
+    check(o15.state().a==o14.state().a && o15.state().data==o14.state().data,
           "multiple execution units preserve the same result while instruction supply is held constant");
 
     // Stage 15 also introduces the minimal LSQ mathematics: unlike stage 14's
@@ -939,16 +939,16 @@ void execution_test() {
         RAM>B
         HALT
     )");
-    const auto l13=run_to_halt(dls::ArchitectureKind::OutOfOrder,lsq_program);
-    const auto l14=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,lsq_program);
-    check(l13.state().b==42 && l14.state().b==42 && l14.state().data[6]==42, "LSQ/disambiguation preserves memory semantics");
-    check(l14.cycles()<l13.cycles(), "LSU/LSQ lets a safe memory operation bypass conservative stage-14 ordering");
-    check(l14.load_store_forwards()>0, "LSQ forwards from the youngest older same-address store before architectural memory commit");
+    const auto l14=run_to_halt(dls::ArchitectureKind::OutOfOrder,lsq_program);
+    const auto l15=run_to_halt(dls::ArchitectureKind::MultipleExecutionUnits,lsq_program);
+    check(l14.state().b==42 && l15.state().b==42 && l15.state().data[6]==42, "LSQ/disambiguation preserves memory semantics");
+    check(l15.cycles()<l14.cycles(), "LSU/LSQ lets a safe memory operation bypass conservative stage-14 ordering");
+    check(l15.load_store_forwards()>0, "LSQ forwards from the youngest older same-address store before architectural memory commit");
 
     // Regression for a v8 stage-14 ordering bug. The older store could become
     // internally done while waiting behind earlier work; a younger load of the
     // same address then read architectural memory before that store committed.
-    auto stage13_store_load=dls::assemble_program(R"(
+    auto stage14_store_load=dls::assemble_program(R"(
         SUBI 187
         A>B
         SHL
@@ -969,13 +969,13 @@ void execution_test() {
         RAM>A
         HALT
     )");
-    for (std::size_t i=0;i<stage13_store_load.data.size();++i)
-        stage13_store_load.data[i]=static_cast<std::uint8_t>((i*73U+19U)&0xFFU);
+    for (std::size_t i=0;i<stage14_store_load.data.size();++i)
+        stage14_store_load.data[i]=static_cast<std::uint8_t>((i*73U+19U)&0xFFU);
     // Address 231 is selected by the instruction stream; the correct final load
     // must observe the older store of B=69, not the pre-store memory value.
-    const auto sl_ref=run_to_halt(dls::ArchitectureKind::LiteralFde,stage13_store_load);
-    const auto sl_13=run_to_halt(dls::ArchitectureKind::OutOfOrder,stage13_store_load);
-    check(sl_ref.state().a==sl_13.state().a && sl_ref.state().data==sl_13.state().data,
+    const auto sl_ref=run_to_halt(dls::ArchitectureKind::LiteralFde,stage14_store_load);
+    const auto sl_14=run_to_halt(dls::ArchitectureKind::OutOfOrder,stage14_store_load);
+    check(sl_ref.state().a==sl_14.state().a && sl_ref.state().data==sl_14.state().data,
           "stage-14 conservative memory order waits for older stores to commit before loads");
 
     // ArchitecturalState is the retired ISA-visible state for every correct
@@ -1000,7 +1000,7 @@ void execution_test() {
     }
 
     // Regression for a v8 bug: younger work fetched after an older HALT could
-    // complete into physical registers in stages 13--15 and remain visible after
+    // complete into physical registers in stages 13--16 and remain visible after
     // the HALT squashed the ROB tail.
     auto halt_squash=dls::assemble_program(R"(
         MAR_I 6
