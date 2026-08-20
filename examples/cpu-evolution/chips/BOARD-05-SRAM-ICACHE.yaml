@@ -1,0 +1,204 @@
+format: dls-chip
+version: 1
+name: BOARD-05-SRAM-ICACHE
+short_name: 'CPU05 BOARD'
+symbol:
+  colour: [0.16, 0.4, 0.56, 1]
+  size: [3, 2.3]
+  name_location: centre
+layout:
+  program_rom_model_backed: true
+pins:
+  inputs:
+    - name: CLOCK
+      id: 215060001
+      position: [-14, 0]
+      bits: 1
+      colour: yellow
+      value_display: 0
+  outputs:
+    - name: PC
+      id: 215060002
+      position: [15, 2]
+      bits: 4
+      colour: white
+      value_display: 1
+    - name: ACC
+      id: 215060003
+      position: [15, 0]
+      bits: 4
+      colour: blue
+      value_display: 1
+    - name: uPC
+      id: 215060004
+      position: [15, -2]
+      bits: 4
+      colour: white
+      value_display: 3
+components:
+  - id: 215060005
+    chip: CPU-05-SRAM-ICACHE
+    label: CPU
+    semantic: cpu.core
+    implementation: CPU-05-SRAM-ICACHE
+    position: [0, 0]
+    output_colours:
+      - colour: red
+        pin: 215050004
+      - colour: red
+        pin: 215050005
+      - colour: red
+        pin: 215050006
+  - id: 215060006
+    chip: E-CACHED-PROGRAM-ROM
+    label: 'ROM + I$'
+    semantic: memory.program_rom
+    implementation: E-CACHED-PROGRAM-ROM
+    position: [-8, 0]
+    output_colours:
+      - colour: red
+        pin: 214010003
+  - id: 215060007
+    chip: E-CAP-DATA-RAM256X8
+    label: 'CAP RAM'
+    semantic: memory.data_ram
+    implementation: E-CAP-DATA-RAM256X8
+    position: [8, 0]
+wires:
+  - from:
+      owner: 215060001
+      pin: 0
+    to:
+      owner: 215060005
+      pin: 215050002
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -1.78]
+      - [-4, -1.78]
+      - [-4, 0]
+  - from:
+      owner: 215060005
+      pin: 215050004
+    to:
+      owner: 215060002
+      pin: 0
+    connection: 1
+    points:
+      - [4, 3.74]
+      - [15, 3.74]
+      - [15, 2]
+  - from:
+      owner: 215060005
+      pin: 215050005
+    to:
+      owner: 215060003
+      pin: 0
+    connection: 0
+    points:
+      - [4, 2.244]
+      - [4, 2.68]
+      - [15, 2.68]
+      - [15, 0]
+  - from:
+      owner: 215060005
+      pin: 215050006
+    to:
+      owner: 215060004
+      pin: 0
+    connection: 0
+    points:
+      - [4, 0.748]
+      - [4, -2.68]
+      - [15, -2.68]
+      - [15, -2]
+  - from:
+      owner: 215060005
+      pin: 215050007
+    to:
+      owner: 215060007
+      pin: 213020001
+    connection: 0
+    points:
+      - [4, -0.748]
+      - [5.2, -0.748]
+      - [5.2, 2.19]
+  - from:
+      owner: 215060005
+      pin: 215050008
+    to:
+      owner: 215060007
+      pin: 213020002
+    connection: 0
+    points:
+      - [4, -2.244]
+      - [5.2, -2.244]
+      - [5.2, 0.73]
+  - from:
+      owner: 215060005
+      pin: 215050009
+    to:
+      owner: 215060007
+      pin: 213020003
+    connection: 0
+    points:
+      - [4, -3.74]
+      - [5.2, -3.74]
+      - [5.2, -0.73]
+  - from:
+      owner: 215060007
+      pin: 213020005
+    to:
+      owner: 215060005
+      pin: 215050003
+    connection: 0
+    points:
+      - [10.8, 0]
+      - [-4, 0]
+      - [-4, -3.74]
+  - from:
+      owner: 215060001
+      pin: 0
+    to:
+      owner: 215060007
+      pin: 213020004
+    connection: 0
+    points:
+      - [-14, 0]
+      - [-14, -4.23]
+      - [5.2, -4.23]
+      - [5.2, -2.19]
+  - from:
+      owner: 215060005
+      pin: 215050004
+    to:
+      owner: 215060006
+      pin: 214010001
+    connection: 0
+    points:
+      - [4, 3.74]
+      - [-10.4, 3.74]
+      - [-10.4, 0]
+  - from:
+      owner: 215060006
+      pin: 214010003
+    to:
+      owner: 215060005
+      pin: 215050001
+    connection: 0
+    points:
+      - [-5.6, 0]
+      - [-4, 0]
+      - [-4, 3.74]
+  - from:
+      owner: 215060001
+      pin: 0
+    to:
+      owner: 215060006
+      pin: 214010002
+    connection: 1
+    points:
+      - [-14, 0]
+      - [-10.8, 0]
+      - [-10.8, -2.4]
+      - [-8, -2.4]
