@@ -144,3 +144,7 @@ The same one-port shared RAM is retained, but arbitration carries a turn bit acr
 == MC-04: two interleaved banks
 
 The shared address space is split by $b(a)=a mod 2$. Each bank has independent service state, so requests to different banks may progress concurrently while same-bank requests still contend.
+
+= Regression contract
+
+The execution tests require both private CPU-01 instances to preserve their single-core architectural behaviour, shared stages to expose the same data image to both requesters, one-port stages to report loser wait under contention, and the banked stage to count parallel service only when the two addresses map to different banks.

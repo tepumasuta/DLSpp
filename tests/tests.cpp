@@ -7,6 +7,7 @@
 #include "dls/simulator.hpp"
 #include "dls/execution.hpp"
 #include "dls/instruction_memory.hpp"
+#include "dls/multicpu_execution.hpp"
 
 #include <array>
 #include <filesystem>
@@ -1075,6 +1076,110 @@ void execution_test() {
     }
 }
 
+void multicpu_execution_test() {
+    const auto run=[](dls::MulticpuStage stage, const dls::ProgramImage& core0,
+                      const dls::ProgramImage& core1, std::uint64_t max_cycles=200000) {
+        dls::MulticpuExecution system(stage,{core0,core1});
+        while(!system.halted() && system.metrics().system_cycles<max_cycles) system.cycle();
+        return system;
+    };
+    const auto same_state=[](const dls::ArchitecturalState& lhs, const dls::ArchitecturalState& rhs) {
+        return lhs.pc==rhs.pc && lhs.ir==rhs.ir && lhs.a==rhs.a && lhs.b==rhs.b &&
+               lhs.ram_address==rhs.ram_address && lhs.display_register==rhs.display_register &&
+               lhs.zero==rhs.zero && lhs.negative==rhs.negative && lhs.carry==rhs.carry &&
+               lhs.halted==rhs.halted && lhs.data==rhs.data && lhs.display==rhs.display;
+    };
+
+    check(dls::multicpu_stage_from_chip_name("MBOARD-01-DUAL-PRIVATE")==dls::MulticpuStage::DualPrivateMemory,
+          "multicpu board names map to their independent evolution namespace");
+    check(dls::multicpu_stage_from_chip_name("CPU-01-LITERAL-FDE")==std::nullopt,
+          "multicpu stage lookup cannot collide with the 16-stage FDE ladder");
+
+    const auto reference_program=dls::original_test_program();
+    dls::CpuExecution reference(dls::ArchitectureKind::LiteralFde,reference_program);
+    while(!reference.halted() && reference.cycles()<200000) reference.cycle();
+    const auto private_pair=run(dls::MulticpuStage::DualPrivateMemory,reference_program,reference_program);
+    check(private_pair.halted(), "two private literal CPUs run concurrently to HALT");
+    check(same_state(private_pair.state(0),reference.state()) && same_state(private_pair.state(1),reference.state()),
+          "each multicpu requester preserves the complete CPU-01 ISA contract");
+    check(private_pair.core_metrics(0).cycles==reference.cycles() &&
+          private_pair.core_metrics(1).cycles==reference.cycles() &&
+          private_pair.metrics().system_cycles==reference.cycles(),
+          "two private CPUs overlap in system time without changing per-core timing");
+    check(private_pair.core_metrics(0).memory_service_cycles==reference.memory_wait_cycles(),
+          "multicpu capacitor RAM retains the measured six-cycle service contract");
+
+    const auto private0=dls::assemble_program(R"(
+        LDI_A 11
+        MAR_I 0
+        A>RAM
+        HALT
+    )");
+    const auto private1=dls::assemble_program(R"(
+        LDI_A 22
+        MAR_I 0
+        A>RAM
+        HALT
+    )");
+    const auto isolated=run(dls::MulticpuStage::DualPrivateMemory,private0,private1);
+    check(isolated.data_memory_byte(0,0)==11 && isolated.data_memory_byte(1,0)==22,
+          "MC-01 keeps identical addresses private to their owning CPUs");
+
+    const auto producer=dls::assemble_program(R"(
+        LDI_A 42
+        MAR_I 200
+        A>RAM
+        HALT
+    )");
+    const auto consumer=dls::assemble_program(R"(
+        LDI_B 0
+        LDI_B 0
+        LDI_B 0
+        LDI_B 0
+        MAR_I 200
+        RAM>A
+        HALT
+    )");
+    const auto private_message=run(dls::MulticpuStage::DualPrivateMemory,producer,consumer);
+    const auto shared_message=run(dls::MulticpuStage::SharedRoundRobin,producer,consumer);
+    check(private_message.state(1).a==0 && shared_message.state(1).a==42,
+          "shared capacitor RAM enables explicit inter-CPU communication without an OS");
+
+    const auto bank0=dls::assemble_program(R"(
+        MAR_I 0
+        RAM>A
+        HALT
+    )");
+    const auto bank1=dls::assemble_program(R"(
+        MAR_I 1
+        RAM>A
+        HALT
+    )");
+    const auto bank0_again=dls::assemble_program(R"(
+        MAR_I 2
+        RAM>A
+        HALT
+    )");
+    const auto single_port=run(dls::MulticpuStage::SharedRoundRobin,bank0,bank1);
+    const auto different_banks=run(dls::MulticpuStage::SharedBanked,bank0,bank1);
+    const auto same_bank=run(dls::MulticpuStage::SharedBanked,bank0,bank0_again);
+    check(single_port.metrics().contention_cycles>0 && single_port.core_metrics(1).arbitration_wait_cycles>0,
+          "one shared port measures contention and loser wait cycles");
+    check(different_banks.metrics().parallel_memory_service_cycles==
+              static_cast<std::uint64_t>(dls::MulticpuExecution::capacitor_ram_service_cycles),
+          "two banks service different-bank requests concurrently for the complete access");
+    check(different_banks.metrics().system_cycles<single_port.metrics().system_cycles,
+          "banking solves the measured different-bank throughput problem");
+    check(same_bank.metrics().parallel_memory_service_cycles==0 && same_bank.metrics().contention_cycles>0 &&
+          same_bank.metrics().system_cycles==single_port.metrics().system_cycles,
+          "same-bank requests still serialize and expose the remaining conflict");
+
+    bool bounds_checked{};
+    try { static_cast<void>(different_banks.state(2)); }
+    catch(const std::out_of_range&) { bounds_checked=true; }
+    check(bounds_checked, "multicpu public probes reject invalid core indices");
+}
+
 
 } // namespace
 
@@ -1090,6 +1195,7 @@ int main() {
     hierarchy_depth_test();
     instruction_memory_test();
     execution_test();
+    multicpu_execution_test();
     if (failures) {
         std::cerr << failures << " failure(s)\n";
         return 1;
