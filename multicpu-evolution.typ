@@ -450,6 +450,8 @@ The current blocking programs do not maintain an arbitrarily deep queue of reque
 
 `E-MEM-ROUND-ROBIN` adds the retained turn state while keeping one physical shared-memory port. The controller changes arbitration order only; it does not add service capacity.
 
+`MBOARD-03-SHARED-ROUND-ROBIN` differs from MC-02 only in this arbitration block; both CPUs, private program stores, shared RAM, and six-cycle service law remain fixed.
+
 === Measured workload comparison
 
 #k-transition-table(
@@ -487,6 +489,8 @@ Banking does not reduce the latency of either capacitor transaction. It changes 
 === Circuit realization
 
 `E-MEM-BANK-ROUTER2` decodes the low address bit and routes requests to two independent service paths, one per bank.
+
+`MBOARD-04-TWO-BANK` contains two capacitor RAM banks and independent arbitration state per bank, adding a second service resource without changing either CPU.
 
 === Measured workload comparison
 
