@@ -18,7 +18,9 @@ namespace {
 std::string folded(std::string_view s) {
     std::string out;
     out.reserve(s.size());
-    for (unsigned char c : s) out.push_back(static_cast<char>(std::tolower(c)));
+    for (const char character : s) {
+        out.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(character))));
+    }
     return out;
 }
 

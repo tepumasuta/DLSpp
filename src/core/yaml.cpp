@@ -288,14 +288,17 @@ bool safe_plain(std::string_view value) {
     if (value.empty()) return false;
     std::string lower;
     lower.reserve(value.size());
-    for (const unsigned char c : value) lower.push_back(static_cast<char>(std::tolower(c)));
+    for (const char character : value) {
+        lower.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(character))));
+    }
     if (lower == "null" || lower == "~" || lower == "true" || lower == "false" ||
         lower == "yes" || lower == "no" || lower == "y" || lower == "n" ||
         lower == "on" || lower == "off") return false;
 
     const auto first = static_cast<unsigned char>(value.front());
     if (!(std::isalpha(first) || value.front() == '_')) return false;
-    for (const unsigned char c : value) {
+    for (const char character : value) {
+        const auto c = static_cast<unsigned char>(character);
         if (std::isalnum(c) || c == '_' || c == '-' || c == '.' || c == '/') continue;
         return false;
     }

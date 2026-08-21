@@ -64,7 +64,7 @@ float SoftwareRenderDevice::sample_font(const FontAtlas& atlas,float u,float v) 
     const float fy=std::clamp(v,0.0F,1.0F)*static_cast<float>(atlas.atlas_height()-1);
     const int x0=static_cast<int>(std::floor(fx)), y0=static_cast<int>(std::floor(fy));
     const int x1=std::min(x0+1,atlas.atlas_width()-1), y1=std::min(y0+1,atlas.atlas_height()-1);
-    const float tx=fx-x0, ty=fy-y0;
+    const float tx=fx-static_cast<float>(x0), ty=fy-static_cast<float>(y0);
     const auto at=[&](int x,int y){return atlas.pixels()[static_cast<std::size_t>(y*atlas.atlas_width()+x)]/255.0F;};
     const float a=at(x0,y0)*(1-tx)+at(x1,y0)*tx;
     const float b=at(x0,y1)*(1-tx)+at(x1,y1)*tx;
@@ -93,7 +93,7 @@ void SoftwareRenderDevice::raster_triangle(const RenderVertex& a,const RenderVer
     const int miny=std::max(0,static_cast<int>(std::floor(std::min({a.y,b.y,c.y}))));
     const int maxy=std::min(height_-1,static_cast<int>(std::ceil(std::max({a.y,b.y,c.y}))));
     for(int y=miny;y<=maxy;++y) for(int x=minx;x<=maxx;++x) {
-        const float px=x+0.5F, py=y+0.5F;
+        const float px=static_cast<float>(x)+0.5F, py=static_cast<float>(y)+0.5F;
         const float w0=edge(b.x,b.y,c.x,c.y,px,py)/area;
         const float w1=edge(c.x,c.y,a.x,a.y,px,py)/area;
         const float w2=1.0F-w0-w1;

@@ -218,7 +218,8 @@ void dump_indent(std::string& out, int count) {
 
 void dump_string(std::string& out, std::string_view value) {
     out.push_back('"');
-    for (unsigned char c : value) {
+    for (const char character : value) {
+        const auto c = static_cast<unsigned char>(character);
         switch (c) {
             case '"': out += "\\\""; break;
             case '\\': out += "\\\\"; break;

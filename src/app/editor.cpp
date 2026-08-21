@@ -353,14 +353,18 @@ bool mouse_pressed(GLFWwindow* w, int button) { return glfwGetMouseButton(w,butt
 std::string upper(std::string_view value) {
     std::string result;
     result.reserve(value.size());
-    for (unsigned char c : value) result.push_back(static_cast<char>(std::toupper(c)));
+    for (const char c : value) {
+        result.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
+    }
     return result;
 }
 
 std::string lower(std::string_view value) {
     std::string result;
     result.reserve(value.size());
-    for (unsigned char c : value) result.push_back(static_cast<char>(std::tolower(c)));
+    for (const char c : value) {
+        result.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    }
     return result;
 }
 
@@ -411,10 +415,6 @@ SemanticTransition visible_semantic_transition(float screen_extent, int depth, f
     const auto transition=semantic_transition(screen_extent,depth,viewport_extent);
     if(alpha*transition.reveal<semantic_alpha_cutoff) return {};
     return transition;
-}
-
-float semantic_reveal(float screen_extent, int depth, float viewport_extent) {
-    return semantic_transition(screen_extent,depth,viewport_extent).reveal;
 }
 
 float editor_workspace_extent(int width, int height) {
@@ -473,12 +473,6 @@ std::vector<std::string> wrapped_lines(Renderer2D& renderer,
     if (!current.empty()) lines.push_back(current);
     if (lines.empty()) lines.emplace_back(text);
     return lines;
-}
-
-std::string shortened(std::string value, std::size_t max_chars) {
-    if (value.size() <= max_chars) return value;
-    if (max_chars < 4) return value.substr(0,max_chars);
-    return value.substr(0,max_chars-3)+"...";
 }
 
 std::string fit_text(Renderer2D& renderer, std::string text, float scale, float max_width,
@@ -552,7 +546,8 @@ std::string compact_role_label(std::string_view role) {
     if(normalized.size()<=8) return std::string(role);
     std::string initials;
     bool start=true;
-    for(unsigned char c:normalized) {
+    for(const char character:normalized) {
+        const auto c=static_cast<unsigned char>(character);
         if(std::isalnum(c)) {
             if(start) initials.push_back(static_cast<char>(c));
             start=false;
@@ -721,7 +716,8 @@ std::string normalized_role(const SubChipDescription& sub) {
     std::string out;
     out.reserve(role.size());
     bool previous_space=false;
-    for(unsigned char c:role) {
+    for(const char character:role) {
+        const auto c=static_cast<unsigned char>(character);
         const bool space=std::isspace(c)!=0 || c=='/' || c=='-' || c=='_';
         if(space) {
             if(!previous_space) out.push_back(' ');
@@ -914,8 +910,8 @@ Editor::Editor(GLFWwindow* window, Project project, std::string initial_chip, Re
             for (const auto& name:names) if (starts_with_icase(name,prefix)) return name;
             return std::nullopt;
         };
-        if (auto exact=project_.chips().find("FOUNDATION-00-NAND")) initial_chip=exact->name;
-        else if (auto exact=project_.chips().find("BOARD-01-LITERAL-FDE")) initial_chip=exact->name;
+        if (auto foundation=project_.chips().find("FOUNDATION-00-NAND")) initial_chip=foundation->name;
+        else if (auto literal_fde=project_.chips().find("BOARD-01-LITERAL-FDE")) initial_chip=literal_fde->name;
         else if (auto board=choose_prefix("BOARD")) initial_chip=*board;
         else if (auto cpu=choose_prefix("CPU")) initial_chip=*cpu;
         else initial_chip=names.front();
@@ -1429,7 +1425,7 @@ std::string Editor::register_value_text(const ChipDescription& circuit,
     const auto signal=instance_path.empty()?simulator_->observed_signal(address):simulator_->observed_signal(instance_path,address);
     const auto value=signal.as_unsigned();
     if(!value) return signal.bit_string();
-    const int digits=std::max(1,(q->bit_count+3)/4);
+    const int digits=std::clamp((q->bit_count+3)/4,1,4);
     char buffer[24]{};
     std::snprintf(buffer,sizeof(buffer),"0x%0*X",digits,static_cast<unsigned>(*value));
     return buffer;
@@ -1806,7 +1802,7 @@ bool Editor::handle_palette_click(Vec2 screen) {
     const int visible=static_cast<int>((bounds.h-124.0F)/32.0F);
     const int start=std::max(0,palette_index_-visible/2);
     for (int i=0;i<visible && start+i<static_cast<int>(palette_items_.size());++i) {
-        Rect row{bounds.x+16.0F,bounds.y+122.0F+i*32.0F,bounds.w-32.0F,30.0F};
+        Rect row{bounds.x+16.0F,bounds.y+122.0F+static_cast<float>(i)*32.0F,bounds.w-32.0F,30.0F};
         if (row.contains(screen)) { palette_index_=start+i; place_palette_item(); return true; }
     }
     if (palette_close_bounds(bounds).contains(screen)) {palette_open_=false;return true;}
@@ -2214,17 +2210,25 @@ void Editor::update_simulation(double dt) {
 }
 
 void Editor::draw_grid() {
-    if(!show_grid_)return;
+    if(!show_grid_) return;
     const float px=camera_.zoom;
-    int skip=1;
-    while(px*skip<18)skip*=2;
+    float spacing=1.0F;
+    while(px*spacing<18.0F) spacing*=2.0F;
     const Vec2 a=screen_to_world({sidebar_width,topbar_height});
     const Vec2 b=screen_to_world({static_cast<float>(width_)-inspector_width,static_cast<float>(height_)-statusbar_height});
     const float minx=std::min(a.x,b.x),maxx=std::max(a.x,b.x),miny=std::min(a.y,b.y),maxy=std::max(a.y,b.y);
     const UiColor grid=rgb8(0x333333);
     const UiColor axis=rgb8(0x555555);
-    for(int x=static_cast<int>(std::floor(minx/skip))*skip;x<=maxx;x+=skip){auto s0=world_to_screen({static_cast<float>(x),miny});auto s1=world_to_screen({static_cast<float>(x),maxy});renderer_.line(s0.x,s0.y,s1.x,s1.y,1,x==0?axis:grid);}
-    for(int y=static_cast<int>(std::floor(miny/skip))*skip;y<=maxy;y+=skip){auto s0=world_to_screen({minx,static_cast<float>(y)});auto s1=world_to_screen({maxx,static_cast<float>(y)});renderer_.line(s0.x,s0.y,s1.x,s1.y,1,y==0?axis:grid);}
+    for(float x=std::floor(minx/spacing)*spacing;x<=maxx;x+=spacing) {
+        const auto s0=world_to_screen({x,miny});
+        const auto s1=world_to_screen({x,maxy});
+        renderer_.line(s0.x,s0.y,s1.x,s1.y,1,x==0.0F?axis:grid);
+    }
+    for(float y=std::floor(miny/spacing)*spacing;y<=maxy;y+=spacing) {
+        const auto s0=world_to_screen({minx,y});
+        const auto s1=world_to_screen({maxx,y});
+        renderer_.line(s0.x,s0.y,s1.x,s1.y,1,y==0.0F?axis:grid);
+    }
 }
 
 
@@ -2698,7 +2702,11 @@ void Editor::draw_removed_architecture_badges() {
     std::vector<GroupInfo> groups;
     auto group_info=[&](std::string_view name)->GroupInfo& {
         auto it=std::find_if(groups.begin(),groups.end(),[&](const GroupInfo& group){return group.name==name;});
-        if(it==groups.end()) { groups.push_back({std::string(name)}); return groups.back(); }
+        if(it==groups.end()) {
+            groups.emplace_back();
+            groups.back().name=std::string(name);
+            return groups.back();
+        }
         return *it;
     };
 
@@ -3479,7 +3487,6 @@ void Editor::draw_inspector() {
         const auto execution_layout=make_execution_inspector_layout(height_,execution_heading_y);
         if (execution_layout.compact) {
             float cy=execution_layout.internal_state.y;
-            const float bottom=static_cast<float>(height_)-statusbar_height-10.0F;
             renderer_.line(x+14,cy-8,x+inspector_width-14,cy-8,1,panel_border);
             renderer_.text(x+14,cy,"STATE",0.80F,text_dim); cy+=21.0F;
             int shown_lines=0;
@@ -3544,7 +3551,8 @@ void Editor::draw_inspector() {
         const float dy=memory_y+20.0F;
         for(int yy=0;yy<16;++yy)for(int xx=0;xx<16;++xx){
             const bool on=execution_->state().display[static_cast<std::size_t>(yy)*16U+static_cast<std::size_t>(xx)]!=0;
-            renderer_.rect(dx+xx*pixel,dy+yy*pixel,pixel-0.5F,pixel-0.5F,on?accent:panel_alt);
+            renderer_.rect(dx+static_cast<float>(xx)*pixel,dy+static_cast<float>(yy)*pixel,
+                           pixel-0.5F,pixel-0.5F,on?accent:panel_alt);
         }
         const float ram_x=x+104.0F;
         renderer_.text(ram_x,memory_y,"RAM",0.78F,text_dim);
@@ -3554,7 +3562,9 @@ void Editor::draw_inspector() {
                 const int a=row*4+col;
                 char cell[16]{};std::snprintf(cell,sizeof(cell),"%02X:%02X ",a,execution_->state().data[static_cast<std::size_t>(a)]);line+=cell;
             }
-            renderer_.text_mono(ram_x,dy+row*16.0F,fit_text(renderer_,line,0.66F,inspector_width-(ram_x-x)-14.0F,FontFace::Mono),0.66F,text_primary);
+            renderer_.text_mono(ram_x,dy+static_cast<float>(row)*16.0F,
+                                fit_text(renderer_,line,0.66F,inspector_width-(ram_x-x)-14.0F,FontFace::Mono),
+                                0.66F,text_primary);
         }
         return;
     }
@@ -3674,7 +3684,8 @@ void Editor::draw_palette() {
     const int visible=static_cast<int>((h-124.0F)/32.0F);
     const int start=std::max(0,palette_index_-visible/2);
     for(int i=0;i<visible&&start+i<static_cast<int>(palette_items_.size());++i){
-        const int idx=start+i;const float iy=y+122+i*32;
+        const int idx=start+i;
+        const float iy=y+122.0F+static_cast<float>(i)*32.0F;
         if(idx==palette_index_)renderer_.rect(x+16,iy,w-32,30,rgb8(0x4a4a4a));
         renderer_.text(x+24,iy+5,fit_text(renderer_,palette_items_[static_cast<std::size_t>(idx)],0.88F,w-64.0F),0.88F,idx==palette_index_?text_primary:text_dim);
     }

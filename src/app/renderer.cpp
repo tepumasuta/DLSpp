@@ -130,8 +130,9 @@ void Renderer2D::rounded_rect(float x,float y,float w,float h,float radius,UiCol
 
 void Renderer2D::arc(float cx,float cy,float radius,float a0,float a1,float thickness,UiColor c,int segments) {
     Vec2 previous{cx+std::cos(a0)*radius,cy+std::sin(a0)*radius};
+    const float segment_count=static_cast<float>(segments);
     for (int i=1;i<=segments;++i) {
-        const float t=static_cast<float>(i)/segments;
+        const float t=static_cast<float>(i)/segment_count;
         const float a=a0+(a1-a0)*t;
         Vec2 current{cx+std::cos(a)*radius,cy+std::sin(a)*radius};
         line(previous.x,previous.y,current.x,current.y,thickness,c);
@@ -178,12 +179,24 @@ void Renderer2D::bezier(Vec2 p0,Vec2 p1,Vec2 p2,Vec2 p3,float thickness,UiColor 
         };
     };
     Vec2 previous=p0;
-    for(int i=1;i<=segments;++i){Vec2 current=point(static_cast<float>(i)/segments);line(previous.x,previous.y,current.x,current.y,thickness,c);previous=current;}
+    const float segment_count=static_cast<float>(segments);
+    for(int i=1;i<=segments;++i) {
+        const Vec2 current=point(static_cast<float>(i)/segment_count);
+        line(previous.x,previous.y,current.x,current.y,thickness,c);
+        previous=current;
+    }
 }
 
 void Renderer2D::circle(float cx,float cy,float radius,UiColor c,int segments) {
     segments=std::max(segments,8);
-    for(int i=0;i<segments;++i){float a0=tau*static_cast<float>(i)/segments,a1=tau*static_cast<float>(i+1)/segments;triangle(cx,cy,cx+std::cos(a0)*radius,cy+std::sin(a0)*radius,cx+std::cos(a1)*radius,cy+std::sin(a1)*radius,c);}
+    const float segment_count=static_cast<float>(segments);
+    for(int i=0;i<segments;++i) {
+        const float a0=tau*static_cast<float>(i)/segment_count;
+        const float a1=tau*static_cast<float>(i+1)/segment_count;
+        triangle(cx,cy,
+                 cx+std::cos(a0)*radius,cy+std::sin(a0)*radius,
+                 cx+std::cos(a1)*radius,cy+std::sin(a1)*radius,c);
+    }
 }
 
 void Renderer2D::circle_outline(float cx,float cy,float radius,float thickness,UiColor c,int segments) {
@@ -192,7 +205,13 @@ void Renderer2D::circle_outline(float cx,float cy,float radius,float thickness,U
 
 void Renderer2D::fallback_glyph(float x,float y,char c,float scale,UiColor color) {
     const auto rows=glyph_rows(c);
-    for(int row=0;row<7;++row)for(int col=0;col<5;++col)if(rows[static_cast<std::size_t>(row)]&(1U<<(4-col)))rounded_rect(x+col*scale,y+row*scale,scale*0.88F,scale*0.88F,scale*0.18F,color);
+    for(int row=0;row<7;++row) {
+        for(int col=0;col<5;++col) {
+            if(!(rows[static_cast<std::size_t>(row)]&(1U<<(4-col)))) continue;
+            rounded_rect(x+static_cast<float>(col)*scale,y+static_cast<float>(row)*scale,
+                         scale*0.88F,scale*0.88F,scale*0.18F,color);
+        }
+    }
 }
 
 void Renderer2D::text(float x,float y,std::string_view value,float scale,UiColor color,FontFace face) {

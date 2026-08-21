@@ -84,8 +84,10 @@ void InstructionMemory::cancel_request() noexcept {
 
 std::uint16_t InstructionMemory::read_capacitors(std::uint8_t address) const noexcept {
     std::uint16_t word = 0;
-    for (std::size_t bit = 0; bit < capacitors_[address].size(); ++bit)
-        word |= static_cast<std::uint16_t>(capacitors_[address][bit] & 1U) << bit;
+    for (std::size_t bit = 0; bit < capacitors_[address].size(); ++bit) {
+        const auto charge = static_cast<unsigned>(capacitors_[address][bit] & 1U);
+        word |= static_cast<std::uint16_t>(charge << bit);
+    }
     return word;
 }
 
