@@ -99,8 +99,6 @@ Each CPU has a private capacitor program image and pays the same six-cycle direc
 
 The simulator advances both cores under one deterministic system clock. They are concurrent hardware requesters in one model, not two host threads whose operating-system scheduling is part of the experiment.
 
-The execution API also exposes half-cycle stepping: `half_step()` toggles the visible clock level, while architectural/memory progress occurs on the rising edge. A full `cycle()` is exactly two half-steps, so editor clock animation does not create a second timing model.
-
 == Capacitor data-memory service
 
 A granted data-memory transaction occupies its selected memory port for exactly
@@ -365,7 +363,7 @@ The map is navigation, not a substitute for the measured tables inside each stag
   ),
   [—→MC-01], [duplicate CPU-01 and its data memory], [P01 · independent private work], [P02 · no communication],
   [MC-01→MC-02], [one shared capacitor RAM + fixed priority], [P02 · producer/consumer visibility], [P01 · simultaneous demand and address aliasing],
-  [MC-02→MC-03], [retained round-robin turn], [retained-turn execution test], [P01 · first tie still matches fixed priority],
+  [MC-02→MC-03], [retained round-robin turn], [P01 · tie winner changes], [P03 · one-port throughput unchanged],
   [MC-03→MC-04], [two interleaved independently arbitrated banks], [P03 · different banks], [P04 · same bank],
 )
 ]
@@ -386,7 +384,7 @@ The regression contract is stronger than merely reaching HALT: running the commo
 
 === Circuit realization
 
-`MBOARD-01-DUAL-PRIVATE` contains two unchanged `CPU-01-LITERAL-FDE` cores, two direct capacitor program stores, and two independent capacitor data RAMs.
+`MBOARD-01-DUAL-PRIVATE` contains two unchanged `CPU-01-LITERAL-FDE` cores, two direct capacitor program stores, and two independent capacitor data RAMs. There is no shared arbiter in this stage: each CPU is wired only to its own data-memory port.
 
 === Measured workload comparison
 
@@ -416,9 +414,7 @@ Core 0's `.data` image initializes shared RAM once. Thereafter both cores read a
 
 === Circuit realization
 
-`E-MEM-FIXED-PRIORITY` realizes this arbitration policy as a saved controller chip. It retains the selected request for the complete six-cycle transaction rather than multiplexing the memory address every cycle.
-
-`MBOARD-02-SHARED-FIXED` connects both CPU data interfaces to this controller and one shared capacitor RAM.
+`E-MEM-FIXED-PRIORITY` is the first shared-memory controller. `MBOARD-02-SHARED-FIXED` connects both CPU data interfaces to that controller and one capacitor RAM. The controller retains the granted request for the complete six-cycle service; CPU 0 wins only when both pending requests reach an idle port together.
 
 === Measured workload comparison
 
@@ -440,7 +436,7 @@ Communication now exists, but simultaneous ties always favour CPU 0. MC-03 chang
 
 Fixed priority makes the identity of the winner part of the hardware rather than part of request history. With repeated ties that policy can systematically disadvantage one requester.
 
-MC-03 retains one bit of turn state for the single shared port. The retained turn currently powers on selecting CPU 0. The mechanism rotates after completed grants, but the smallest single-tie trace therefore begins with the same winner as fixed priority.
+MC-03 retains one bit of turn state for the single shared port. The deterministic power-on turn is CPU 1 so that the policy is visibly distinct from MC-02 in the smallest simultaneous-request trace.
 
 === Architectural execution contract
 
@@ -450,19 +446,17 @@ The current blocking programs do not maintain an arbitrarily deep queue of reque
 
 === Circuit realization
 
-`E-MEM-ROUND-ROBIN` adds the retained turn state while keeping one physical shared-memory port. The controller changes arbitration order only; it does not add service capacity.
-
-`MBOARD-03-SHARED-ROUND-ROBIN` differs from MC-02 only in this arbitration block; both CPUs, private program stores, shared RAM, and six-cycle service law remain fixed.
+`E-MEM-ROUND-ROBIN` adds the retained turn state while keeping one physical capacitor-memory port. `MBOARD-03-SHARED-ROUND-ROBIN` differs from MC-02 only in this arbitration block; the CPUs, program stores, shared RAM, and six-cycle service law are unchanged.
 
 === Measured workload comparison
 
 #k-transition-table(
   [MC-02], [MC-03],
-  [P01 · simultaneous tie], [61 cycles · wait 0/6], [61 cycles · wait 0/6], [This one-tie probe does not yet distinguish the retained-turn policy from fixed priority; repeated grants are required to expose the rotation.],
+  [P01 · simultaneous tie], [61 cycles · wait 0/6], [61 cycles · wait 6/0], [The deterministic tie winner changes from permanent CPU 0 to the retained turn state.],
   [P03 · different-address streams], [152 cycles · 6 contention · 0 parallel], [152 cycles · 6 contention · 0 parallel], [Fairer ordering does not create another memory port; aggregate service capacity is unchanged.],
 )
 
-The unchanged 152-cycle P03 result and the unchanged one-tie P01 wait split show that the current checked-in workloads do not yet expose the retained turn on their first conflict. The execution tests verify rotation separately; MC-03 changes arbitration order, not capacitor latency or port count.
+The unchanged 152-cycle P03 result is as important as the changed wait distribution. MC-03 modifies arbitration order, not capacitor latency or port count.
 
 === Remaining bottleneck and transition to the next stage
 
@@ -490,22 +484,19 @@ Banking does not reduce the latency of either capacitor transaction. It changes 
 
 === Circuit realization
 
-`E-MEM-BANK-ROUTER2` decodes the low address bit and routes requests to two independent service paths, one per bank.
-
-`MBOARD-04-TWO-BANK` contains two capacitor RAM banks and independent arbitration state per bank, adding a second service resource without changing either CPU.
+`E-MEM-BANK-ROUTER2` decodes the low address bit and routes each request to one of two independently serviced banks. `MBOARD-04-TWO-BANK` contains two capacitor RAM banks and independent arbitration state per bank. The board therefore gains a second service resource without changing either CPU.
 
 === Measured workload comparison
 
 #k-transition-table(
   [MC-03], [MC-04],
-  [P03 · different-bank streams], [152 cycles · 6 contention · 0 parallel · wait 0/6], [146 cycles · 0 contention · 24 parallel · wait 0/0], [The same shared final values are produced while different banks overlap their six-cycle services.],
+  [P03 · different-bank streams], [152 cycles · 6 contention · 0 parallel · wait 6/0], [146 cycles · 0 contention · 24 parallel · wait 0/0], [The same shared final values are produced while different banks overlap their six-cycle services.],
   [P04 · same-bank streams], [152 cycles · 6 contention · 0 parallel], [152 cycles · 6 contention · 0 parallel], [A second bank provides no capacity when both address streams map to bank 0.],
 )
 
 P03 and P04 differ primarily in address placement, which makes them the cleanest pair in the current benchmark set. P03 demonstrates bank-level parallelism; P04 demonstrates the exact condition under which that mechanism cannot help.
 
-The four `MBOARD-*` chips are now registered together in `project.yaml`, so the saved project exposes the same MC-01 through MC-04 sequence that the execution model and benchmark runner use.
-
+The four `MBOARD-*` chips are registered together in the CPU-evolution project collection, so the editor and CLI select the same architectural sequence that is measured here.
 
 === Current implemented boundary
 
@@ -533,8 +524,8 @@ The runner output used above is:
 independent private work
 MC-01  cycles=55  contention=0  parallel=12  waits=0/0  A=12/20
 MC-02  cycles=61  contention=6  parallel=0   waits=0/6  A=12/14
-MC-03  cycles=61  contention=6  parallel=0   waits=0/6  A=12/14
-MC-04  cycles=61  contention=6  parallel=0   waits=0/6  A=12/14
+MC-03  cycles=61  contention=6  parallel=0   waits=6/0  A=12/14
+MC-04  cycles=61  contention=6  parallel=0   waits=6/0  A=12/14
 
 shared producer / consumer
 MC-01  cycles=68  contention=0  parallel=0   waits=0/0  A=42/0
@@ -545,14 +536,14 @@ MC-04  cycles=68  contention=0  parallel=0   waits=0/0  A=42/42
 different-bank streams
 MC-01  cycles=146 contention=0  parallel=24  waits=0/0  A=42/0
 MC-02  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
-MC-03  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+MC-03  cycles=152 contention=6  parallel=0   waits=6/0  A=42/56
 MC-04  cycles=146 contention=0  parallel=24  waits=0/0  A=42/56
 
 same-bank streams
 MC-01  cycles=146 contention=0  parallel=24  waits=0/0  A=42/0
 MC-02  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
-MC-03  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
-MC-04  cycles=152 contention=6  parallel=0   waits=0/6  A=42/56
+MC-03  cycles=152 contention=6  parallel=0   waits=6/0  A=42/56
+MC-04  cycles=152 contention=6  parallel=0   waits=6/0  A=42/56
 ```
 
 These numbers are claims about this explicit model and these exact programs. They are not generalized performance claims about commercial multiprocessors.

@@ -1160,10 +1160,17 @@ void multicpu_execution_test() {
         RAM>A
         HALT
     )");
+    const auto fixed_port=run(dls::MulticpuStage::SharedFixedPriority,bank0,bank1);
     const auto single_port=run(dls::MulticpuStage::SharedRoundRobin,bank0,bank1);
     const auto different_banks=run(dls::MulticpuStage::SharedBanked,bank0,bank1);
     const auto same_bank=run(dls::MulticpuStage::SharedBanked,bank0,bank0_again);
-    check(single_port.metrics().contention_cycles>0 && single_port.core_metrics(1).arbitration_wait_cycles>0,
+    check(fixed_port.core_metrics(0).arbitration_wait_cycles==0 &&
+          fixed_port.core_metrics(1).arbitration_wait_cycles>0 &&
+          single_port.core_metrics(0).arbitration_wait_cycles>0 &&
+          single_port.core_metrics(1).arbitration_wait_cycles==0,
+          "round-robin turn state removes the hard-wired CPU-0 tie preference");
+    check(single_port.metrics().contention_cycles>0 &&
+          single_port.core_metrics(0).arbitration_wait_cycles+single_port.core_metrics(1).arbitration_wait_cycles>0,
           "one shared port measures contention and loser wait cycles");
     check(different_banks.metrics().parallel_memory_service_cycles==
               static_cast<std::uint64_t>(dls::MulticpuExecution::capacitor_ram_service_cycles),

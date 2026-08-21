@@ -117,7 +117,9 @@ void MulticpuExecution::reset() {
         cores_[1].state.data = cores_[0].program.data;
     }
     ports_ = {};
-    next_priority_ = {0, 0};
+    // A deterministic power-on turn of CPU 1 makes the first tie visibly
+    // different from fixed CPU-0 priority; every completed grant rotates it.
+    next_priority_ = {1, 1};
     system_cycles_ = 0;
     contention_cycles_ = 0;
     parallel_memory_service_cycles_ = 0;
