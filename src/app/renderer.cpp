@@ -6,7 +6,6 @@
 #include <cctype>
 #include <cstddef>
 #include <iostream>
-#include <stdexcept>
 
 namespace dls::app {
 namespace {
@@ -78,7 +77,7 @@ DecodedCodepoint decode_utf8(std::string_view text, std::size_t offset) noexcept
 
 } // namespace
 
-Renderer2D::Renderer2D() {
+Renderer2D::Renderer2D(RenderDevice& device) : device_(device) {
     vertices_.reserve(6 * 65536);
     const bool ui_loaded = ui_font_.load_ui();
     const bool mono_loaded = mono_font_.load_mono();
@@ -87,16 +86,11 @@ Renderer2D::Renderer2D() {
     if (!mono_loaded && ui_loaded) std::cerr << "DLS: monospace font unavailable; program view uses UI font.\n";
 }
 
-Renderer2D::Renderer2D(RenderDevice& device) : Renderer2D() {
-    device_ = &device;
-}
-
 void Renderer2D::begin(int width, int height) {
-    if (!device_) throw std::runtime_error("Renderer2D has no RenderDevice");
     width_ = std::max(width, 1);
     height_ = std::max(height, 1);
     vertices_.clear();
-    device_->begin(width_, height_, {40.0F/255.0F, 40.0F/255.0F, 40.0F/255.0F, 1.0F});
+    device_.begin(width_, height_, {40.0F/255.0F, 40.0F/255.0F, 40.0F/255.0F, 1.0F});
 }
 
 void Renderer2D::triangle(float ax, float ay, float bx, float by, float cx, float cy, UiColor c) {
@@ -273,9 +267,8 @@ float Renderer2D::text_height(float scale, FontFace face) const noexcept {
 }
 
 void Renderer2D::flush() {
-    if (!device_) throw std::runtime_error("Renderer2D has no RenderDevice");
-    device_->draw(vertices_, ui_font_, mono_font_);
-    device_->finish();
+    device_.draw(vertices_, ui_font_, mono_font_);
+    device_.finish();
 }
 
 } // namespace dls::app

@@ -11,13 +11,9 @@ namespace dls::app {
 
 class Renderer2D {
 public:
-    Renderer2D();
     explicit Renderer2D(RenderDevice& device);
     Renderer2D(const Renderer2D&) = delete;
     Renderer2D& operator=(const Renderer2D&) = delete;
-
-    void set_device(RenderDevice& device) noexcept { device_ = &device; }
-    [[nodiscard]] bool has_device() const noexcept { return device_ != nullptr; }
 
     void begin(int width, int height);
     void rect(float x, float y, float w, float h, UiColor color);
@@ -41,7 +37,7 @@ private:
     std::vector<RenderVertex> vertices_;
     FontAtlas ui_font_;
     FontAtlas mono_font_;
-    RenderDevice* device_{};
+    RenderDevice& device_;
     int width_{};
     int height_{};
 
