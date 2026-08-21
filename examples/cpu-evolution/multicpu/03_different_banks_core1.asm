@@ -1,0 +1,15 @@
+; CPU 1 reads odd addresses: bank 1.
+LDI_A 0
+MAR_I 1
+RAM>B
+ADD
+MAR_I 3
+RAM>B
+ADD
+MAR_I 5
+RAM>B
+ADD
+MAR_I 7
+RAM>B
+ADD
+HALT

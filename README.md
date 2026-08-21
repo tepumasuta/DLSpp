@@ -67,6 +67,34 @@ Program and data memory are separate external blocks on every board. Both are ca
 
 ![Capacitor RAM](screenshots/ram.png)
 
+## Multicpu and shared-memory example
+
+The separate `MBOARD-*` evolution line keeps two copies of the literal CPU-01 core and its six-cycle capacitor program ROMs fixed while changing only data-memory topology:
+
+```text
+MC-01  two CPUs + two private capacitor data RAMs
+MC-02  one shared RAM + fixed CPU-0 priority
+MC-03  one shared RAM + retained round-robin turn
+MC-04  two interleaved, independently arbitrated RAM banks
+```
+
+The live editor inspector shows both cores, per-core retirement and arbitration wait, total contention, and cycles with two memory services progressing together. The checked-in different-bank workload takes 152 cycles through one port and 146 cycles through two banks; the same-bank workload remains at 152 cycles. Banking therefore helps only when the addresses select different banks.
+
+Each CPU boots a separately assembled static image. No OS or new assembly syntax is needed for the four implemented stages. Unimplemented mechanisms are kept out of the execution model rather than being implied by the diagrams.
+
+
+## Multicpu roadmap
+
+- [ ] Add an explicit atomic read-modify-write operation and uncontended/contended synchronization workloads.
+- [ ] Add private L1 data caches without coherence as an intentional stale-copy failure stage.
+- [ ] Add an explicit visibility/invalidation mechanism before naming a coherence protocol.
+- [ ] Implement MSI and measure ownership/invalidations on executable shared-data programs.
+- [ ] Extend MSI to MESI and measure cache-to-cache transfer opportunities.
+- [ ] Add a false-sharing workload only after cache-line coherence exists, with line-transfer/invalidation counters.
+- [ ] Compare shared and private L2 organizations under the same per-core programs.
+- [ ] Add NUMA placement and distinct local/remote access costs before using NUMA terminology in the model.
+- [ ] Add OS-facing scheduling/interrupt/context-switch machinery only when the experiment actually needs dynamic execution rather than static per-core images.
+
 ## Controls
 
 ```text
@@ -123,6 +151,22 @@ python3 examples/cpu-evolution/benchmark.py --cli build/dls_cli
 
 The benchmark programs are in `examples/cpu-evolution/benchmarks`.
 
+Two per-core assembly images can be run through one multicpu stage or benchmarked through all four:
+
+```bash
+./build/dls_cli run-multicpu \
+    examples/cpu-evolution 4 \
+    examples/cpu-evolution/multicpu/03_different_banks_core0.asm \
+    examples/cpu-evolution/multicpu/03_different_banks_core1.asm
+
+./build/dls_cli bench-multicpu \
+    examples/cpu-evolution \
+    examples/cpu-evolution/multicpu/04_same_bank_core0.asm \
+    examples/cpu-evolution/multicpu/04_same_bank_core1.asm
+
+python3 examples/cpu-evolution/multicpu_benchmark.py --cli build/dls_cli
+```
+
 ## Source layout
 
 ```text
@@ -132,10 +176,12 @@ src/app/                  editor and renderer
 examples/cpu-evolution/   YAML chips, boards, assembly programs and benchmark runner
 tests/                    simulator and headless renderer tests
 screenshots/              images used by this README
-cpu-evolution.typ         notes on circuits and the CPU stages
+cpu-evolution.typ         common signals-to-ISA construction
+fde-evolution.typ         detailed 16-stage CPU/FDE evolution
+multicpu-evolution.typ    detailed four-stage shared-memory evolution
 ```
 
-`cpu-evolution.typ` builds the machine from signal algebra and NAND through the ISA and all 16 architectures. Each stage gives its execution contract, measured favourable/unfavourable programs and the bottleneck that motivates the next design.
+The common Typst volume builds the machine from signal semantics through the ISA once. The FDE volume starts at that shared boundary and documents all 16 single-CPU architecture transitions. The multicpu volume starts from the same boundary, keeps two literal CPU-01 requesters fixed, and documents the four implemented shared-memory stages and their complete benchmark runs.
 
 ## Original project
 

@@ -972,6 +972,14 @@ int main(int argc,char** argv) {
             std::cout << "responsive UI snapshots rendered\n";
             return 0;
         }
+        if(mode=="multicpu-proof") {
+            render_one(project_dir,out_dir,"MBOARD-01-DUAL-PRIVATE",1600,900);
+            render_one(project_dir,out_dir,"MBOARD-02-SHARED-FIXED",1600,900);
+            render_one(project_dir,out_dir,"MBOARD-03-SHARED-ROUND-ROBIN",1600,900);
+            render_one(project_dir,out_dir,"MBOARD-04-TWO-BANK",1600,900);
+            std::cout << "multicpu evolution snapshots rendered\n";
+            return 0;
+        }
         if(mode=="proof") {
             render_one(project_dir,out_dir,"E-CAPCELL1",1280,800);
             render_one(project_dir,out_dir,"E-CAPWORD4",1440,900);
@@ -1060,6 +1068,10 @@ int main(int argc,char** argv) {
         render_one(project_dir,out_dir,"BOARD-11-SUPERSCALAR2",1440,900);
         std::cerr << "BEGIN render_one\n";
         render_one(project_dir,out_dir,"BOARD-16-ROB-RETIREMENT",1920,1080);
+        std::cerr << "BEGIN render_one\n";
+        render_one(project_dir,out_dir,"MBOARD-01-DUAL-PRIVATE",1600,900);
+        std::cerr << "BEGIN render_one\n";
+        render_one(project_dir,out_dir,"MBOARD-04-TWO-BANK",1600,900);
         std::cerr << "BEGIN render_one\n";
         render_one(project_dir,out_dir,"CPU-16-ROB-RETIREMENT",1920,1080);
         std::cerr << "BEGIN render_one\n";

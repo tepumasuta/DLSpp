@@ -2,6 +2,7 @@
 
 #include "dls/project.hpp"
 #include "dls/execution.hpp"
+#include "dls/multicpu_execution.hpp"
 #include "dls/simulator.hpp"
 #include "renderer.hpp"
 #include "render_device.hpp"
@@ -83,7 +84,10 @@ private:
     ChipDescription* chip_{};
     std::unique_ptr<Simulator> simulator_;
     ProgramImage program_{default_demo_program()};
+    std::array<ProgramImage,MulticpuExecution::core_count> multicpu_programs_{
+        default_demo_program(),default_demo_program()};
     std::optional<CpuExecution> execution_;
+    std::optional<MulticpuExecution> multicpu_execution_;
     bool comparison_mode_{};
     std::optional<CpuExecution> comparison_previous_;
     std::optional<CpuExecution> comparison_current_;

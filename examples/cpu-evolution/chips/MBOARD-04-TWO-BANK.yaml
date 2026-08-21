@@ -1,0 +1,52 @@
+format: dls-chip
+version: 1
+name: MBOARD-04-TWO-BANK
+short_name: 'MC-04 2 BANKS'
+description: 'Address bit 0 interleaves shared data across two independently arbitrated capacitor-RAM banks. Different-bank traffic overlaps; same-bank traffic still conflicts.'
+math_model: 'bank(a) = a mod 2; parallel iff bank(a0) != bank(a1); each selected bank has six-cycle service'
+symbol: {colour: [0.24, 0.46, 0.29, 1], size: [4, 3], name_location: centre}
+layout:
+  model: multicpu-two-bank-v1
+pins:
+  inputs:
+    - {name: CLOCK, id: 400400001, position: [-18, 0], bits: 1, colour: yellow, value_display: 0}
+  outputs:
+    - {name: PC0, id: 400400002, position: [19, 8], bits: 8, colour: white, value_display: 1}
+    - {name: ACC0, id: 400400003, position: [19, 6], bits: 8, colour: blue, value_display: 1}
+    - {name: WAIT0, id: 400400004, position: [19, 4], bits: 1, colour: orange, value_display: 0}
+    - {name: PC1, id: 400400005, position: [19, -4], bits: 8, colour: white, value_display: 1}
+    - {name: ACC1, id: 400400006, position: [19, -6], bits: 8, colour: blue, value_display: 1}
+    - {name: WAIT1, id: 400400007, position: [19, -8], bits: 1, colour: orange, value_display: 0}
+components:
+  - {id: 400401000, chip: CPU-01-LITERAL-FDE, label: 'CPU 0', semantic: cpu0.core, implementation: CPU-01-LITERAL-FDE, position: [-8, 7]}
+  - {id: 400401001, chip: E-CAP-PROGRAM-ROM, label: 'ROM 0', semantic: cpu0.program_rom, implementation: E-CAP-PROGRAM-ROM, position: [-16, 7]}
+  - {id: 400401010, chip: CPU-01-LITERAL-FDE, label: 'CPU 1', semantic: cpu1.core, implementation: CPU-01-LITERAL-FDE, position: [-8, -7]}
+  - {id: 400401011, chip: E-CAP-PROGRAM-ROM, label: 'ROM 1', semantic: cpu1.program_rom, implementation: E-CAP-PROGRAM-ROM, position: [-16, -7]}
+  - {id: 400401020, chip: E-MEM-BANK-ROUTER2, label: 'A[0] BANK ROUTER', semantic: memory.bank_router, implementation: E-MEM-BANK-ROUTER2, position: [1, 0]}
+  - {id: 400401021, chip: E-CAP-DATA-RAM256X8, label: 'BANK 0 EVEN', semantic: memory.bank0, implementation: 'E-CAP-DATA-RAM256X8:even', position: [12, 6]}
+  - {id: 400401022, chip: E-CAP-DATA-RAM256X8, label: 'BANK 1 ODD', semantic: memory.bank1, implementation: 'E-CAP-DATA-RAM256X8:odd', position: [12, -6]}
+wires:
+  - from: {owner: 400401001, pin: 100000244}
+    to: {owner: 400401000, pin: 100000300}
+    connection: 0
+    points: [[-13.6, 7], [-12.8, 7], [-12.8, 11.89], [-12, 11.89]]
+  - from: {owner: 400401011, pin: 100000244}
+    to: {owner: 400401010, pin: 100000300}
+    connection: 0
+    points: [[-13.6, -7], [-12.8, -7], [-12.8, -2.11], [-12, -2.11]]
+  - from: {owner: 400401000, pin: 213100017}
+    to: {owner: 400401020, pin: 400030002}
+    connection: 0
+    points: [[-4, 4.904286], [-3.2, 4.904286], [-3.2, 1.586667], [-2.5, 1.586667]]
+  - from: {owner: 400401010, pin: 213100017}
+    to: {owner: 400401020, pin: 400030006}
+    connection: 0
+    points: [[-4, -9.095714], [-3.2, -9.095714], [-3.2, -0.226667], [-2.5, -0.226667]]
+  - from: {owner: 400401020, pin: 400030011}
+    to: {owner: 400401021, pin: 213020001}
+    connection: 0
+    points: [[4.5, 2.04], [5.2, 2.04], [5.2, 8.19], [9.2, 8.19]]
+  - from: {owner: 400401020, pin: 400030012}
+    to: {owner: 400401022, pin: 213020001}
+    connection: 0
+    points: [[4.5, 1.224], [6, 1.224], [6, -3.81], [9.2, -3.81]]

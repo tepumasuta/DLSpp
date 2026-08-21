@@ -22,6 +22,7 @@ add_library(dls_core
     src/core/simulator.cpp
     src/core/instruction_memory.cpp
     src/core/execution.cpp
+    src/core/multicpu_execution.cpp
 )
 target_include_directories(dls_core PUBLIC include)
 

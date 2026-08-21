@@ -1,0 +1,59 @@
+format: dls-chip
+version: 1
+name: MBOARD-01-DUAL-PRIVATE
+short_name: 'MC-01 PRIVATE'
+description: 'Two identical literal F/D/E CPUs. Each has a private capacitor program ROM and private capacitor data RAM, so independent tasks overlap but cannot communicate.'
+math_model: 'T_system = max(T_cpu0,T_cpu1); M0 and M1 are disjoint; each memory access takes six service cycles'
+symbol: {colour: [0.18, 0.42, 0.58, 1], size: [4, 3], name_location: centre}
+layout:
+  model: multicpu-dual-private-v1
+pins:
+  inputs:
+    - {name: CLOCK, id: 400100001, position: [-18, 0], bits: 1, colour: yellow, value_display: 0}
+  outputs:
+    - {name: PC0, id: 400100002, position: [18, 7], bits: 8, colour: white, value_display: 1}
+    - {name: ACC0, id: 400100003, position: [18, 5], bits: 8, colour: blue, value_display: 1}
+    - {name: WAIT0, id: 400100004, position: [18, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: PC1, id: 400100005, position: [18, -3], bits: 8, colour: white, value_display: 1}
+    - {name: ACC1, id: 400100006, position: [18, -5], bits: 8, colour: blue, value_display: 1}
+    - {name: WAIT1, id: 400100007, position: [18, -7], bits: 1, colour: orange, value_display: 0}
+components:
+  - {id: 400101000, chip: CPU-01-LITERAL-FDE, label: 'CPU 0', semantic: cpu0.core, implementation: CPU-01-LITERAL-FDE, position: [-2, 7]}
+  - {id: 400101001, chip: E-CAP-PROGRAM-ROM, label: 'ROM 0', semantic: cpu0.program_rom, implementation: E-CAP-PROGRAM-ROM, position: [-11, 7]}
+  - {id: 400101002, chip: E-CAP-DATA-RAM256X8, label: 'RAM 0', semantic: cpu0.data_ram, implementation: E-CAP-DATA-RAM256X8, position: [9, 7]}
+  - {id: 400101010, chip: CPU-01-LITERAL-FDE, label: 'CPU 1', semantic: cpu1.core, implementation: CPU-01-LITERAL-FDE, position: [-2, -7]}
+  - {id: 400101011, chip: E-CAP-PROGRAM-ROM, label: 'ROM 1', semantic: cpu1.program_rom, implementation: E-CAP-PROGRAM-ROM, position: [-11, -7]}
+  - {id: 400101012, chip: E-CAP-DATA-RAM256X8, label: 'RAM 1', semantic: cpu1.data_ram, implementation: E-CAP-DATA-RAM256X8, position: [9, -7]}
+wires:
+  - from: {owner: 400101001, pin: 100000244}
+    to: {owner: 400101000, pin: 100000300}
+    connection: 0
+    points: [[-8.6, 7], [-6.8, 7], [-6.8, 11.89], [-6, 11.89]]
+  - from: {owner: 400101011, pin: 100000244}
+    to: {owner: 400101010, pin: 100000300}
+    connection: 0
+    points: [[-8.6, -7], [-6.8, -7], [-6.8, -2.11], [-6, -2.11]]
+  - from: {owner: 400101000, pin: 213100017}
+    to: {owner: 400101002, pin: 213020001}
+    connection: 0
+    points: [[2, 4.904286], [3.5, 4.904286], [3.5, 9.19], [6.2, 9.19]]
+  - from: {owner: 400101000, pin: 213100018}
+    to: {owner: 400101002, pin: 213020002}
+    connection: 0
+    points: [[2, 3.507143], [4.3, 3.507143], [4.3, 7.73], [6.2, 7.73]]
+  - from: {owner: 400101000, pin: 213100019}
+    to: {owner: 400101002, pin: 213020003}
+    connection: 0
+    points: [[2, 2.11], [5.1, 2.11], [5.1, 6.27], [6.2, 6.27]]
+  - from: {owner: 400101010, pin: 213100017}
+    to: {owner: 400101012, pin: 213020001}
+    connection: 0
+    points: [[2, -9.095714], [3.5, -9.095714], [3.5, -4.81], [6.2, -4.81]]
+  - from: {owner: 400101010, pin: 213100018}
+    to: {owner: 400101012, pin: 213020002}
+    connection: 0
+    points: [[2, -10.492857], [4.3, -10.492857], [4.3, -6.27], [6.2, -6.27]]
+  - from: {owner: 400101010, pin: 213100019}
+    to: {owner: 400101012, pin: 213020003}
+    connection: 0
+    points: [[2, -11.89], [5.1, -11.89], [5.1, -7.73], [6.2, -7.73]]
