@@ -3,6 +3,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace dls::gl {
 
@@ -51,6 +52,40 @@ void (*BindTextureUnit)(GLuint, GLuint){};
 
 namespace {
 
+class ShaderHandle {
+public:
+    explicit ShaderHandle(GLuint value) noexcept : value_(value) {}
+    ~ShaderHandle() {
+        if (value_) DeleteShader(value_);
+    }
+
+    ShaderHandle(const ShaderHandle&) = delete;
+    ShaderHandle& operator=(const ShaderHandle&) = delete;
+
+    [[nodiscard]] GLuint get() const noexcept { return value_; }
+    [[nodiscard]] GLuint release() noexcept { return std::exchange(value_, 0); }
+
+private:
+    GLuint value_{};
+};
+
+class ProgramHandle {
+public:
+    explicit ProgramHandle(GLuint value) noexcept : value_(value) {}
+    ~ProgramHandle() {
+        if (value_) DeleteProgram(value_);
+    }
+
+    ProgramHandle(const ProgramHandle&) = delete;
+    ProgramHandle& operator=(const ProgramHandle&) = delete;
+
+    [[nodiscard]] GLuint get() const noexcept { return value_; }
+    [[nodiscard]] GLuint release() noexcept { return std::exchange(value_, 0); }
+
+private:
+    GLuint value_{};
+};
+
 template<class T>
 void load_one(T& out, Loader loader, const char* name) {
     out = reinterpret_cast<T>(loader(name));
@@ -58,23 +93,24 @@ void load_one(T& out, Loader loader, const char* name) {
 }
 
 GLuint compile_shader(GLenum type, std::string_view source) {
-    const GLuint shader = CreateShader(type);
+    ShaderHandle shader{CreateShader(type)};
+    if (!shader.get()) throw std::runtime_error("OpenGL could not create shader");
+
     const GLchar* src = source.data();
     const GLint length = static_cast<GLint>(source.size());
-    ShaderSource(shader, 1, &src, &length);
-    CompileShader(shader);
+    ShaderSource(shader.get(), 1, &src, &length);
+    CompileShader(shader.get());
 
     GLint ok{};
-    GetShaderiv(shader, COMPILE_STATUS, &ok);
+    GetShaderiv(shader.get(), COMPILE_STATUS, &ok);
     if (!ok) {
         std::string log(4096, '\0');
         GLsizei used{};
-        GetShaderInfoLog(shader, static_cast<GLsizei>(log.size()), &used, log.data());
-        DeleteShader(shader);
+        GetShaderInfoLog(shader.get(), static_cast<GLsizei>(log.size()), &used, log.data());
         log.resize(static_cast<std::size_t>(used));
         throw std::runtime_error("OpenGL shader compile failed: " + log);
     }
-    return shader;
+    return shader.release();
 }
 
 void debug_message(
@@ -168,26 +204,25 @@ std::string_view shading_language_version_string() {
 }
 
 GLuint compile_program(std::string_view vertex_source, std::string_view fragment_source) {
-    const GLuint vs = compile_shader(VERTEX_SHADER, vertex_source);
-    const GLuint fs = compile_shader(FRAGMENT_SHADER, fragment_source);
-    const GLuint program = CreateProgram();
-    AttachShader(program, vs);
-    AttachShader(program, fs);
-    LinkProgram(program);
-    DeleteShader(vs);
-    DeleteShader(fs);
+    ShaderHandle vertex_shader{compile_shader(VERTEX_SHADER, vertex_source)};
+    ShaderHandle fragment_shader{compile_shader(FRAGMENT_SHADER, fragment_source)};
+    ProgramHandle program{CreateProgram()};
+    if (!program.get()) throw std::runtime_error("OpenGL could not create program");
+
+    AttachShader(program.get(), vertex_shader.get());
+    AttachShader(program.get(), fragment_shader.get());
+    LinkProgram(program.get());
 
     GLint ok{};
-    GetProgramiv(program, LINK_STATUS, &ok);
+    GetProgramiv(program.get(), LINK_STATUS, &ok);
     if (!ok) {
         std::string log(4096, '\0');
         GLsizei used{};
-        GetProgramInfoLog(program, static_cast<GLsizei>(log.size()), &used, log.data());
-        DeleteProgram(program);
+        GetProgramInfoLog(program.get(), static_cast<GLsizei>(log.size()), &used, log.data());
         log.resize(static_cast<std::size_t>(used));
         throw std::runtime_error("OpenGL program link failed: " + log);
     }
-    return program;
+    return program.release();
 }
 
 } // namespace dls::gl

@@ -7,6 +7,7 @@
 #include <cstring>
 #include <filesystem>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -292,22 +293,23 @@ bool FontAtlas::load(bool mono) {
     if (!ft.valid() || !font_path) return false;
 
     FT_Library library{};
-    if (ft.init(&library) != 0 || !library) return false;
+    const FT_Error library_error = ft.init(&library);
+    std::unique_ptr<FT_LibraryRec_, FreeTypeApi::DoneLibrary> library_owner{
+        library,
+        ft.done_library,
+    };
+    if (library_error != 0 || !library_owner) return false;
+
     FT_Face face{};
-    if (ft.new_face(library, font_path->c_str(), 0, &face) != 0 || !face) {
-        ft.done_library(library);
-        return false;
-    }
+    const FT_Error face_error = ft.new_face(library_owner.get(), font_path->c_str(), 0, &face);
+    std::unique_ptr<FT_FaceRec_, FreeTypeApi::DoneFace> face_owner{face, ft.done_face};
+    if (face_error != 0 || !face_owner) return false;
 
     constexpr int pixel_height = 64;
     constexpr int atlas_w = 2048;
     constexpr int atlas_h = 1024;
     constexpr int pad = 8;
-    if (ft.set_pixel_sizes(face, 0, pixel_height) != 0) {
-        ft.done_face(face);
-        ft.done_library(library);
-        return false;
-    }
+    if (ft.set_pixel_sizes(face_owner.get(), 0, pixel_height) != 0) return false;
 
     glyphs_ = {};
     pixels_.assign(static_cast<std::size_t>(atlas_w * atlas_h), 0);
@@ -328,8 +330,8 @@ bool FontAtlas::load(bool mono) {
     codepoints.push_back(0x2014U); // em dash
 
     for (const unsigned int code : codepoints) {
-        if (ft.load_char(face, code, FT_LOAD_RENDER) != 0 || !face->glyph) continue;
-        const FT_GlyphSlot slot = face->glyph;
+        if (ft.load_char(face_owner.get(), code, FT_LOAD_RENDER) != 0 || !face_owner->glyph) continue;
+        const FT_GlyphSlot slot = face_owner->glyph;
         const int gw = static_cast<int>(slot->bitmap.width);
         const int gh = static_cast<int>(slot->bitmap.rows);
         if (pen_x + gw + pad >= atlas_w) {
@@ -363,9 +365,6 @@ bool FontAtlas::load(bool mono) {
         pen_x += gw + pad;
         row_h = std::max(row_h, gh);
     }
-
-    ft.done_face(face);
-    ft.done_library(library);
 
     raster_height_ = static_cast<float>(pixel_height);
     ascent_ = max_ascent > 0.0F ? max_ascent : static_cast<float>(pixel_height) * 0.80F;

@@ -86,6 +86,13 @@ if(DLS_BUILD_TESTS)
         DLS_TEST_PROJECT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples/cpu-evolution"
     )
     add_test(NAME dls_tests COMMAND dls_tests)
+
+    add_executable(dls_gl_tests
+        tests/gl_tests.cpp
+        src/app/gl.cpp
+    )
+    target_include_directories(dls_gl_tests PRIVATE src/app)
+    add_test(NAME dls_gl_tests COMMAND dls_gl_tests)
 endif()
 
 if(DLS_BUILD_RENDER_TESTS)
