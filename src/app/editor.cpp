@@ -494,6 +494,14 @@ std::string fit_text(Renderer2D& renderer, std::string text, float scale, float 
 }
 
 std::string browser_label(const ChipDescription* chip, std::string_view fallback) {
+    if(const auto stage=multicpu_stage_from_chip_name(fallback)) {
+        switch(*stage) {
+            case MulticpuStage::DualPrivateMemory: return "MC-01 Dual private RAM";
+            case MulticpuStage::SharedFixedPriority: return "MC-02 Shared / fixed priority";
+            case MulticpuStage::SharedRoundRobin: return "MC-03 Shared / round robin";
+            case MulticpuStage::SharedBanked: return "MC-04 Two-bank shared RAM";
+        }
+    }
     if(const auto architecture=architecture_from_chip_name(fallback)) {
         switch(*architecture) {
             case ArchitectureKind::LiteralFde: return "01 Literal F/D/E";
@@ -516,7 +524,7 @@ std::string browser_label(const ChipDescription* chip, std::string_view fallback
     }
     if(chip && !chip->short_name.empty()) return chip->short_name;
     std::string name{fallback};
-    for(const std::string_view prefix:{"FOUNDATION-","BOARD-","CPU-"}) {
+    for(const std::string_view prefix:{"FOUNDATION-","MBOARD-","BOARD-","CPU-"}) {
         if(starts_with_icase(name,prefix)) {
             name.erase(0,prefix.size());
             std::replace(name.begin(),name.end(),'-',' ');
@@ -887,6 +895,17 @@ Editor::Editor(GLFWwindow* window, Project project, std::string initial_chip, Re
         source << input.rdbuf();
         program_ = assemble_program(source.str());
     }
+    const std::array multicpu_paths{
+        project_.directory() / "multicpu/03_different_banks_core0.asm",
+        project_.directory() / "multicpu/03_different_banks_core1.asm",
+    };
+    for(std::size_t core=0;core<multicpu_paths.size();++core) {
+        if(std::ifstream input{multicpu_paths[core]}) {
+            std::ostringstream source;
+            source << input.rdbuf();
+            multicpu_programs_[core]=assemble_program(source.str());
+        }
+    }
     if (initial_chip.empty()) {
         auto names=project_.chips().names();
         if (names.empty()) throw std::runtime_error("project has no custom chips");
@@ -940,6 +959,16 @@ std::optional<int> Editor::root_clock_pin() const {
 }
 
 void Editor::rebuild_execution() {
+    const auto multicpu_stage = multicpu_stage_from_chip_name(current_chip_name_);
+    if (multicpu_stage) {
+        execution_.reset();
+        if (!multicpu_execution_ || multicpu_execution_->stage() != *multicpu_stage)
+            multicpu_execution_.emplace(*multicpu_stage,multicpu_programs_);
+        if (const auto clock = root_clock_pin()) simulator_->set_root_input(*clock,SignalValue::low(1));
+        clock_accumulator_ = 0.0;
+        return;
+    }
+    multicpu_execution_.reset();
     const auto architecture = architecture_from_chip_name(current_chip_name_);
     if (!architecture) {
         execution_.reset();
@@ -1063,6 +1092,13 @@ void Editor::half_clock() {
         comparison_half(true,true);
         return;
     }
+    if (multicpu_execution_) {
+        multicpu_execution_->half_step();
+        if (const auto clock = root_clock_pin()) {
+            simulator_->set_root_input(*clock,SignalValue::from_unsigned(multicpu_execution_->clock_high()?1U:0U,1));
+        }
+        return;
+    }
     if (!execution_) {
         simulator_->step();
         return;
@@ -1078,11 +1114,12 @@ void Editor::cycle_clock() {
         comparison_cycle(true,true);
         return;
     }
-    if (!execution_) {
+    if (!execution_ && !multicpu_execution_) {
         simulator_->step();
         return;
     }
-    if (execution_->clock_high()) half_clock();
+    const bool clock_high=execution_?execution_->clock_high():multicpu_execution_->clock_high();
+    if (clock_high) half_clock();
     half_clock();
     half_clock();
 }
@@ -1093,8 +1130,16 @@ void Editor::instruction_clock() {
         if (comparison_current_) comparison_current_->instruction();
         return;
     }
-    if (!execution_) {
+    if (!execution_ && !multicpu_execution_) {
         simulator_->step();
+        return;
+    }
+    if(multicpu_execution_) {
+        const auto before=multicpu_execution_->core_metrics(0).retired+multicpu_execution_->core_metrics(1).retired;
+        int guard=0;
+        while(!multicpu_execution_->halted() &&
+              multicpu_execution_->core_metrics(0).retired+multicpu_execution_->core_metrics(1).retired==before &&
+              guard++<1024) cycle_clock();
         return;
     }
     const auto before = execution_->retired();
@@ -1110,9 +1155,10 @@ void Editor::reset_execution() {
     }
     simulator_->reset();
     if (execution_) execution_->reset();
+    if (multicpu_execution_) multicpu_execution_->reset();
     if (const auto clock = root_clock_pin()) simulator_->set_root_input(*clock, SignalValue::low(1));
     clock_accumulator_ = 0.0;
-    set_status("CPU RESET");
+    set_status(multicpu_execution_?"MULTICPU RESET":"CPU RESET");
 }
 
 void Editor::on_char(unsigned int codepoint) {
@@ -1129,7 +1175,7 @@ float Editor::sidebar_max_scroll() const {
     std::size_t foundations=0,boards=0,cpus=0,blocks=0;
     for(const auto& name:project_.chips().names()) {
         if(starts_with_icase(name,"FOUNDATION-")) ++foundations;
-        else if(starts_with_icase(name,"BOARD")) ++boards;
+        else if(starts_with_icase(name,"BOARD") || starts_with_icase(name,"MBOARD")) ++boards;
         else if(starts_with_icase(name,"CPU")) ++cpus;
         else ++blocks;
     }
@@ -1452,10 +1498,37 @@ UiColor Editor::signal_color(const SignalValue& signal) const {
 
 
 std::optional<SignalValue> Editor::model_signal_for_name(std::string_view name, int width) const {
-    if (!execution_) return std::nullopt;
     const auto n=lower(name);
-    const auto& st=execution_->state();
     auto value=[&](std::uint16_t v){return SignalValue::from_unsigned(v,std::clamp(width,1,16));};
+    if(multicpu_execution_) {
+        if(n=="clock" || n=="clk") return value(multicpu_execution_->clock_high()?1U:0U);
+        if(n.empty() || (n.back()!='0' && n.back()!='1')) return std::nullopt;
+        const auto core=static_cast<std::size_t>(n.back()-'0');
+        const auto signal=n.substr(0,n.size()-1);
+        const auto& st=multicpu_execution_->state(core);
+        if(signal=="pc" || signal=="rom_addr") return value(st.pc);
+        if(signal=="a" || signal=="acc" || signal=="arch_a" || signal=="arch acc") return value(st.a);
+        if(signal=="b") return value(st.b);
+        if(signal=="mar" || signal=="ram_address") return value(st.ram_address);
+        if(signal=="ram_addr") return value(multicpu_execution_->memory_request_address(core));
+        if(signal=="ram_rdata" || signal=="ram_data" || signal=="ram_dout")
+            return value(multicpu_execution_->data_memory_byte(core,multicpu_execution_->memory_request_address(core)));
+        if(signal=="ram_wdata" || signal=="ram_din") return value(multicpu_execution_->memory_request_write_data(core));
+        if(signal=="ram_we") return value(multicpu_execution_->memory_request_write_enable(core)?1U:0U);
+        if(signal=="request" || signal=="req" || signal=="wait")
+            return value(multicpu_execution_->memory_request_active(core)?1U:0U);
+        if(signal=="ir" || signal=="instr") return value(signal=="instr"
+            ? multicpu_execution_->program(core).code[st.pc] : st.ir);
+        if(signal=="halt" || signal=="halted") return value(st.halted?1U:0U);
+        if(signal=="zero" || signal=="z") return value(st.zero?1U:0U);
+        const auto phase=multicpu_execution_->core_phase(core);
+        if(signal=="fetch") return value(phase=="CAP-ROM WAIT"?1U:0U);
+        if(signal=="decode") return value(phase=="DECODE"?1U:0U);
+        if(signal=="execute") return value((phase=="EXECUTE" || phase=="CAP-RAM REQUEST")?1U:0U);
+        return std::nullopt;
+    }
+    if (!execution_) return std::nullopt;
+    const auto& st=execution_->state();
     if(n=="pc") return value(st.pc);
     if(n=="a" || n=="acc" || n=="arch_a" || n=="arch acc") return value(st.a);
     if(n=="b") return value(st.b);
@@ -1471,15 +1544,23 @@ std::optional<SignalValue> Editor::model_signal_for_name(std::string_view name, 
 }
 
 std::optional<SignalValue> Editor::model_signal_for_address(PinAddress address) const {
-    if(!execution_) return std::nullopt;
+    if(!execution_ && !multicpu_execution_) return std::nullopt;
     if(address.pin_id==0){
         for(const auto& p:chip_->input_pins) if(p.id==address.pin_owner_id) if(auto v=model_signal_for_name(p.name,p.bit_count)) return v;
         for(const auto& p:chip_->output_pins) if(p.id==address.pin_owner_id) if(auto v=model_signal_for_name(p.name,p.bit_count)) return v;
     }
     for(const auto& sub:chip_->subchips) if(sub.id==address.pin_owner_id){
         const auto type=type_description(sub.name); if(!type) return std::nullopt;
-        for(const auto& p:type->output_pins) if(p.id==address.pin_id) if(auto v=model_signal_for_name(p.name,p.bit_count)) return v;
-        for(const auto& p:type->input_pins) if(p.id==address.pin_id) if(auto v=model_signal_for_name(p.name,p.bit_count)) return v;
+        std::string suffix;
+        if(multicpu_execution_) {
+            const auto semantic=lower(semantic_identity(sub));
+            if(semantic.starts_with("cpu0")) suffix="0";
+            else if(semantic.starts_with("cpu1")) suffix="1";
+        }
+        for(const auto& p:type->output_pins) if(p.id==address.pin_id)
+            if(auto v=model_signal_for_name(p.name+suffix,p.bit_count)) return v;
+        for(const auto& p:type->input_pins) if(p.id==address.pin_id)
+            if(auto v=model_signal_for_name(p.name+suffix,p.bit_count)) return v;
     }
     return std::nullopt;
 }
@@ -1771,7 +1852,7 @@ bool Editor::handle_ui_click(Vec2 screen) {
         std::vector<std::string> foundations,boards,cpus,blocks;
         for (const auto& name:names) {
             if (starts_with_icase(name,"FOUNDATION-")) foundations.push_back(name);
-            else if (starts_with_icase(name,"BOARD")) boards.push_back(name);
+            else if (starts_with_icase(name,"BOARD") || starts_with_icase(name,"MBOARD")) boards.push_back(name);
             else if (starts_with_icase(name,"CPU")) cpus.push_back(name);
             else blocks.push_back(name);
         }
@@ -2114,7 +2195,7 @@ void Editor::update_input(double) {
 }
 void Editor::update_simulation(double dt) {
     if(!running_ || show_help_ || palette_open_) return;
-    if (execution_) {
+    if (execution_ || multicpu_execution_) {
         // Two half-edges make one architectural clock. Keeping the half edges
         // explicit means the gate circuit and the architecture trace advance
         // together and the user can stop on either level.
@@ -3049,10 +3130,11 @@ void Editor::draw_topbar() {
     const bool can_compare=architecture && *architecture!=ArchitectureKind::LiteralFde;
     draw_button(renderer_,t.compare,compact?"CMP":"COMPARE",comparison_mode_,can_compare);
     draw_button(renderer_,t.run,running_?"PAUSE":"RUN",running_);
-    draw_button(renderer_,t.half,"1/2",false,execution_.has_value());
-    draw_button(renderer_,t.cycle,compact?"CYC":"CYCLE",false,execution_.has_value());
-    draw_button(renderer_,t.inst,compact?"RET":"RETIRE",false,execution_.has_value());
-    draw_button(renderer_,t.reset,compact?"RST":"RESET",false,execution_.has_value());
+    const bool has_live_execution=execution_.has_value() || multicpu_execution_.has_value();
+    draw_button(renderer_,t.half,"1/2",false,has_live_execution);
+    draw_button(renderer_,t.cycle,compact?"CYC":"CYCLE",false,has_live_execution);
+    draw_button(renderer_,t.inst,compact?"RET":"RETIRE",false,has_live_execution);
+    draw_button(renderer_,t.reset,compact?"RST":"RESET",false,has_live_execution);
     draw_button(renderer_,t.help,compact?"?":"HELP");
     draw_button(renderer_,t.save,"SAVE");
 }
@@ -3069,7 +3151,7 @@ void Editor::draw_sidebar() {
     std::vector<std::string> foundations,boards,cpus,blocks;
     for (const auto& name:names) {
         if (starts_with_icase(name,"FOUNDATION-")) foundations.push_back(name);
-        else if (starts_with_icase(name,"BOARD")) boards.push_back(name);
+        else if (starts_with_icase(name,"BOARD") || starts_with_icase(name,"MBOARD")) boards.push_back(name);
         else if (starts_with_icase(name,"CPU")) cpus.push_back(name);
         else blocks.push_back(name);
     }
@@ -3476,6 +3558,53 @@ void Editor::draw_inspector() {
         }
         return;
     }
+    if(multicpu_execution_) {
+        const auto total=multicpu_execution_->metrics();
+        renderer_.text(x+14,execution_heading_y+24,
+                       fit_text(renderer_,std::string(multicpu_stage_name(multicpu_execution_->stage())),0.84F,inspector_width-28.0F),
+                       0.84F,accent);
+        renderer_.text(x+14,execution_heading_y+43,"TWO LIVE CPU-01 REQUESTERS",0.72F,good);
+        renderer_.text_mono(x+14,execution_heading_y+62,
+                            "CLK "+std::string(multicpu_execution_->clock_high()?"1":"0")+
+                            "  CYCLE "+std::to_string(total.system_cycles),0.78F,text_primary);
+        renderer_.text_mono(x+14,execution_heading_y+80,
+                            "CONT "+std::to_string(total.contention_cycles)+
+                            "  PAR "+std::to_string(total.parallel_memory_service_cycles),0.78F,text_dim);
+
+        float y=execution_heading_y+112.0F;
+        for(std::size_t core=0;core<MulticpuExecution::core_count;++core) {
+            const auto metrics=multicpu_execution_->core_metrics(core);
+            const auto& state=multicpu_execution_->state(core);
+            renderer_.line(x+14,y-8,x+inspector_width-14,y-8,1,panel_border);
+            renderer_.text(x+14,y,"CPU "+std::to_string(core),0.82F,core==0?accent:good);
+            renderer_.text(x+76,y,fit_text(renderer_,std::string(multicpu_execution_->core_phase(core)),0.74F,inspector_width-104.0F),
+                           0.74F,text_dim);
+            y+=22;
+            char registers[112]{};
+            std::snprintf(registers,sizeof(registers),"PC %02X  A %02X  B %02X  MAR %02X  %s",
+                          state.pc,state.a,state.b,state.ram_address,state.halted?"HALT":"RUN");
+            renderer_.text_mono(x+14,y,registers,0.76F,text_primary); y+=19;
+            renderer_.text_mono(x+14,y,
+                                "RET "+std::to_string(metrics.retired)+
+                                "  MEM "+std::to_string(metrics.memory_operations)+
+                                "  WAIT "+std::to_string(metrics.arbitration_wait_cycles),0.72F,text_dim); y+=19;
+            const auto instruction=multicpu_execution_->program(core).code[state.pc];
+            char current[112]{};
+            std::snprintf(current,sizeof(current),"%02X  %04X  %s",state.pc,instruction,
+                          disassemble_instruction(instruction).c_str());
+            renderer_.text_mono(x+14,y,fit_text(renderer_,current,0.70F,inspector_width-28.0F,FontFace::Mono),
+                                0.70F,core==0?accent:good); y+=27;
+        }
+        renderer_.line(x+14,y-8,x+inspector_width-14,y-8,1,panel_border);
+        renderer_.text(x+14,y,"MEMORY CONTRACT",0.78F,text_dim); y+=21;
+        const char* contract=multicpu_execution_->stage()==MulticpuStage::DualPrivateMemory
+            ? "2 PRIVATE PORTS / 6 CYCLES EACH"
+            : multicpu_execution_->stage()==MulticpuStage::SharedBanked
+                ? "2 INTERLEAVED BANKS / ADDRESS BIT 0"
+                : "1 SHARED PORT / 6 CYCLES";
+        renderer_.text_mono(x+14,y,fit_text(renderer_,contract,0.72F,inspector_width-28.0F,FontFace::Mono),0.72F,text_primary);
+        return;
+    }
     renderer_.text(x+14,topbar_height+194,fit_text(renderer_,"RMB INSPECTS; RMB AGAIN OPENS",0.80F,inspector_width-28.0F),0.80F,text_primary);
     renderer_.text(x+14,topbar_height+220,fit_text(renderer_,"BACK RETURNS TO THE PARENT CIRCUIT",0.76F,inspector_width-28.0F),0.76F,text_dim);
     renderer_.text(x+14,topbar_height+254,fit_text(renderer_,"PAUSE + STEP TO WATCH SIGNALS",0.80F,inspector_width-28.0F),0.80F,text_primary);
@@ -3501,6 +3630,10 @@ void Editor::draw_statusbar() {
              "  R"+std::to_string(comparison_current_->cycles())+(comparison_current_->clock_high()?".5":"");
     } else if(execution_) {
         sim+="  C"+std::to_string(execution_->cycles())+"  R"+std::to_string(execution_->retired());
+    } else if(multicpu_execution_) {
+        const auto metrics=multicpu_execution_->metrics();
+        const auto retired=multicpu_execution_->core_metrics(0).retired+multicpu_execution_->core_metrics(1).retired;
+        sim+="  C"+std::to_string(metrics.system_cycles)+"  R"+std::to_string(retired);
     } else {
         sim+="  F"+std::to_string(simulator_->frame());
     }
@@ -3518,7 +3651,7 @@ void Editor::draw_statusbar() {
         colour=accent;
     } else if(comparison_mode_) {
         message="C: exit compare   wheel/MMB: pane camera   step buttons: left/both/right";
-    } else if(execution_) {
+    } else if(execution_ || multicpu_execution_) {
         message="LMB input   RMB inspect/open   MMB pan   Space run   , half   . cycle   / retire";
     } else {
         message="LMB input   RMB inspect/open   MMB pan   wheel zoom   Home fit   F fullscreen";
@@ -3647,6 +3780,9 @@ void Editor::render_snapshot(int width, int height, bool show_help) {
     frame_all();
     if(execution_ && execution_->retired()==0){
         for(int i=0;i<512 && !execution_->halted();++i) execution_->instruction();
+    }
+    if(multicpu_execution_ && multicpu_execution_->core_metrics(0).retired+multicpu_execution_->core_metrics(1).retired==0) {
+        for(int i=0;i<64 && !multicpu_execution_->halted();++i) instruction_clock();
     }
     draw();
     show_help_=previous_help;

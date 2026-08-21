@@ -1,0 +1,47 @@
+format: dls-chip
+version: 1
+name: MBOARD-02-SHARED-FIXED
+short_name: 'MC-02 SHARED'
+description: 'Two CPU-01 requesters share one capacitor data RAM through a fixed-priority arbiter. Communication is possible; simultaneous demand serializes and favours CPU 0.'
+math_model: 'one owner at a time; grant0 = req0; grant1 = req1 AND NOT req0; service = six cycles'
+symbol: {colour: [0.47, 0.31, 0.18, 1], size: [4, 3], name_location: centre}
+layout:
+  model: multicpu-shared-fixed-v1
+pins:
+  inputs:
+    - {name: CLOCK, id: 400200001, position: [-18, 0], bits: 1, colour: yellow, value_display: 0}
+  outputs:
+    - {name: PC0, id: 400200002, position: [18, 7], bits: 8, colour: white, value_display: 1}
+    - {name: ACC0, id: 400200003, position: [18, 5], bits: 8, colour: blue, value_display: 1}
+    - {name: WAIT0, id: 400200004, position: [18, 3], bits: 1, colour: orange, value_display: 0}
+    - {name: PC1, id: 400200005, position: [18, -3], bits: 8, colour: white, value_display: 1}
+    - {name: ACC1, id: 400200006, position: [18, -5], bits: 8, colour: blue, value_display: 1}
+    - {name: WAIT1, id: 400200007, position: [18, -7], bits: 1, colour: orange, value_display: 0}
+components:
+  - {id: 400201000, chip: CPU-01-LITERAL-FDE, label: 'CPU 0', semantic: cpu0.core, implementation: CPU-01-LITERAL-FDE, position: [-6, 7]}
+  - {id: 400201001, chip: E-CAP-PROGRAM-ROM, label: 'ROM 0', semantic: cpu0.program_rom, implementation: E-CAP-PROGRAM-ROM, position: [-14, 7]}
+  - {id: 400201010, chip: CPU-01-LITERAL-FDE, label: 'CPU 1', semantic: cpu1.core, implementation: CPU-01-LITERAL-FDE, position: [-6, -7]}
+  - {id: 400201011, chip: E-CAP-PROGRAM-ROM, label: 'ROM 1', semantic: cpu1.program_rom, implementation: E-CAP-PROGRAM-ROM, position: [-14, -7]}
+  - {id: 400201020, chip: E-MEM-FIXED-PRIORITY, label: 'FIXED PRIORITY', semantic: memory.arbiter, implementation: E-MEM-FIXED-PRIORITY, position: [3, 0]}
+  - {id: 400201021, chip: E-CAP-DATA-RAM256X8, label: 'SHARED RAM', semantic: memory.shared_data_ram, implementation: E-CAP-DATA-RAM256X8, position: [12, 0]}
+wires:
+  - from: {owner: 400201001, pin: 100000244}
+    to: {owner: 400201000, pin: 100000300}
+    connection: 0
+    points: [[-11.6, 7], [-10.8, 7], [-10.8, 11.89], [-10, 11.89]]
+  - from: {owner: 400201011, pin: 100000244}
+    to: {owner: 400201010, pin: 100000300}
+    connection: 0
+    points: [[-11.6, -7], [-10.8, -7], [-10.8, -2.11], [-10, -2.11]]
+  - from: {owner: 400201000, pin: 213100017}
+    to: {owner: 400201020, pin: 400010002}
+    connection: 0
+    points: [[-2, 4.904286], [-1, 4.904286], [-1, 1.392222], [0, 1.392222]]
+  - from: {owner: 400201010, pin: 213100017}
+    to: {owner: 400201020, pin: 400010006}
+    connection: 0
+    points: [[-2, -9.095714], [-1, -9.095714], [-1, -0.198889], [0, -0.198889]]
+  - from: {owner: 400201020, pin: 400010013}
+    to: {owner: 400201021, pin: 213020001}
+    connection: 0
+    points: [[6, 0.596667], [7, 0.596667], [7, 2.19], [9.2, 2.19]]

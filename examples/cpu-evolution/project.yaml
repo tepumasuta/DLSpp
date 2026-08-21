@@ -36,6 +36,10 @@ chips:
   - BOARD-14-OUT-OF-ORDER
   - BOARD-15-MULTIPLE-UNITS
   - BOARD-16-ROB-RETIREMENT
+  - MBOARD-01-DUAL-PRIVATE
+  - MBOARD-02-SHARED-FIXED
+  - MBOARD-03-SHARED-ROUND-ROBIN
+  - MBOARD-04-TWO-BANK
   - CPU-01-LITERAL-FDE
   - CPU-02-MULTICYCLE
   - CPU-03-HARDWIRED-CONTROL
@@ -100,6 +104,9 @@ chips:
   - E-CAPBYTE8
   - E-CAPROW16X8
   - E-CAP-DATA-RAM256X8
+  - E-MEM-FIXED-PRIORITY
+  - E-MEM-ROUND-ROBIN
+  - E-MEM-BANK-ROUTER2
   - FOUNDATION-00-NAND
   - FOUNDATION-01-NOT
   - FOUNDATION-02-AND
@@ -126,6 +133,8 @@ stars:
   - name: FOUNDATIONS
     collection: true
   - name: 'RUN THESE'
+    collection: true
+  - name: 'MULTICPU EVOLUTION'
     collection: true
 collections:
   - name: FOUNDATIONS
@@ -183,6 +192,9 @@ collections:
       - E-CAPBYTE8
       - E-CAPROW16X8
       - E-CAP-DATA-RAM256X8
+      - E-MEM-FIXED-PRIORITY
+      - E-MEM-ROUND-ROBIN
+      - E-MEM-BANK-ROUTER2
     open: false
   - name: 'EVO DATAPATH'
     chips:
@@ -217,6 +229,13 @@ collections:
       - BOARD-14-OUT-OF-ORDER
       - BOARD-15-MULTIPLE-UNITS
       - BOARD-16-ROB-RETIREMENT
+    open: true
+  - name: 'MULTICPU EVOLUTION'
+    chips:
+      - MBOARD-01-DUAL-PRIVATE
+      - MBOARD-02-SHARED-FIXED
+      - MBOARD-03-SHARED-ROUND-ROBIN
+      - MBOARD-04-TWO-BANK
     open: true
   - name: 'CPU CORES'
     chips:

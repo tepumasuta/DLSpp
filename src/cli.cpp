@@ -1,6 +1,7 @@
 #include "dls/project.hpp"
 #include "dls/simulator.hpp"
 #include "dls/execution.hpp"
+#include "dls/multicpu_execution.hpp"
 
 #include <iomanip>
 #include <fstream>
@@ -21,11 +22,21 @@ void usage() {
               << "  dls_cli assemble <project> [program.asm]\n"
               << "  dls_cli run-arch <project> <1..16> [cycles]\n"
               << "  dls_cli run-program <project> <1..16> <program.asm> [max-cycles]\n"
-              << "  dls_cli bench-program <project> <program.asm> [max-cycles]\n";
+              << "  dls_cli bench-program <project> <program.asm> [max-cycles]\n"
+              << "  dls_cli run-multicpu <project> <1..4> <core0.asm> <core1.asm> [max-cycles]\n"
+              << "  dls_cli bench-multicpu <project> <core0.asm> <core1.asm> [max-cycles]\n";
 }
 
 void print_pin(std::string_view prefix, const dls::PinDescription& pin) {
     std::cout << "  " << prefix << " id=" << pin.id << " bits=" << pin.bit_count << " name='" << pin.name << "'\n";
+}
+
+dls::ProgramImage load_program(const std::filesystem::path& path) {
+    std::ifstream input{path};
+    if (!input) throw std::runtime_error("cannot open assembly source: " + path.string());
+    std::ostringstream source;
+    source << input.rdbuf();
+    return dls::assemble_program(source.str());
 }
 
 } // namespace
@@ -90,6 +101,69 @@ int main(int argc, char** argv) {
             }
             std::cout << std::dec << '\n';
             return 0;
+        }
+
+        if (command == "bench-multicpu") {
+            if (argc < 5) { usage(); return 2; }
+            const int max_cycles = argc >= 6 ? std::stoi(argv[5]) : 1000000;
+            if (max_cycles <= 0) throw std::runtime_error("max-cycles must be positive");
+            const auto core0=load_program(argv[3]);
+            const auto core1=load_program(argv[4]);
+            std::cout << "stage\thalted\tcycles\tcontention\tparallel\t"
+                         "c0_cycles\tc0_retired\tc0_mem\tc0_service\tc0_arb_wait\tc0_rom_wait\tc0_a\tc0_b\tc0_mar\t"
+                         "c1_cycles\tc1_retired\tc1_mem\tc1_service\tc1_arb_wait\tc1_rom_wait\tc1_a\tc1_b\tc1_mar\n";
+            for(int raw=1;raw<=4;++raw) {
+                dls::MulticpuExecution system(static_cast<dls::MulticpuStage>(raw),{core0,core1});
+                while(!system.halted() && system.metrics().system_cycles<static_cast<std::uint64_t>(max_cycles)) system.cycle();
+                const auto total=system.metrics();
+                const auto c0=system.core_metrics(0);
+                const auto c1=system.core_metrics(1);
+                std::cout << raw << '\t' << (system.halted()?1:0) << '\t' << total.system_cycles << '\t'
+                          << total.contention_cycles << '\t' << total.parallel_memory_service_cycles << '\t'
+                          << c0.cycles << '\t' << c0.retired << '\t' << c0.memory_operations << '\t'
+                          << c0.memory_service_cycles << '\t' << c0.arbitration_wait_cycles << '\t'
+                          << c0.program_memory_wait_cycles << '\t' << static_cast<unsigned>(system.state(0).a) << '\t'
+                          << static_cast<unsigned>(system.state(0).b) << '\t' << static_cast<unsigned>(system.state(0).ram_address) << '\t'
+                          << c1.cycles << '\t' << c1.retired << '\t' << c1.memory_operations << '\t'
+                          << c1.memory_service_cycles << '\t' << c1.arbitration_wait_cycles << '\t'
+                          << c1.program_memory_wait_cycles << '\t' << static_cast<unsigned>(system.state(1).a) << '\t'
+                          << static_cast<unsigned>(system.state(1).b) << '\t' << static_cast<unsigned>(system.state(1).ram_address) << '\n';
+            }
+            return 0;
+        }
+
+        if (command == "run-multicpu") {
+            if (argc < 6) { usage(); return 2; }
+            const int raw = std::stoi(argv[3]);
+            if (raw < 1 || raw > 4) throw std::runtime_error("multicpu stage must be 1..4");
+            const int max_cycles = argc >= 7 ? std::stoi(argv[6]) : 1000000;
+            if (max_cycles <= 0) throw std::runtime_error("max-cycles must be positive");
+            dls::MulticpuExecution system(static_cast<dls::MulticpuStage>(raw),
+                                          {load_program(argv[4]),load_program(argv[5])});
+            while(!system.halted() && system.metrics().system_cycles<static_cast<std::uint64_t>(max_cycles)) system.cycle();
+            const auto total=system.metrics();
+            std::cout << dls::multicpu_stage_name(system.stage()) << '\n'
+                      << "halted=" << (system.halted()?"yes":"no")
+                      << " cycles=" << total.system_cycles
+                      << " contention=" << total.contention_cycles
+                      << " parallel-service=" << total.parallel_memory_service_cycles << '\n';
+            for(std::size_t core=0;core<dls::MulticpuExecution::core_count;++core) {
+                const auto metrics=system.core_metrics(core);
+                const auto& state=system.state(core);
+                std::cout << "core" << core
+                          << " halted=" << (state.halted?"yes":"no")
+                          << " cycles=" << metrics.cycles
+                          << " retired=" << metrics.retired
+                          << " mem=" << metrics.memory_operations
+                          << " service=" << metrics.memory_service_cycles
+                          << " arb-wait=" << metrics.arbitration_wait_cycles
+                          << " rom-wait=" << metrics.program_memory_wait_cycles
+                          << " pc=" << static_cast<unsigned>(state.pc)
+                          << " a=" << static_cast<unsigned>(state.a)
+                          << " b=" << static_cast<unsigned>(state.b)
+                          << " mar=" << static_cast<unsigned>(state.ram_address) << '\n';
+            }
+            return system.halted()?0:3;
         }
 
         if (command == "bench-program") {
