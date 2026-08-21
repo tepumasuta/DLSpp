@@ -224,10 +224,6 @@ std::uint8_t write_mask_for(OpCode op) {
     return mask;
 }
 
-bool depends(std::uint16_t producer, std::uint16_t consumer) {
-    return (write_mask_for(decode_op(producer)) & read_mask_for(decode_op(consumer))) != 0;
-}
-
 int uop_count_for(OpCode op) {
     switch(op) {
         case OpCode::RamToA: case OpCode::RamToB:
@@ -351,7 +347,8 @@ ProgramImage assemble_program(std::string_view source) {
         }
         const auto space=line.find_first_of(" \t");const auto mnemonic=upper(space==std::string::npos?line:line.substr(0,space));
         const auto operand=space==std::string::npos?std::string{}:trim(std::string_view{line}.substr(space+1));
-        if(pc>=256)throw std::runtime_error("program exceeds 256 instruction words");instructions.push_back({line,mnemonic,operand,pc++});
+        if (pc >= 256) throw std::runtime_error("program exceeds 256 instruction words");
+        instructions.push_back({line, mnemonic, operand, pc++});
     }
     for(const auto& d:data){const auto address=parse_byte(d.address,symbols);symbols.emplace(d.name,address);}
     for(const auto& d:data){image.data[parse_byte(d.address,symbols)]=parse_byte(d.value,symbols);}
@@ -852,7 +849,7 @@ void CpuExecution::advance_pipeline3() {
     debug_.phase=redirect?"BRANCH FLUSH":"3-STAGE";
 }
 
-void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool prediction) {
+void CpuExecution::advance_pipeline5(Pipeline5Features features) {
     if(stages_.size()!=5) stages_.assign(5,std::nullopt);
 
     if(stages_[4]) {
@@ -902,12 +899,12 @@ void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool predict
     if(!redirect && stages_[1]) {
         auto& id=*stages_[1];
         const auto reads=id.read_mask;
-        if(hazards) {
-            for(int older : {2,3}) {
+        if(features.detects_hazards) {
+            for(const std::size_t older : {2U,3U}) {
                 if(!stages_[older]) continue;
                 const auto overlap=static_cast<std::uint8_t>(stages_[older]->write_mask & reads);
                 if(overlap==0) continue;
-                if(!forwarding) { stall=true; break; }
+                if(!features.forwards_operands) { stall=true; break; }
                 // With forwarding, a producer in EX must already have the requested result.
                 const auto& p=*stages_[older];
                 auto ready_for=[&](std::uint8_t bit) {
@@ -928,7 +925,7 @@ void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool predict
 
         if(!stall) {
             latch_architectural_operands(id);
-            if(forwarding) {
+            if(features.forwards_operands) {
                 auto apply=[&](const Token& p, std::uint8_t bit) {
                     if(!(p.write_mask&bit) || !p.effect_ready) return false;
                     if(bit==reg_a_mask && p.effect.write_a) id.operand_a=p.effect.a;
@@ -944,7 +941,7 @@ void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool predict
                 for(std::uint8_t bit : {reg_a_mask,reg_b_mask,reg_mar_mask,reg_flags_mask,reg_display_mask}) {
                     if(!(reads&bit)) continue;
                     bool matched=false;
-                    for(int older : {2,3}) {
+                    for(const std::size_t older : {2U,3U}) {
                         if(stages_[older] && (stages_[older]->write_mask&bit)) {
                             matched=apply(*stages_[older],bit);
                             break;
@@ -962,7 +959,7 @@ void CpuExecution::advance_pipeline5(bool hazards, bool forwarding, bool predict
     if(!stall && !redirect && !stages_[2] && stages_[1]) { stages_[2]=std::move(stages_[1]); stages_[1].reset(); }
     if(!redirect && !stages_[1] && stages_[0]) { stages_[1]=std::move(stages_[0]); stages_[0].reset(); }
     if(!stages_[0] && !state_.halted)
-        if(auto fetched=fetch_token(prediction)) stages_[0]=std::move(*fetched);
+        if(auto fetched=fetch_token(features.predicts_branches)) stages_[0]=std::move(*fetched);
 
     debug_.phase=stall?"STALL":redirect?"BRANCH FLUSH":"5-STAGE";
 }
@@ -1253,7 +1250,7 @@ void CpuExecution::writeback_physical(Token& token) {
     write(RegDisplay,e.write_display_register,e.display_register);
 }
 
-void CpuExecution::commit_backend_token(Token& token, bool /*precise_rob*/) {
+void CpuExecution::commit_backend_token(Token& token) {
     // ArchitecturalState is the retired ISA-visible state on every complete
     // architecture. Physical-register writeback may happen speculatively, but
     // it is observable only through microarchitectural probes until this
@@ -1286,8 +1283,8 @@ void CpuExecution::flush_backend_after(std::size_t branch_index, const Token& br
     instruction_memory_.cancel_request();
 }
 
-void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_units, bool precise_rob) {
-    const std::size_t capacity=precise_rob?16U:12U;
+void CpuExecution::advance_renamed_backend(RenamedBackendFeatures features) {
+    const std::size_t capacity=features.precise_retirement?16U:12U;
 
     // Commit / ordered completion. Stages 13--16 all keep ISA-visible state
     // ordered; their physical register file may contain completed speculative
@@ -1296,7 +1293,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
     while(!rob_.empty() && rob_.front().done && commit_budget-->0) {
         auto token=std::move(rob_.front());
         rob_.erase(rob_.begin());
-        commit_backend_token(token,precise_rob);
+        commit_backend_token(token);
         if(state_.halted) {
             // HALT is a control-flow boundary: every younger renamed token is
             // squashed exactly like younger work after a mispredicted branch.
@@ -1344,7 +1341,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
         // Stages 15/16 have a small but real LSQ model. Architectural memory
         // still lacks uncommitted stores, so a completing load explicitly checks
         // the youngest older ready store and forwards on an address match.
-        if(multiple_units && is_load(decode_op(t.encoding))) {
+        if(features.multiple_units && is_load(decode_op(t.encoding))) {
             const auto address=t.memory_address_ready?t.memory_address:t.operand_mar;
             for(std::size_t j=i;j-->0;) {
                 const auto& older=rob_[j];
@@ -1360,14 +1357,14 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
         resolve_branch(t);
         writeback_physical(t);
         t.done=true;
-            if(t.mispredicted && !redirect_index) redirect_index=i;
+        if(t.mispredicted && !redirect_index) redirect_index=i;
     }
     if(redirect_index) flush_backend_after(*redirect_index,rob_[*redirect_index]);
 
-    int issue_budget=multiple_units?3:2;
-    int alu_slots=multiple_units?2:1;
-    int mem_slots=multiple_units?1:1;
-    int branch_slots=multiple_units?1:1;
+    int issue_budget=features.multiple_units?3:2;
+    int alu_slots=features.multiple_units?2:1;
+    int mem_slots=features.multiple_units?1:1;
+    int branch_slots=features.multiple_units?1:1;
     std::optional<std::size_t> oldest_waiting;
     for(std::size_t i=0;i<rob_.size();++i) if(!rob_[i].done && !rob_[i].issued) { oldest_waiting=i; break; }
     bool in_order_blocked=false;
@@ -1375,9 +1372,9 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
     for(std::size_t i=0;i<rob_.size() && issue_budget>0;++i) {
         auto& t=rob_[i];
         if(t.done || t.issued) continue;
-        if(!out_of_order && in_order_blocked) break;
+        if(!features.out_of_order && in_order_blocked) break;
         if(t.uop_index==0 && !physical_sources_ready(t)) {
-            if(!out_of_order) { ++stalls_; in_order_blocked=true; break; }
+            if(!features.out_of_order) { ++stalls_; in_order_blocked=true; break; }
             continue;
         }
 
@@ -1389,7 +1386,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
         const bool branch_uop=is_branch(op);
 
         t.memory_bypassed=false;
-        if(multiple_units && ram_uop && is_load(op)) {
+        if(features.multiple_units && ram_uop && is_load(op)) {
             const auto load_address=t.memory_address_ready?t.memory_address:t.operand_mar;
             for(std::size_t j=i;j-->0;) {
                 const auto& older=rob_[j];
@@ -1412,7 +1409,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
                     const auto older_op=decode_op(rob_[j].encoding);
                     if(older_op==OpCode::DisplayWrite && !rob_[j].done) { blocked_by_memory=true; break; }
                 }
-            } else if(multiple_units && is_load(op)) {
+            } else if(features.multiple_units && is_load(op)) {
                 // A load may pass older loads and known non-aliasing stores. The
                 // AGU uop publishes addresses before the memory uop completes, so
                 // this is actual address disambiguation rather than waiting for
@@ -1426,7 +1423,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
                     if(!older.memory_address_ready) { blocked_by_memory=true; break; }
                     if(older.memory_address==load_address && !older.store_data_ready) { blocked_by_memory=true; break; }
                 }
-            } else if(!multiple_units) {
+            } else if(!features.multiple_units) {
                 // Before the LSU/LSQ stage, preserve memory program order all
                 // the way to ordered completion. "done" is not sufficient for
                 // an older store: its value is not in architectural memory until
@@ -1437,17 +1434,17 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
                 }
             }
             if(blocked_by_memory) {
-                if(!out_of_order) { ++stalls_; in_order_blocked=true; break; }
+                if(!features.out_of_order) { ++stalls_; in_order_blocked=true; break; }
                 continue;
             }
         }
 
         if(ram_uop && !t.memory_bypassed && memory_port_busy(rob_,&t)) {
-            if(!out_of_order) { ++stalls_; in_order_blocked=true; break; }
+            if(!features.out_of_order) { ++stalls_; in_order_blocked=true; break; }
             continue;
         }
 
-        if(multiple_units) {
+        if(features.multiple_units) {
             if(ram_uop && !t.memory_bypassed) { if(mem_slots==0) continue; --mem_slots; }
             else if(branch_uop) { if(branch_slots==0) continue; --branch_slots; }
             else { if(alu_slots==0) continue; --alu_slots; }
@@ -1457,7 +1454,7 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
         t.issued=true;
         t.remaining=ram_uop?(t.memory_bypassed?1:capacitor_ram_service_cycles()):1;
         ++issued_uops_;
-        if(out_of_order && oldest_waiting && i>*oldest_waiting) ++out_of_order_issues_;
+        if(features.out_of_order && oldest_waiting && i>*oldest_waiting) ++out_of_order_issues_;
         --issue_budget;
     }
 
@@ -1474,9 +1471,9 @@ void CpuExecution::advance_renamed_backend(bool out_of_order, bool multiple_unit
         ++dispatched;
     }
 
-    if(precise_rob) debug_.phase="ROB COMMIT / PRECISE STATE";
-    else if(multiple_units) debug_.phase="OOO MULTI-UNIT";
-    else if(out_of_order) debug_.phase="OOO WAKEUP / SELECT";
+    if(features.precise_retirement) debug_.phase="ROB COMMIT / PRECISE STATE";
+    else if(features.multiple_units) debug_.phase="OOO MULTI-UNIT";
+    else if(features.out_of_order) debug_.phase="OOO WAKEUP / SELECT";
     else debug_.phase="RENAME / IN-ORDER ISSUE";
 }
 
@@ -1491,16 +1488,24 @@ void CpuExecution::rising_edge() {
         case ArchitectureKind::Microcoded: advance_microcoded(); break;
         case ArchitectureKind::InstructionCache: advance_microcoded(); break;
         case ArchitectureKind::Pipeline3: advance_pipeline3(); break;
-        case ArchitectureKind::Pipeline5: advance_pipeline5(false,false,false); break;
-        case ArchitectureKind::HazardDetection: advance_pipeline5(true,false,false); break;
-        case ArchitectureKind::Forwarding: advance_pipeline5(true,true,false); break;
-        case ArchitectureKind::BranchPrediction: advance_pipeline5(true,true,true); break;
+        case ArchitectureKind::Pipeline5: advance_pipeline5(Pipeline5Features::naive()); break;
+        case ArchitectureKind::HazardDetection: advance_pipeline5(Pipeline5Features::hazard_detection()); break;
+        case ArchitectureKind::Forwarding: advance_pipeline5(Pipeline5Features::forwarding()); break;
+        case ArchitectureKind::BranchPrediction: advance_pipeline5(Pipeline5Features::branch_prediction()); break;
         case ArchitectureKind::Superscalar2: advance_superscalar(); break;
         case ArchitectureKind::MicroOps: advance_microops(); break;
-        case ArchitectureKind::RegisterRenaming: advance_renamed_backend(false,false,false); break;
-        case ArchitectureKind::OutOfOrder: advance_renamed_backend(true,false,false); break;
-        case ArchitectureKind::MultipleExecutionUnits: advance_renamed_backend(true,true,false); break;
-        case ArchitectureKind::ReorderBuffer: advance_renamed_backend(true,true,true); break;
+        case ArchitectureKind::RegisterRenaming:
+            advance_renamed_backend(RenamedBackendFeatures::register_renaming());
+            break;
+        case ArchitectureKind::OutOfOrder:
+            advance_renamed_backend(RenamedBackendFeatures::out_of_order_issue());
+            break;
+        case ArchitectureKind::MultipleExecutionUnits:
+            advance_renamed_backend(RenamedBackendFeatures::multiple_execution_units());
+            break;
+        case ArchitectureKind::ReorderBuffer:
+            advance_renamed_backend(RenamedBackendFeatures::reorder_buffer());
+            break;
     }
     update_debug();
 }
@@ -1647,8 +1652,10 @@ std::string CpuExecution::probe_hex_text(std::string_view role) const {
     auto indexed=[&](std::string_view prefix)->std::optional<std::size_t>{
         if(!r.starts_with(prefix)) return std::nullopt;
         auto tail=trim(std::string_view{r}.substr(prefix.size()));
-        std::size_t value{}; const auto [ptr,ec]=std::from_chars(tail.data(),tail.data()+tail.size(),value);
-        if(ec!=std::errc{}) return std::nullopt; return value;
+        std::size_t value{};
+        const auto [ptr,ec]=std::from_chars(tail.data(),tail.data()+tail.size(),value);
+        if(ec!=std::errc{} || ptr!=tail.data()+tail.size()) return std::nullopt;
+        return value;
     };
     auto stage_word=[&](std::size_t index)->std::string{return index<stages_.size()&&stages_[index]?hex16(stages_[index]->encoding):std::string{};};
 

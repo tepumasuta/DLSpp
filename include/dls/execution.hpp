@@ -242,6 +242,40 @@ private:
     std::vector<Token> queue_;
     std::vector<Token> rob_;
 
+    struct Pipeline5Features {
+        bool detects_hazards{};
+        bool forwards_operands{};
+        bool predicts_branches{};
+
+        [[nodiscard]] static constexpr Pipeline5Features naive() noexcept { return {}; }
+        [[nodiscard]] static constexpr Pipeline5Features hazard_detection() noexcept {
+            return {true, false, false};
+        }
+        [[nodiscard]] static constexpr Pipeline5Features forwarding() noexcept {
+            return {true, true, false};
+        }
+        [[nodiscard]] static constexpr Pipeline5Features branch_prediction() noexcept {
+            return {true, true, true};
+        }
+    };
+
+    struct RenamedBackendFeatures {
+        bool out_of_order{};
+        bool multiple_units{};
+        bool precise_retirement{};
+
+        [[nodiscard]] static constexpr RenamedBackendFeatures register_renaming() noexcept { return {}; }
+        [[nodiscard]] static constexpr RenamedBackendFeatures out_of_order_issue() noexcept {
+            return {true, false, false};
+        }
+        [[nodiscard]] static constexpr RenamedBackendFeatures multiple_execution_units() noexcept {
+            return {true, true, false};
+        }
+        [[nodiscard]] static constexpr RenamedBackendFeatures reorder_buffer() noexcept {
+            return {true, true, true};
+        }
+    };
+
     std::array<int,logical_register_count> rename_map_{{0,1,2,3,4}};
     std::array<int,logical_register_count> committed_map_{{0,1,2,3,4}};
     std::array<std::uint8_t,physical_register_count> physical_values_{};
@@ -253,10 +287,10 @@ private:
     void advance_hardwired();
     void advance_microcoded();
     void advance_pipeline3();
-    void advance_pipeline5(bool hazards, bool forwarding, bool prediction);
+    void advance_pipeline5(Pipeline5Features features);
     void advance_superscalar();
     void advance_microops();
-    void advance_renamed_backend(bool out_of_order, bool multiple_units, bool precise_rob);
+    void advance_renamed_backend(RenamedBackendFeatures features);
 
     [[nodiscard]] std::optional<Token> fetch_token(bool prediction = false);
     [[nodiscard]] Effect evaluate_effect(const Token& token, bool read_memory) const;
@@ -276,7 +310,7 @@ private:
     [[nodiscard]] bool physical_sources_ready(const Token& token) const;
     void latch_physical_operands(Token& token) const;
     void writeback_physical(Token& token);
-    void commit_backend_token(Token& token, bool precise_rob);
+    void commit_backend_token(Token& token);
 
     [[nodiscard]] static bool is_memory_operation(OpCode op) noexcept;
     [[nodiscard]] const Token* active_data_memory_token() const noexcept;
